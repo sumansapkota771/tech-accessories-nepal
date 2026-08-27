@@ -39,22 +39,23 @@ export function DashboardShell({
   const [mobileOpen, setMobileOpen] = useState(false)
 
   const renderNav = (onNavigate?: () => void) => (
-    <ul className="flex flex-col gap-1 p-2">
+    <ul className="flex flex-col gap-0.5 p-2">
       {navItems.map((item) => (
         <li key={item.value}>
           <button
+            type="button"
             onClick={() => {
               onTabChange(item.value)
               onNavigate?.()
             }}
             className={cn(
-              "flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors whitespace-nowrap",
+              "flex w-full items-center gap-3 rounded-sm px-3 py-2.5 text-sm font-medium transition-all whitespace-nowrap",
               activeTab === item.value
-                ? "bg-primary text-primary-foreground"
-                : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                ? "bg-[var(--ink)] text-[var(--paper)]"
+                : "text-[var(--ink-2)] hover:bg-[var(--paper-raised)] hover:text-[var(--ink)] border border-transparent hover:border-[var(--rule)]",
             )}
           >
-            <FontAwesomeIcon icon={item.icon} className="h-4 w-4" fixedWidth />
+            <FontAwesomeIcon icon={item.icon} className="h-3.5 w-3.5 shrink-0" fixedWidth />
             {item.label}
           </button>
         </li>
@@ -63,16 +64,16 @@ export function DashboardShell({
   )
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-[var(--paper)]">
       {/* Fixed, full-height sidebar (desktop) */}
-      <aside className="hidden md:flex md:flex-col md:fixed md:inset-y-0 md:left-0 md:w-64 border-r bg-card overflow-y-auto z-30">
-        <div className="border-b shrink-0">{sidebarHeader}</div>
+      <aside className="hidden md:flex md:flex-col md:fixed md:inset-y-0 md:left-0 md:w-60 border-r border-[var(--rule)] bg-[var(--paper-sunk)] overflow-y-auto z-30">
+        <div className="border-b border-[var(--rule)] shrink-0">{sidebarHeader}</div>
         {renderNav()}
       </aside>
 
       {/* Main content, offset by sidebar width on desktop */}
-      <div className="md:pl-64">
-        <div className="px-4 py-6 md:px-6 space-y-6">
+      <div className="md:pl-60">
+        <div className="px-4 py-5 md:px-6 space-y-6">
           <DashboardTopbar
             title={topbarTitle}
             subtitle={topbarSubtitle}
@@ -80,12 +81,12 @@ export function DashboardShell({
             leading={
               <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
                 <SheetTrigger asChild>
-                  <Button variant="outline" size="icon" className="md:hidden shrink-0">
+                  <Button variant="outline" size="icon" className="md:hidden shrink-0 h-9 w-9">
                     <FontAwesomeIcon icon={faBars} className="h-4 w-4" />
                   </Button>
                 </SheetTrigger>
-                <SheetContent side="left" className="w-72 p-0 flex flex-col">
-                  <div className="border-b shrink-0">{sidebarHeader}</div>
+                <SheetContent side="left" className="w-64 p-0 flex flex-col bg-[var(--paper-sunk)] border-r border-[var(--rule)]">
+                  <div className="border-b border-[var(--rule)] shrink-0">{sidebarHeader}</div>
                   <div className="flex-1 overflow-y-auto">{renderNav(() => setMobileOpen(false))}</div>
                 </SheetContent>
               </Sheet>

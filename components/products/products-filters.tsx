@@ -6,9 +6,8 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Checkbox } from "@/components/ui/checkbox"
-import { Separator } from "@/components/ui/separator"
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet"
-import { SlidersHorizontal, X } from "lucide-react"
+import { SlidersHorizontal, X, RotateCcw } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
 import type { Category } from "@/lib/types"
 
@@ -89,48 +88,50 @@ export function ProductsFilters() {
   }
 
   const filterContent = (
-    <div className="space-y-6">
+    <div className="space-y-7">
       {/* Price Range */}
       <div className="space-y-3">
-        <Label className="text-sm font-medium">Price Range (Rs.)</Label>
+        <Label className="t-label text-[var(--ink)]">Price Range (NPR)</Label>
         <div className="grid grid-cols-2 gap-2">
           <div>
-            <Label htmlFor="min-price" className="text-xs text-muted-foreground">Min</Label>
+            <Label htmlFor="min-price" className="t-meta text-[var(--ink-3)] block mb-1">Min</Label>
             <Input
               id="min-price"
               type="number"
               placeholder="0"
               value={minPrice}
               onChange={(e) => setMinPrice(e.target.value)}
+              className="h-9 text-xs"
             />
           </div>
           <div>
-            <Label htmlFor="max-price" className="text-xs text-muted-foreground">Max</Label>
+            <Label htmlFor="max-price" className="t-meta text-[var(--ink-3)] block mb-1">Max</Label>
             <Input
               id="max-price"
               type="number"
               placeholder="50000"
               value={maxPrice}
               onChange={(e) => setMaxPrice(e.target.value)}
+              className="h-9 text-xs"
             />
           </div>
         </div>
       </div>
 
-      <Separator />
+      <div className="h-px bg-[var(--rule)]" />
 
       {/* Categories */}
       <div className="space-y-3">
-        <Label className="text-sm font-medium">Categories</Label>
-        <div className="space-y-2 max-h-48 overflow-y-auto">
+        <Label className="t-label text-[var(--ink)]">Category Taxonomy</Label>
+        <div className="space-y-2.5 max-h-56 overflow-y-auto pr-1">
           {categories.map((category) => (
-            <div key={category.id} className="flex items-center space-x-2">
+            <div key={category.id} className="flex items-center space-x-2.5">
               <Checkbox
                 id={`cat-${category.id}`}
                 checked={selectedCategories.includes(category.id)}
                 onCheckedChange={(checked) => handleCategoryChange(category.id, checked as boolean)}
               />
-              <Label htmlFor={`cat-${category.id}`} className="text-sm font-normal cursor-pointer">
+              <Label htmlFor={`cat-${category.id}`} className="t-body text-sm cursor-pointer select-none">
                 {category.name}
               </Label>
             </div>
@@ -138,54 +139,51 @@ export function ProductsFilters() {
         </div>
       </div>
 
-      <Separator />
+      <div className="h-px bg-[var(--rule)]" />
 
-      {/* Availability */}
+      {/* Availability & Attributes */}
       <div className="space-y-3">
-        <Label className="text-sm font-medium">Availability</Label>
-        <div className="flex items-center space-x-2">
-          <Checkbox
-            id="in-stock"
-            checked={inStockOnly}
-            onCheckedChange={(checked) => setInStockOnly(checked as boolean)}
-          />
-          <Label htmlFor="in-stock" className="text-sm font-normal cursor-pointer">
-            In stock only
-          </Label>
+        <Label className="t-label text-[var(--ink)]">Allocation & Status</Label>
+        <div className="space-y-2.5">
+          <div className="flex items-center space-x-2.5">
+            <Checkbox
+              id="in-stock"
+              checked={inStockOnly}
+              onCheckedChange={(checked) => setInStockOnly(checked as boolean)}
+            />
+            <Label htmlFor="in-stock" className="t-body text-sm cursor-pointer select-none">
+              In Stock Only
+            </Label>
+          </div>
+          <div className="flex items-center space-x-2.5">
+            <Checkbox
+              id="featured"
+              checked={featuredOnly}
+              onCheckedChange={(checked) => setFeaturedOnly(checked as boolean)}
+            />
+            <Label htmlFor="featured" className="t-body text-sm cursor-pointer select-none">
+              Curated Picks
+            </Label>
+          </div>
         </div>
       </div>
 
-      <Separator />
-
-      {/* Featured */}
-      <div className="space-y-3">
-        <div className="flex items-center space-x-2">
-          <Checkbox
-            id="featured"
-            checked={featuredOnly}
-            onCheckedChange={(checked) => setFeaturedOnly(checked as boolean)}
-          />
-          <Label htmlFor="featured" className="text-sm font-medium cursor-pointer">
-            Featured only
-          </Label>
-        </div>
-      </div>
-
-      <Separator />
+      <div className="h-px bg-[var(--rule)]" />
 
       {/* Actions */}
-      <div className="space-y-2">
-        <Button onClick={updateFilters} className="w-full">
-          Apply Filters
+      <div className="space-y-2.5 pt-1">
+        <Button onClick={updateFilters} variant="signal" className="w-full h-10 text-xs font-semibold">
+          Apply Parameters
           {activeFilterCount > 0 && (
-            <span className="ml-2 h-5 w-5 rounded-full bg-primary-foreground text-primary text-xs flex items-center justify-center">
+            <span className="ml-2 h-5 w-5 rounded-full bg-white text-[var(--signal)] text-[0.6875rem] font-bold flex items-center justify-center">
               {activeFilterCount}
             </span>
           )}
         </Button>
         {activeFilterCount > 0 && (
-          <Button onClick={clearFilters} variant="outline" className="w-full bg-transparent">
-            Clear All
+          <Button onClick={clearFilters} variant="outline" className="w-full h-10 text-xs text-[var(--ink-2)]">
+            <RotateCcw className="h-3.5 w-3.5 mr-1.5" />
+            Reset All Filters
           </Button>
         )}
       </div>
@@ -196,13 +194,17 @@ export function ProductsFilters() {
     <>
       {/* Desktop sidebar */}
       <div className="hidden lg:block">
-        <div className="rounded-lg border p-4">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="font-semibold text-sm">Filters</h3>
+        <div className="rounded-sm border border-[var(--rule)] bg-[var(--paper-sunk)] p-6">
+          <div className="flex items-center justify-between mb-6 pb-4 border-b border-[var(--rule)]">
+            <h3 className="t-label text-[var(--ink)]">Refine Catalogue</h3>
             {activeFilterCount > 0 && (
-              <Button variant="ghost" size="sm" onClick={clearFilters} className="h-8 text-xs">
+              <button
+                type="button"
+                onClick={clearFilters}
+                className="t-meta text-[var(--signal-ink)] hover:underline"
+              >
                 Clear all
-              </Button>
+              </button>
             )}
           </div>
           {filterContent}
@@ -210,26 +212,30 @@ export function ProductsFilters() {
       </div>
 
       {/* Mobile trigger */}
-      <div className="lg:hidden fixed bottom-4 left-4 right-4 z-40 flex gap-2">
+      <div className="lg:hidden fixed bottom-6 left-4 right-4 z-40 flex gap-2">
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger asChild>
-            <Button className="flex-1" size="lg">
+            <Button variant="signal" className="flex-1 h-12 shadow-lg" size="lg">
               <SlidersHorizontal className="h-4 w-4 mr-2" />
-              Filters
+              Filter Catalogue
               {activeFilterCount > 0 && (
-                <span className="ml-2 h-5 w-5 rounded-full bg-primary-foreground text-primary text-xs flex items-center justify-center">
+                <span className="ml-2 h-5 w-5 rounded-full bg-white text-[var(--signal)] text-[0.6875rem] font-bold flex items-center justify-center">
                   {activeFilterCount}
                 </span>
               )}
             </Button>
           </SheetTrigger>
-          <SheetContent side="left" className="w-80 overflow-y-auto">
+          <SheetContent side="left" className="w-80 overflow-y-auto bg-[var(--paper)] p-6">
             <SheetTitle className="sr-only">Product Filters</SheetTitle>
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="font-semibold">Filters</h3>
-              <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setOpen(false)}>
-                <X className="h-4 w-4" />
-              </Button>
+            <div className="flex items-center justify-between mb-6 pb-4 border-b border-[var(--rule)]">
+              <h3 className="font-display text-lg font-bold">Filters</h3>
+              <button
+                type="button"
+                className="text-[var(--ink-2)] hover:text-[var(--ink)]"
+                onClick={() => setOpen(false)}
+              >
+                <X className="h-5 w-5" strokeWidth={1.5} />
+              </button>
             </div>
             {filterContent}
           </SheetContent>

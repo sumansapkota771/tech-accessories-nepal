@@ -3,122 +3,83 @@ import { Mail, Phone, MapPin } from "lucide-react"
 
 export function Footer() {
   return (
-    <footer className="border-t bg-foreground text-background">
-      <div className="container mx-auto px-4 py-12 lg:py-16">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8">
+    <footer className="border-t border-[var(--rule)] bg-[var(--paper-sunk)] pt-16 pb-8">
+      <div className="shell">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-12 lg:gap-8 pb-16">
           {/* Brand */}
-          <div className="lg:col-span-4 space-y-4">
-            <div className="flex items-center gap-2">
-              <img src="/logo-mark.png" alt="Tech Accessories Nepal" className="h-7 w-7 object-contain brightness-0 invert" />
-              <span className="font-bold text-base tracking-tight">
-                Tech Accessories <span className="text-primary">Nepal</span>
-              </span>
-            </div>
-            <p className="text-sm text-background/50 leading-relaxed max-w-xs">
-              Premium tech accessories from trusted brands. Competitive prices, fast delivery across Nepal, and dedicated customer support.
+          <div className="lg:col-span-4 space-y-6">
+            <Link href="/" className="flex items-center" aria-label="Tech Accessories Nepal, home">
+              <img src="/logo-mark.png" alt="Tech Accessories Nepal" className="h-10 w-auto object-contain" />
+            </Link>
+            <p className="t-body max-w-sm">
+              Premium tech accessories from trusted brands. Fast delivery across Nepal and dedicated customer support.
             </p>
-            <div className="flex items-center gap-4 pt-1">
-              <span className="text-xs text-background/30 uppercase tracking-wider font-medium">Follow us</span>
-            </div>
           </div>
 
           {/* Shop */}
-          <div className="lg:col-span-2 space-y-4">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-background/35">Shop</h3>
-            <ul className="space-y-2.5">
-              <li>
-                <Link href="/products" className="text-sm text-background/60 hover:text-background transition-colors">
-                  All Products
-                </Link>
-              </li>
-              <li>
-                <Link href="/featured" className="text-sm text-background/60 hover:text-background transition-colors">
-                  Featured
-                </Link>
-              </li>
-              <li>
-                <Link href="/categories" className="text-sm text-background/60 hover:text-background transition-colors">
-                  Categories
-                </Link>
-              </li>
-              <li>
-                <Link href="/products?sort=newest" className="text-sm text-background/60 hover:text-background transition-colors">
-                  New Arrivals
-                </Link>
-              </li>
+          <div className="lg:col-span-2 space-y-5">
+            <h3 className="t-label text-[var(--ink)]">Shop</h3>
+            <ul className="space-y-3">
+              <li><Link href="/products" className="t-meta hover:text-[var(--ink)] transition-colors">All Products</Link></li>
+              <li><Link href="/featured" className="t-meta hover:text-[var(--ink)] transition-colors">Featured</Link></li>
+              <li><Link href="/categories" className="t-meta hover:text-[var(--ink)] transition-colors">Categories</Link></li>
+              <li><Link href="/products?sort=newest" className="t-meta hover:text-[var(--ink)] transition-colors">New Arrivals</Link></li>
             </ul>
           </div>
 
           {/* Account */}
-          <div className="lg:col-span-2 space-y-4">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-background/35">Account</h3>
-            <ul className="space-y-2.5">
-              <li>
-                <Link href="/account/orders" className="text-sm text-background/60 hover:text-background transition-colors">
-                  My Orders
-                </Link>
-              </li>
-              <li>
-                <Link href="/account/wishlist" className="text-sm text-background/60 hover:text-background transition-colors">
-                  Wishlist
-                </Link>
-              </li>
-              <li>
-                <Link href="/sell" className="text-sm text-background/60 hover:text-background transition-colors">
-                  Become a Seller
-                </Link>
-              </li>
+          <div className="lg:col-span-2 space-y-5">
+            <h3 className="t-label text-[var(--ink)]">Account</h3>
+            <ul className="space-y-3">
+              <li><Link href="/account/orders" className="t-meta hover:text-[var(--ink)] transition-colors">My Orders</Link></li>
+              <li><Link href="/account/wishlist" className="t-meta hover:text-[var(--ink)] transition-colors">Wishlist</Link></li>
+              <li><Link href="/sell" className="t-meta hover:text-[var(--ink)] transition-colors">Become a Seller</Link></li>
             </ul>
           </div>
 
           {/* Support & Contact */}
-          <div className="lg:col-span-4 space-y-4">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-background/35">Contact</h3>
-            <ul className="space-y-3">
-              <li className="flex items-start gap-2.5 text-sm text-background/55">
-                <Phone className="h-3.5 w-3.5 text-background/30 mt-0.5 shrink-0" />
-                <div>
-                  <span className="block text-background/70">+977-1-4567890</span>
-                  <span className="text-xs text-background/35">Sun-Fri, 10 AM - 6 PM NPT</span>
+          <div className="lg:col-span-4 space-y-5">
+            <h3 className="t-label text-[var(--ink)]">Support</h3>
+            <ul className="space-y-4">
+              <li className="flex items-start gap-3">
+                <Phone className="h-4 w-4 text-[var(--ink-3)] mt-0.5 shrink-0" />
+                <div className="flex flex-col">
+                  <span className="t-body font-medium text-[var(--ink)]">+977-1-4567890</span>
+                  <span className="t-meta">Sun-Fri, 10 AM - 6 PM NPT</span>
                 </div>
               </li>
-              <li className="flex items-start gap-2.5 text-sm text-background/55">
-                <Mail className="h-3.5 w-3.5 text-background/30 mt-0.5 shrink-0" />
-                <span>support@techaccessoriesnepal.com</span>
+              <li className="flex items-center gap-3">
+                <Mail className="h-4 w-4 text-[var(--ink-3)] shrink-0" />
+                <span className="t-meta">support@techaccessoriesnepal.com</span>
               </li>
-              <li className="flex items-start gap-2.5 text-sm text-background/55">
-                <MapPin className="h-3.5 w-3.5 text-background/30 mt-0.5 shrink-0" />
-                <span>Kathmandu, Nepal</span>
+              <li className="flex items-center gap-3">
+                <MapPin className="h-4 w-4 text-[var(--ink-3)] shrink-0" />
+                <span className="t-meta">Kathmandu, Nepal</span>
               </li>
             </ul>
-
-            <div className="pt-2">
-              <p className="text-xs font-medium text-background/30 mb-2 uppercase tracking-wider">We accept</p>
-              <div className="flex items-center gap-3 text-xs text-background/45">
-                <span className="px-2 py-1 rounded bg-background/10">COD</span>
-                <span className="px-2 py-1 rounded bg-background/10">eSewa</span>
-                <span className="px-2 py-1 rounded bg-background/10">Khalti</span>
-                <span className="px-2 py-1 rounded bg-background/10">Bank Transfer</span>
-              </div>
-            </div>
           </div>
         </div>
 
         {/* Bottom bar */}
-        <div className="border-t border-background/10 mt-10 pt-6 flex flex-col sm:flex-row justify-between items-center gap-4">
-          <p className="text-xs text-background/30">
+        <div className="border-t border-[var(--rule)] pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
+          <div className="flex items-center gap-4 text-xs font-medium text-[var(--ink-3)] uppercase tracking-wider">
+            <span>COD</span>
+            <span>·</span>
+            <span>eSewa</span>
+            <span>·</span>
+            <span>Khalti</span>
+            <span>·</span>
+            <span>Bank Transfer</span>
+          </div>
+          
+          <p className="t-meta">
             &copy; {new Date().getFullYear()} Tech Accessories Nepal. All rights reserved.
           </p>
-          <div className="flex gap-5">
-            <Link href="/about" className="text-xs text-background/30 hover:text-background/50 transition-colors">
-              Privacy Policy
-            </Link>
-            <Link href="/about" className="text-xs text-background/30 hover:text-background/50 transition-colors">
-              Terms of Service
-            </Link>
-            <Link href="/about" className="text-xs text-background/30 hover:text-background/50 transition-colors">
-              Return Policy
-            </Link>
+          
+          <div className="flex gap-6">
+            <Link href="/about" className="t-meta hover:text-[var(--ink)] transition-colors">Privacy</Link>
+            <Link href="/about" className="t-meta hover:text-[var(--ink)] transition-colors">Terms</Link>
+            <Link href="/about" className="t-meta hover:text-[var(--ink)] transition-colors">Returns</Link>
           </div>
         </div>
       </div>

@@ -162,15 +162,14 @@ export function Header() {
         className="sticky top-0 z-50 w-full bg-[var(--paper)]/85 backdrop-blur-xl supports-[backdrop-filter]:bg-[var(--paper)]/75 border-b border-transparent data-[scrolled=true]:border-[var(--rule)] transition-[border-color] duration-[var(--dur)] ease-[var(--ease-out)]"
       >
         <div className="shell">
-          <div className="flex h-16 items-center gap-8">
-            <Link href="/" className="flex items-center gap-2.5 shrink-0" aria-label="Tech Accessories Nepal, home">
-              <img src="/logo-mark.png" alt="" className="h-7 w-7 object-contain" aria-hidden="true" />
-              <span className="font-display font-bold text-[0.9375rem] tracking-[-0.03em] hidden sm:block leading-none">
-                Tech Accessories Nepal
-              </span>
-            </Link>
+          <div className="flex h-16 items-center justify-between">
+            <div className="flex items-center w-1/4">
+              <Link href="/" className="flex items-center shrink-0" aria-label="Tech Accessories Nepal, home">
+                <img src="/logo-mark.png" alt="Tech Accessories Nepal" className="h-10 w-auto object-contain" />
+              </Link>
+            </div>
 
-            <nav className="hidden md:flex items-center gap-7 text-[0.8125rem] font-medium" aria-label="Main">
+            <nav className="hidden md:flex items-center justify-center gap-8 w-1/2 text-[0.875rem] font-medium" aria-label="Main">
               {NAV.map((item) => (
                 <Link
                   key={item.name}
@@ -184,24 +183,24 @@ export function Header() {
               ))}
             </nav>
 
-            <div className="flex items-center gap-1 ml-auto">
+            <div className="flex items-center justify-end gap-2 w-1/4">
               <button
                 type="button"
                 onClick={() => setSearchOpen(true)}
                 aria-label="Search products"
-                className="h-10 w-10 grid place-items-center text-[var(--ink-2)] hover:text-[var(--ink)] transition-colors"
+                className="h-10 w-10 flex items-center justify-center text-[var(--ink-2)] hover:text-[var(--ink)] transition-colors"
               >
-                <Search className="h-[1.15rem] w-[1.15rem]" strokeWidth={1.6} />
+                <Search className="h-5 w-5" strokeWidth={1.25} />
               </button>
 
               <Link
                 href={user ? "/account/wishlist" : "/auth/login"}
                 aria-label={`Saved items${wishlistCount > 0 ? `, ${wishlistCount}` : ""}`}
-                className="h-10 w-10 grid place-items-center text-[var(--ink-2)] hover:text-[var(--ink)] transition-colors relative"
+                className="h-10 w-10 flex items-center justify-center text-[var(--ink-2)] hover:text-[var(--ink)] transition-colors relative"
               >
-                <Heart className="h-[1.15rem] w-[1.15rem]" strokeWidth={1.6} />
+                <Heart className="h-5 w-5" strokeWidth={1.25} />
                 {wishlistCount > 0 && (
-                  <span className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-[var(--signal)]" />
+                  <span className="absolute top-2 right-2 h-1.5 w-1.5 rounded-full bg-[var(--brand-green)]" />
                 )}
               </Link>
 
@@ -209,19 +208,19 @@ export function Header() {
                 type="button"
                 onClick={() => (user ? openCartPanel() : router.push("/auth/login?redirect=/cart"))}
                 aria-label={`Cart${cartCount > 0 ? `, ${cartCount} item${cartCount === 1 ? "" : "s"}` : ", empty"}`}
-                className="h-10 pl-2.5 pr-2.5 flex items-center gap-1.5 text-[var(--ink-2)] hover:text-[var(--ink)] transition-colors"
+                className="h-10 px-2 flex items-center justify-center gap-1.5 text-[var(--ink-2)] hover:text-[var(--ink)] transition-colors"
               >
-                <ShoppingBag className="h-[1.15rem] w-[1.15rem]" strokeWidth={1.6} />
-                <span className="text-[0.75rem] tabular-nums w-3 text-left">{cartCount > 0 ? cartCount : ""}</span>
+                <ShoppingBag className="h-5 w-5" strokeWidth={1.25} />
+                {cartCount > 0 && <span className="text-[0.75rem] tabular-nums font-medium">{cartCount}</span>}
               </button>
 
               {user ? (
                 <DropdownMenu>
                   <DropdownMenuTrigger
                     aria-label="Account menu"
-                    className="h-10 w-10 grid place-items-center text-[var(--ink-2)] hover:text-[var(--ink)] transition-colors"
+                    className="h-10 w-10 flex items-center justify-center text-[var(--ink-2)] hover:text-[var(--ink)] transition-colors"
                   >
-                    <User className="h-[1.15rem] w-[1.15rem]" strokeWidth={1.6} />
+                    <User className="h-5 w-5" strokeWidth={1.25} />
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="w-52">
                     <DropdownMenuItem asChild>
@@ -255,7 +254,7 @@ export function Header() {
               ) : (
                 <Link
                   href="/auth/login"
-                  className="hidden sm:inline-flex items-center h-10 px-3 text-[0.8125rem] font-medium text-[var(--ink-2)] hover:text-[var(--ink)] transition-colors"
+                  className="hidden sm:inline-flex items-center h-10 px-3 text-[0.875rem] font-medium text-[var(--ink-2)] hover:text-[var(--ink)] transition-colors"
                 >
                   Sign in
                 </Link>
@@ -263,11 +262,11 @@ export function Header() {
 
               <button
                 type="button"
-                className="h-10 w-10 grid place-items-center md:hidden text-[var(--ink-2)] hover:text-[var(--ink)] transition-colors"
+                className="h-10 w-10 flex items-center justify-center md:hidden text-[var(--ink-2)] hover:text-[var(--ink)] transition-colors"
                 onClick={() => setMenuOpen(true)}
                 aria-label="Open menu"
               >
-                <Menu className="h-[1.15rem] w-[1.15rem]" strokeWidth={1.6} />
+                <Menu className="h-5 w-5" strokeWidth={1.25} />
               </button>
             </div>
           </div>
@@ -316,11 +315,8 @@ export function Header() {
           <SheetTitle className="sr-only">Menu</SheetTitle>
           <div className="flex flex-col h-full">
             <div className="h-16 flex items-center px-6 border-b border-[var(--rule)]">
-              <Link href="/" className="flex items-center gap-2.5" onClick={() => setMenuOpen(false)}>
-                <img src="/logo-mark.png" alt="" className="h-6 w-6 object-contain" aria-hidden="true" />
-                <span className="font-display font-bold text-[0.875rem] tracking-[-0.03em]">
-                  Tech Accessories Nepal
-                </span>
+              <Link href="/" className="flex items-center" onClick={() => setMenuOpen(false)} aria-label="Tech Accessories Nepal, home">
+                <img src="/logo-mark.png" alt="Tech Accessories Nepal" className="h-9 w-auto object-contain" />
               </Link>
             </div>
 

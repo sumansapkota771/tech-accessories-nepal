@@ -69,91 +69,97 @@ export function ProfileForm({ user, profile }: ProfileFormProps) {
   }
 
   return (
-    <div className="space-y-6">
-      <Card>
-        <CardHeader>
-          <CardTitle>Personal Information</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="fullName">Full Name</Label>
-                <Input
-                  id="fullName"
-                  name="fullName"
-                  value={formData.fullName}
-                  onChange={handleInputChange}
-                  placeholder="Enter your full name"
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
-                <Input id="email" value={user.email} disabled className="bg-muted" />
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="phone">Phone Number</Label>
+    <div className="space-y-8">
+      {/* Personal Info Section */}
+      <div className="rounded-sm border border-[var(--rule)] bg-[var(--paper-sunk)] p-6 sm:p-8">
+        <h2 className="t-label font-bold text-[var(--ink)] uppercase tracking-wider mb-6 pb-3 border-b border-[var(--rule)]">
+          Personal Information
+        </h2>
+        <form onSubmit={handleSubmit} className="space-y-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div className="space-y-1.5">
+              <Label htmlFor="fullName" className="t-label text-[var(--ink)]">Full Name</Label>
               <Input
-                id="phone"
-                name="phone"
-                value={formData.phone}
+                id="fullName"
+                name="fullName"
+                value={formData.fullName}
                 onChange={handleInputChange}
-                placeholder="Enter your phone number"
+                placeholder="Enter your full name"
+                className="h-10 bg-[var(--paper)]"
               />
             </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="address">Address</Label>
-              <Textarea
-                id="address"
-                name="address"
-                value={formData.address}
-                onChange={handleInputChange}
-                placeholder="Enter your address"
-                rows={3}
-              />
+            <div className="space-y-1.5">
+              <Label htmlFor="email" className="t-label text-[var(--ink)]">Email Address</Label>
+              <Input id="email" value={user.email} disabled className="h-10 bg-[var(--paper-raised)] opacity-70 cursor-not-allowed" />
             </div>
+          </div>
 
-            <Button type="submit" disabled={isLoading}>
-              {isLoading ? "Updating..." : "Update Profile"}
+          <div className="space-y-1.5">
+            <Label htmlFor="phone" className="t-label text-[var(--ink)]">Phone Number</Label>
+            <Input
+              id="phone"
+              name="phone"
+              value={formData.phone}
+              onChange={handleInputChange}
+              placeholder="+977 98XXXXXXXX"
+              className="h-10 bg-[var(--paper)]"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="address" className="t-label text-[var(--ink)]">Default Delivery Address</Label>
+            <Textarea
+              id="address"
+              name="address"
+              value={formData.address}
+              onChange={handleInputChange}
+              placeholder="Street address, apartment, city"
+              rows={3}
+              className="bg-[var(--paper)] resize-none"
+            />
+          </div>
+
+          <div className="pt-2">
+            <Button type="submit" variant="signal" disabled={isLoading} className="h-10 px-6 font-semibold">
+              {isLoading ? "Updating..." : "Save Changes"}
             </Button>
-          </form>
-        </CardContent>
-      </Card>
+          </div>
+        </form>
+      </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Account Information</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <Label className="text-sm font-medium">Account Created</Label>
-              <p className="text-sm text-muted-foreground">{new Date(user.created_at).toLocaleDateString()}</p>
+      {/* Account Info Section */}
+      <div className="rounded-sm border border-[var(--rule)] bg-[var(--paper-sunk)] p-6 sm:p-8">
+        <h2 className="t-label font-bold text-[var(--ink)] uppercase tracking-wider mb-6 pb-3 border-b border-[var(--rule)]">
+          Account Status & Credentials
+        </h2>
+        <div className="space-y-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="p-4 rounded-sm border border-[var(--rule)] bg-[var(--paper)]">
+              <span className="t-meta text-[var(--ink-3)] block mb-1">Account Created</span>
+              <p className="font-display font-bold text-sm text-[var(--ink)]">
+                {new Date(user.created_at).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}
+              </p>
             </div>
-            <div>
-              <Label className="text-sm font-medium">Email Verified</Label>
-              <p className="text-sm text-muted-foreground">{user.email_confirmed_at ? "Yes" : "No"}</p>
+            <div className="p-4 rounded-sm border border-[var(--rule)] bg-[var(--paper)]">
+              <span className="t-meta text-[var(--ink-3)] block mb-1">Email Verification</span>
+              <p className="font-display font-bold text-sm text-[var(--ink)] flex items-center gap-1.5">
+                <span className={`w-2 h-2 rounded-full ${user.email_confirmed_at ? "bg-[var(--brand-green)]" : "bg-[var(--brand-orange)]"}`} />
+                {user.email_confirmed_at ? "Verified Account" : "Pending Verification"}
+              </p>
             </div>
           </div>
 
-          <Separator />
-
-          <div>
-            <Label className="text-sm font-medium">Account Actions</Label>
-            <div className="mt-2 space-y-2">
-              <Button variant="outline" size="sm">
-                Change Password
-              </Button>
-              <Button variant="outline" size="sm" className="text-destructive hover:text-destructive bg-transparent">
-                Delete Account
+          <div className="pt-4 border-t border-[var(--rule)]">
+            <span className="t-label font-bold text-[var(--ink)] block mb-3">Security Actions</span>
+            <div className="flex gap-3 flex-wrap">
+              <Button variant="outline" size="sm" className="h-9 text-xs" asChild>
+                <a href="/auth/forgot-password">Reset Password</a>
               </Button>
             </div>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
     </div>
   )
 }
+

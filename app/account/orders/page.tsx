@@ -47,20 +47,25 @@ export default async function OrdersPage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col bg-[var(--paper)] text-[var(--ink)]">
       <Header />
       <main className="flex-1">
-        <div className="container mx-auto px-4 py-8">
-          <div className="mb-8">
-            <h1 className="text-3xl font-bold mb-2">My Orders</h1>
-            <p className="text-muted-foreground">Track and manage your orders</p>
+        <div className="shell py-10 lg:py-14">
+          <div className="mb-10 pb-8 border-b border-[var(--rule)]">
+            <p className="t-label text-[var(--signal-ink)] mb-2">Member Portal</p>
+            <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.03em] text-[var(--ink)]">
+              My Orders
+            </h1>
+            <p className="t-body text-base text-[var(--ink-2)] mt-1">
+              Track active dispatches, review per-seller fulfillment status, and view past purchases.
+            </p>
           </div>
 
-          <div className="grid lg:grid-cols-4 gap-8">
-            <div className="lg:col-span-1">
+          <div className="grid lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+            <div className="lg:col-span-3 lg:sticky lg:top-24">
               <AccountSidebar />
             </div>
-            <div className="lg:col-span-3">
+            <div className="lg:col-span-9">
               <OrdersList orders={orders || []} />
             </div>
           </div>
@@ -70,3 +75,4 @@ export default async function OrdersPage() {
     </div>
   )
 }
+

@@ -167,7 +167,7 @@ export function CartDrawer() {
                           aria-label={`Remove ${line.product.name} from cart`}
                           className="text-[var(--ink-3)] hover:text-[var(--ink)] transition-colors shrink-0 -mt-0.5"
                         >
-                          <X className="h-4 w-4" />
+                          <X className="h-4 w-4" strokeWidth={1.5} />
                         </button>
                       </div>
 
@@ -182,9 +182,9 @@ export function CartDrawer() {
                             onClick={() => setQuantity(line, line.quantity - 1)}
                             disabled={line.quantity <= 1}
                             aria-label="Decrease quantity"
-                            className="h-8 w-8 grid place-items-center text-[var(--ink-2)] hover:text-[var(--ink)] disabled:opacity-30 transition-colors"
+                            className="h-8 w-8 flex items-center justify-center text-[var(--ink-2)] hover:text-[var(--ink)] disabled:opacity-30 transition-colors"
                           >
-                            <Minus className="h-3.5 w-3.5" />
+                            <Minus className="h-3.5 w-3.5" strokeWidth={1.5} />
                           </button>
                           <span className="w-8 text-center text-[0.8125rem] tabular-nums" aria-live="polite">
                             {line.quantity}
@@ -194,9 +194,9 @@ export function CartDrawer() {
                             onClick={() => setQuantity(line, line.quantity + 1)}
                             disabled={line.quantity >= line.product.stock_quantity}
                             aria-label="Increase quantity"
-                            className="h-8 w-8 grid place-items-center text-[var(--ink-2)] hover:text-[var(--ink)] disabled:opacity-30 transition-colors"
+                            className="h-8 w-8 flex items-center justify-center text-[var(--ink-2)] hover:text-[var(--ink)] disabled:opacity-30 transition-colors"
                           >
-                            <Plus className="h-3.5 w-3.5" />
+                            <Plus className="h-3.5 w-3.5" strokeWidth={1.5} />
                           </button>
                         </div>
                         <span className="t-price">Rs. {(line.product.price * line.quantity).toLocaleString()}</span>

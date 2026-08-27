@@ -40,33 +40,48 @@ export default async function WishlistPage() {
   const productsWithRatings = attachRatings(products, ratings)
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col bg-[var(--paper)] text-[var(--ink)]">
       <Header />
       <main className="flex-1">
-        <div className="container mx-auto px-4 py-8">
-          <div className="mb-8">
-            <h1 className="text-3xl font-bold mb-2">My Wishlist</h1>
-            <p className="text-muted-foreground">Products you've saved for later</p>
+        <div className="shell py-10 lg:py-14">
+          <div className="mb-10 pb-8 border-b border-[var(--rule)]">
+            <p className="t-label text-[var(--signal-ink)] mb-2">Member Portal</p>
+            <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.03em] text-[var(--ink)]">
+              My Wishlist
+            </h1>
+            <p className="t-body text-base text-[var(--ink-2)] mt-1">
+              Curated hardware and accessories saved for future purchase or price tracking.
+            </p>
           </div>
 
-          <div className="grid lg:grid-cols-4 gap-8">
-            <div className="lg:col-span-1">
+          <div className="grid lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+            <div className="lg:col-span-3 lg:sticky lg:top-24">
               <AccountSidebar />
             </div>
-            <div className="lg:col-span-3">
+            <div className="lg:col-span-9">
               {productsWithRatings.length > 0 ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
+                <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-x-4 sm:gap-x-6 gap-y-10 sm:gap-y-12">
                   {productsWithRatings.map((product) => (
                     <ProductCard key={product.id} product={product} />
                   ))}
                 </div>
               ) : (
-                <div className="text-center py-16 border rounded-lg">
-                  <Heart className="h-10 w-10 text-muted-foreground mx-auto mb-4" />
-                  <p className="font-medium mb-1">Your wishlist is empty</p>
-                  <p className="text-sm text-muted-foreground">
-                    Tap the heart icon on any product to save it here.
+                <div className="text-center py-20 px-6 rounded-sm border border-[var(--rule)] bg-[var(--paper-sunk)]">
+                  <div className="w-12 h-12 rounded-sm bg-[var(--paper-raised)] border border-[var(--rule)] flex items-center justify-center mx-auto mb-4 text-[var(--ink-3)]">
+                    <Heart className="h-6 w-6" strokeWidth={1.5} />
+                  </div>
+                  <p className="font-display text-2xl font-bold text-[var(--ink)] mb-2 tracking-tight">
+                    Your wishlist is empty
                   </p>
+                  <p className="t-body text-sm text-[var(--ink-2)] max-w-sm mx-auto mb-6">
+                    Tap the bookmark heart icon on any accessory or gear piece to store it in your private list.
+                  </p>
+                  <a
+                    href="/products"
+                    className="inline-flex items-center justify-center px-5 py-2.5 rounded-sm bg-[var(--ink)] text-[var(--paper)] text-xs font-semibold hover:bg-[var(--signal)] transition-colors"
+                  >
+                    Browse Catalogue
+                  </a>
                 </div>
               )}
             </div>
@@ -77,3 +92,4 @@ export default async function WishlistPage() {
     </div>
   )
 }
+

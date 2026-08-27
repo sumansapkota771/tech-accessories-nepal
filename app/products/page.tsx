@@ -24,11 +24,11 @@ interface ProductsPageProps {
 export async function generateMetadata({ searchParams }: ProductsPageProps): Promise<Metadata> {
   const params = await searchParams
   const title = params.search
-    ? `Search "${params.search}" - Tech Accessories Nepal`
-    : "All Products - Tech Accessories Nepal"
+    ? `Search: "${params.search}" — Tech Accessories Nepal`
+    : "All Products & Curated Hardware — Tech Accessories Nepal"
   const description = params.search
-    ? `Browse search results for "${params.search}" at Tech Accessories Nepal.`
-    : "Discover our complete collection of premium tech accessories in Nepal."
+    ? `Browse search results for "${params.search}" across our authenticated tech catalogue.`
+    : "Discover our complete collection of certified cables, chargers, audio, mounts, and accessories."
 
   return { title, description }
 }
@@ -37,29 +37,30 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
   const params = await searchParams
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col bg-[var(--paper)] text-[var(--ink)]">
       <Header />
       <main className="flex-1">
-        <div className="container mx-auto px-4 py-8">
-          <div className="mb-8">
-            <h1 className="text-3xl font-bold mb-2">
-              {params.search ? `Search: "${params.search}"` : "All Products"}
+        <div className="shell py-12 lg:py-16">
+          <div className="mb-10 pb-8 border-b border-[var(--rule)]">
+            <p className="t-label text-[var(--signal-ink)] mb-2">Catalogue Index</p>
+            <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-[-0.03em] text-[var(--ink)] mb-3">
+              {params.search ? `Search: "${params.search}"` : "All Accessories"}
             </h1>
-            <p className="text-muted-foreground">
+            <p className="t-body text-base lg:text-lg text-[var(--ink-2)] max-w-2xl">
               {params.search
-                ? `Results for "${params.search}" in our tech accessories collection`
-                : "Discover our complete collection of premium tech accessories"}
+                ? `Showing curated results for query "${params.search}" across all categories.`
+                : "Engineered hardware, certified cables, premium audio, and device accessories with nationwide delivery."}
             </p>
           </div>
 
-          <div className="grid lg:grid-cols-4 gap-8">
+          <div className="grid lg:grid-cols-12 gap-8 lg:gap-12 items-start">
             {/* Filters Sidebar */}
-            <div className="lg:col-span-1">
+            <div className="lg:col-span-3 lg:sticky lg:top-24">
               <ProductsFilters />
             </div>
 
             {/* Products Grid */}
-            <div className="lg:col-span-3">
+            <div className="lg:col-span-9">
               <Suspense fallback={<ProductsSkeleton />}>
                 <ProductsGrid searchParams={params} />
               </Suspense>

@@ -80,12 +80,12 @@ export function DashboardTopbar({ title, subtitle, roleLabel, leading }: Dashboa
   const initials = getInitials(name || email)
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border bg-card px-5 py-4">
+    <div className="flex flex-wrap items-center justify-between gap-4 rounded-sm border border-[var(--rule)] bg-[var(--paper-raised)] px-5 py-4">
       <div className="flex items-center gap-3 min-w-0">
         {leading}
         <div className="min-w-0">
-          <h1 className="text-2xl font-bold text-foreground truncate">{title}</h1>
-          {subtitle && <p className="text-sm text-muted-foreground mt-0.5">{subtitle}</p>}
+          <h1 className="font-display text-xl font-bold text-[var(--ink)] truncate tracking-[-0.02em]">{title}</h1>
+          {subtitle && <p className="t-meta text-[var(--ink-3)] mt-0.5">{subtitle}</p>}
         </div>
       </div>
 
@@ -99,22 +99,22 @@ export function DashboardTopbar({ title, subtitle, roleLabel, leading }: Dashboa
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <button className="flex items-center gap-2 rounded-full border py-1 pl-1 pr-2.5 hover:bg-muted transition-colors">
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-primary-foreground text-xs font-semibold shrink-0">
+            <button className="flex items-center gap-2 rounded-sm border border-[var(--rule)] py-1 pl-1 pr-2.5 hover:bg-[var(--paper-sunk)] transition-colors">
+              <span className="flex h-8 w-8 items-center justify-center rounded-sm bg-[var(--ink)] text-[var(--paper)] text-xs font-semibold shrink-0">
                 {loading ? "" : initials}
               </span>
               <span className="hidden sm:flex flex-col items-start leading-tight">
-                <span className="text-sm font-medium">{loading ? "Loading..." : name}</span>
-                <span className="text-[11px] text-muted-foreground">{roleLabel}</span>
+                <span className="t-label font-semibold text-[var(--ink)]">{loading ? "…" : name}</span>
+                <span className="t-meta text-[var(--ink-3)]">{roleLabel}</span>
               </span>
-              <FontAwesomeIcon icon={faChevronDown} className="h-3 w-3 text-muted-foreground" />
+              <FontAwesomeIcon icon={faChevronDown} className="h-3 w-3 text-[var(--ink-3)]" />
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-64">
             <DropdownMenuLabel>
               <div className="flex flex-col">
-                <span className="font-medium">{name}</span>
-                <span className="text-xs font-normal text-muted-foreground truncate">{email}</span>
+                <span className="t-label font-semibold text-[var(--ink)]">{name}</span>
+                <span className="t-meta text-[var(--ink-3)] truncate">{email}</span>
               </div>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
@@ -146,7 +146,7 @@ export function DashboardTopbar({ title, subtitle, roleLabel, leading }: Dashboa
             <DropdownMenuSeparator />
             <DropdownMenuItem
               onClick={handleSignOut}
-              className="flex items-center gap-2 text-destructive focus:text-destructive"
+              className="flex items-center gap-2 text-[var(--critical)] focus:text-[var(--critical)]"
             >
               <FontAwesomeIcon icon={faRightFromBracket} className="h-3.5 w-3.5" />
               Sign Out

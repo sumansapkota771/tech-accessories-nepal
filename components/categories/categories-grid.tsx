@@ -1,7 +1,6 @@
 import Image from "next/image"
 import Link from "next/link"
-import { Card, CardContent } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
+import { ArrowUpRight } from "lucide-react"
 import { createClient } from "@/lib/supabase/server"
 import type { Category } from "@/lib/types"
 
@@ -29,35 +28,49 @@ export async function CategoriesGrid({ categories }: CategoriesGridProps) {
   )
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 lg:gap-8">
       {categoriesWithCounts.map((category) => (
-        <Link key={category.id} href={`/categories/${category.id}`}>
-          <Card className="group hover:shadow-lg transition-all duration-300 hover:-translate-y-1">
-            <CardContent className="p-6">
-              <div className="relative aspect-square rounded-lg bg-muted mb-4 overflow-hidden">
-                <Image
-                  src={category.image_url || "/placeholder.svg?height=200&width=200"}
-                  alt={category.name}
-                  fill
-                  sizes="(min-width: 1280px) 25vw, (min-width: 640px) 50vw, 100vw"
-                  className="object-cover group-hover:scale-105 transition-transform duration-300"
-                />
+        <Link
+          key={category.id}
+          href={`/categories/${category.id}`}
+          className="group relative flex flex-col rounded-sm overflow-hidden bg-[var(--paper-sunk)] border border-[var(--rule)] hover:border-[var(--rule-strong)] transition-all duration-300"
+        >
+          <div className="relative aspect-[4/3] w-full overflow-hidden bg-[var(--paper-sunk)]">
+            <Image
+              src={category.image_url || "/placeholder.svg?height=400&width=500"}
+              alt={category.name}
+              fill
+              sizes="(min-width: 1280px) 25vw, (min-width: 640px) 50vw, 100vw"
+              className="object-cover transition-transform duration-700 ease-[var(--ease-out)] group-hover:scale-105"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-40 group-hover:opacity-60 transition-opacity" />
+            <div className="absolute top-3 right-3">
+              <span className="px-2.5 py-1 rounded-sm bg-[var(--paper)]/90 backdrop-blur text-[var(--ink)] text-xs font-semibold tabular-nums shadow-sm">
+                {category.productCount} {category.productCount === 1 ? "Item" : "Items"}
+              </span>
+            </div>
+          </div>
+
+          <div className="p-6 flex flex-col flex-1 justify-between gap-4">
+            <div>
+              <div className="flex items-center justify-between gap-2 mb-1.5">
+                <h3 className="font-display text-xl font-bold text-[var(--ink)] group-hover:text-[var(--signal-ink)] transition-colors">
+                  {category.name}
+                </h3>
+                <ArrowUpRight className="h-4 w-4 text-[var(--ink-3)] group-hover:text-[var(--ink)] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" strokeWidth={1.5} />
               </div>
 
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <h3 className="font-semibold group-hover:text-primary transition-colors">{category.name}</h3>
-                  <Badge variant="secondary" className="text-xs">
-                    {category.productCount}
-                  </Badge>
-                </div>
+              {category.description && (
+                <p className="t-body text-sm text-[var(--ink-2)] line-clamp-2 leading-relaxed">
+                  {category.description}
+                </p>
+              )}
+            </div>
 
-                {category.description && (
-                  <p className="text-sm text-muted-foreground line-clamp-2">{category.description}</p>
-                )}
-              </div>
-            </CardContent>
-          </Card>
+            <div className="pt-3 border-t border-[var(--rule)] flex items-center justify-between t-meta text-[var(--signal-ink)] font-semibold">
+              <span>View collection</span>
+            </div>
+          </div>
         </Link>
       ))}
     </div>

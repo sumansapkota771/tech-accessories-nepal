@@ -4,6 +4,12 @@ import { Footer } from "@/components/layout/footer"
 import { AccountSidebar } from "@/components/account/account-sidebar"
 import { AccountOverview } from "@/components/account/account-overview"
 import { createClient } from "@/lib/supabase/server"
+import type { Metadata } from "next"
+
+export const metadata: Metadata = {
+  title: "My Account — Tech Accessories Nepal",
+  description: "Manage your account, track orders, and view your wishlist.",
+}
 
 export default async function AccountPage() {
   const supabase = await createClient()
@@ -17,20 +23,23 @@ export default async function AccountPage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col bg-[var(--paper)] text-[var(--ink)]">
       <Header />
       <main className="flex-1">
-        <div className="container mx-auto px-4 py-8">
-          <div className="mb-8">
-            <h1 className="text-3xl font-bold mb-2">My Account</h1>
-            <p className="text-muted-foreground">Manage your account settings and view your orders</p>
+        <div className="shell py-10 lg:py-14">
+          {/* Page Header */}
+          <div className="mb-10 pb-8 border-b border-[var(--rule)]">
+            <p className="t-label text-[var(--signal-ink)] mb-2">Member Portal</p>
+            <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.03em] text-[var(--ink)]">
+              My Account
+            </h1>
           </div>
 
-          <div className="grid lg:grid-cols-4 gap-8">
-            <div className="lg:col-span-1">
+          <div className="grid lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+            <div className="lg:col-span-3 lg:sticky lg:top-24">
               <AccountSidebar />
             </div>
-            <div className="lg:col-span-3">
+            <div className="lg:col-span-9">
               <AccountOverview user={user} />
             </div>
           </div>

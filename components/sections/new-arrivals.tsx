@@ -1,6 +1,6 @@
 import { ProductCard } from "@/components/ui/product-card"
 import Link from "next/link"
-import { ArrowRight } from "lucide-react"
+import { ArrowUpRight } from "lucide-react"
 import type { Product } from "@/lib/types"
 import { getProductRatings, attachRatings } from "@/lib/get-product-ratings"
 
@@ -33,22 +33,25 @@ export async function NewArrivals() {
   if (products.length === 0) return null
 
   return (
-    <section className="py-14 lg:py-20">
-      <div className="container mx-auto px-4">
-        <div className="flex items-end justify-between mb-8">
+    <section className="py-16 lg:py-24 border-b border-[var(--rule)] bg-[var(--paper-sunk)]">
+      <div className="shell">
+        <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.15em] text-muted-foreground mb-1.5">Just In</p>
-            <h2 className="text-2xl lg:text-3xl font-bold tracking-tight">New Arrivals</h2>
+            <p className="t-label text-[var(--ink-3)] uppercase tracking-wider mb-2">Just In</p>
+            <h2 className="font-display text-3xl lg:text-4xl font-bold tracking-[-0.03em] text-[var(--ink)]">
+              New Arrivals
+            </h2>
           </div>
           <Link
             href="/products?sort=newest"
-            className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors hidden sm:flex items-center gap-1"
+            className="group inline-flex items-center gap-1.5 text-sm font-medium text-[var(--ink-2)] hover:text-[var(--ink)] transition-colors"
           >
-            View all <ArrowRight className="h-3.5 w-3.5" />
+            <span>Browse all new</span>
+            <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" strokeWidth={1.5} />
           </Link>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-4 sm:gap-x-6 gap-y-10 sm:gap-y-12">
           {products.map((product: Product) => (
             <ProductCard key={product.id} product={product} />
           ))}

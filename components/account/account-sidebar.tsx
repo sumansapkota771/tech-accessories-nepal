@@ -2,9 +2,6 @@
 
 import { usePathname } from "next/navigation"
 import Link from "next/link"
-import { Card, CardContent } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { ScrollArea } from "@/components/ui/scroll-area"
 import { User, Package, Settings, Heart, LogOut, Star } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
 import { useRouter } from "next/navigation"
@@ -54,54 +51,58 @@ export function AccountSidebar() {
 
   return (
     <>
-      {/* Mobile horizontal tabs */}
+      {/* Mobile: Horizontal scrolling tab strip */}
       <div className="lg:hidden mb-6 -mx-4 px-4">
-        <ScrollArea className="w-full">
-          <div className="flex gap-1 pb-2">
-            {menuItems.map((item) => (
-              <Link key={item.href} href={item.href}>
-                <Button
-                  variant={item.active ? "default" : "outline"}
-                  size="sm"
-                  className="whitespace-nowrap text-xs"
-                >
-                  <item.icon className="h-3.5 w-3.5 mr-1.5" />
-                  {item.label}
-                </Button>
-              </Link>
-            ))}
-          </div>
-        </ScrollArea>
+        <div className="flex gap-2 overflow-x-auto pb-2 rail">
+          {menuItems.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={`flex items-center gap-1.5 px-3 py-2 text-xs font-semibold whitespace-nowrap transition-all shrink-0 border-b-2 ${
+                item.active
+                  ? "border-[var(--ink)] text-[var(--ink)]"
+                  : "border-transparent text-[var(--ink-2)] hover:text-[var(--ink)]"
+              }`}
+            >
+              <item.icon className="h-3.5 w-3.5" strokeWidth={1.5} />
+              {item.label}
+            </Link>
+          ))}
+        </div>
       </div>
 
-      {/* Desktop sidebar */}
-      <div className="hidden lg:block">
-        <Card>
-          <CardContent className="p-6">
-            <nav className="space-y-2">
-              {menuItems.map((item) => (
-                <Link key={item.href} href={item.href}>
-                  <Button variant={item.active ? "default" : "ghost"} className="w-full justify-start" size="sm">
-                    <item.icon className="h-4 w-4 mr-2" />
-                    {item.label}
-                  </Button>
-                </Link>
-              ))}
+      {/* Desktop: Vertical sidebar */}
+      <div className="hidden lg:block rounded-sm border border-[var(--rule)] bg-[var(--paper-sunk)] overflow-hidden">
+        <nav className="p-2">
+          {menuItems.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={`flex items-center gap-3 px-4 py-3 text-sm transition-all border-l-2 ${
+                item.active
+                  ? "border-[var(--ink)] text-[var(--ink)] font-semibold bg-[var(--paper-sunk)]"
+                  : "border-transparent text-[var(--ink-2)] hover:text-[var(--ink)] hover:bg-[var(--paper-sunk)]/50"
+              }`}
+            >
+              <item.icon
+                className={`h-4 w-4 shrink-0 ${item.active ? "text-[var(--ink)]" : "text-[var(--ink-3)]"}`}
+                strokeWidth={1.5}
+              />
+              {item.label}
+            </Link>
+          ))}
 
-              <div className="pt-4 border-t">
-                <Button
-                  variant="ghost"
-                  className="w-full justify-start text-destructive hover:text-destructive"
-                  size="sm"
-                  onClick={handleSignOut}
-                >
-                  <LogOut className="h-4 w-4 mr-2" />
-                  Sign Out
-                </Button>
-              </div>
-            </nav>
-          </CardContent>
-        </Card>
+          <div className="mt-2 pt-2 border-t border-[var(--rule)]">
+            <button
+              type="button"
+              onClick={handleSignOut}
+              className="flex items-center gap-3 px-4 py-3 rounded-sm text-sm w-full text-[var(--critical)] hover:bg-[var(--paper-raised)/0.5] transition-all"
+            >
+              <LogOut className="h-4 w-4 shrink-0" strokeWidth={1.5} />
+              Sign Out
+            </button>
+          </div>
+        </nav>
       </div>
     </>
   )

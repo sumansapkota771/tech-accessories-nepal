@@ -6,7 +6,7 @@ export default async function AdminPage() {
   const user = await getAuthUser()
 
   if (!user) {
-    redirect("/auth/login")
+    redirect("/auth/login?redirect=/admin")
   }
 
   if (user.role !== "admin") {

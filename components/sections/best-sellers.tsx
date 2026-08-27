@@ -1,6 +1,6 @@
 import { ProductCard } from "@/components/ui/product-card"
 import Link from "next/link"
-import { ArrowRight, TrendingUp } from "lucide-react"
+import { ArrowUpRight } from "lucide-react"
 import type { Product } from "@/lib/types"
 import { getProductRatings, attachRatings } from "@/lib/get-product-ratings"
 
@@ -20,7 +20,7 @@ export async function BestSellers() {
       .eq("is_active", true)
       .eq("is_deleted", false)
       .order("review_count", { ascending: false })
-      .limit(8)
+      .limit(6)
 
     if (!error && data) {
       const ratings = await getProductRatings(supabase, data.map((p) => p.id))
@@ -33,27 +33,39 @@ export async function BestSellers() {
   if (products.length === 0) return null
 
   return (
-    <section className="py-14 lg:py-20 bg-muted/40">
-      <div className="container mx-auto px-4">
-        <div className="flex items-end justify-between mb-8">
+    <section className="py-16 lg:py-24 border-b border-[var(--rule)] bg-[var(--paper)]">
+      <div className="shell">
+        <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
           <div>
-            <div className="flex items-center gap-2 mb-1.5">
-              <TrendingUp className="h-3.5 w-3.5 text-muted-foreground" />
-              <p className="text-xs font-semibold uppercase tracking-[0.15em] text-muted-foreground">Trending</p>
-            </div>
-            <h2 className="text-2xl lg:text-3xl font-bold tracking-tight">Best Sellers</h2>
+            <p className="t-label text-[var(--ink-3)] uppercase tracking-wider mb-2">Customer Picks</p>
+            <h2 className="font-display text-3xl lg:text-4xl font-bold tracking-[-0.03em] text-[var(--ink)]">
+              Most Popular
+            </h2>
           </div>
           <Link
             href="/products?sort=popular"
-            className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors hidden sm:flex items-center gap-1"
+            className="group inline-flex items-center gap-1.5 text-sm font-medium text-[var(--ink-2)] hover:text-[var(--ink)] transition-colors"
           >
-            View all <ArrowRight className="h-3.5 w-3.5" />
+            <span>View all top-rated</span>
+            <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" strokeWidth={1.5} />
           </Link>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-          {products.map((product: Product) => (
-            <ProductCard key={product.id} product={product} />
+        {/* Horizontal scrolling rail */}
+        <div className="rail gap-4 lg:gap-6 pb-2 -mx-4 px-4 sm:-mx-0 sm:px-0">
+          {products.map((product: Product, idx) => (
+            <div
+              key={product.id}
+              className="w-[calc(50vw-2rem)] sm:w-56 lg:w-64 shrink-0 relative"
+            >
+              {/* Rank number */}
+              <span className="absolute -top-1 -left-1 z-10 font-display text-[2rem] font-bold leading-none text-[var(--rule-strong)] select-none pointer-events-none tabular-nums">
+                {String(idx + 1).padStart(2, "0")}
+              </span>
+              <div className="pt-6">
+                <ProductCard product={product} />
+              </div>
+            </div>
           ))}
         </div>
       </div>

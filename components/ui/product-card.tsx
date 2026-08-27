@@ -87,110 +87,105 @@ export function ProductCard({ product }: ProductCardProps) {
   })()
 
   return (
-    <div className="group relative">
+    <div className="group relative flex flex-col">
       {/* Image Area */}
-      <div className="relative aspect-square overflow-hidden bg-muted rounded-lg border border-border">
+      <div className="relative aspect-[4/5] w-full overflow-hidden bg-[var(--paper-sunk)] mb-4">
         <Link href={`/products/${product.id}`} aria-label={`View ${product.name}`} className="block absolute inset-0">
           <Image
-            src={product.image_url || "/placeholder.svg?height=300&width=300"}
+            src={product.image_url || "/placeholder.svg?height=500&width=400"}
             alt={product.name}
             fill
-            sizes="(min-width: 1024px) 25vw, 50vw"
-            className="object-cover product-image-zoom"
+            sizes="(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw"
+            className="object-cover transition-transform duration-700 ease-[var(--ease-out)] group-hover:scale-105"
           />
         </Link>
 
         {/* Badges */}
-        <div className="absolute top-2 left-2 flex flex-col gap-1">
+        <div className="absolute top-3 left-3 flex flex-col gap-1.5 z-10">
           {discountPercentage > 0 && (
-            <Badge variant="destructive" className="text-[10px] px-1.5 py-0 font-medium">
+            <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[0.6875rem] font-bold uppercase tracking-wider bg-[var(--signal)] text-white">
               -{discountPercentage}%
-            </Badge>
+            </span>
           )}
           {!discountPercentage && isNew && (
-            <Badge variant="secondary" className="text-[10px] px-1.5 py-0 font-medium bg-foreground text-background">
+            <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[0.6875rem] font-bold uppercase tracking-wider bg-[var(--ink)] text-[var(--paper)]">
               New
-            </Badge>
+            </span>
           )}
           {product.is_featured && !discountPercentage && !isNew && (
-            <Badge variant="secondary" className="text-[10px] px-1.5 py-0 font-medium">
+            <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[0.6875rem] font-bold uppercase tracking-wider bg-[var(--paper)] text-[var(--ink)] border border-[var(--rule)]">
               Featured
-            </Badge>
+            </span>
           )}
         </div>
 
-        {/* Wishlist */}
-        <WishlistButton
-          productId={product.id}
-          className="absolute top-2 right-2 h-7 w-7 bg-background/80 hover:bg-background rounded-md"
-        />
-
-        {/* Add to Cart — visible on hover */}
-        <div className="absolute bottom-2 left-2 right-2 opacity-0 group-hover:opacity-100 transition-all duration-200 translate-y-1 group-hover:translate-y-0">
-          <Button
+        {/* Quick Actions (Hover) */}
+        <div className="absolute top-3 right-3 flex flex-col gap-2 z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 translate-x-2 group-hover:translate-x-0">
+          <WishlistButton
+            productId={product.id}
+            className="h-8 w-8 rounded-full bg-[var(--paper)]/90 backdrop-blur text-[var(--ink)] shadow-sm hover:bg-[var(--ink)] hover:text-[var(--paper)] transition-colors flex items-center justify-center"
+          />
+          <button
+            type="button"
             onClick={addToCart}
             disabled={isLoading || isOutOfStock}
-            className="w-full h-9 text-xs font-medium"
-            size="sm"
             aria-label={`Add ${product.name} to cart`}
+            className="h-8 w-8 rounded-full bg-[var(--paper)]/90 backdrop-blur text-[var(--ink)] shadow-sm hover:bg-[var(--ink)] hover:text-[var(--paper)] transition-colors disabled:opacity-50 flex items-center justify-center"
           >
-            {isOutOfStock ? (
-              "Out of Stock"
-            ) : addedToCart ? (
-              <>
-                <Check className="h-3.5 w-3.5 mr-1.5" />
-                Added
-              </>
+            {addedToCart ? (
+              <Check className="h-4 w-4" strokeWidth={1.5} />
             ) : (
-              <>
-                <ShoppingCart className="h-3.5 w-3.5 mr-1.5" />
-                Add to Cart
-              </>
+              <ShoppingCart className="h-4 w-4" strokeWidth={1.5} />
             )}
-          </Button>
+          </button>
         </div>
+        
+        {/* Out of stock overlay */}
+        {isOutOfStock && (
+          <div className="absolute inset-0 bg-[var(--paper)]/40 backdrop-blur-[2px] flex items-center justify-center z-20">
+            <span className="px-3 py-1.5 bg-[var(--paper)] text-[var(--ink)] text-[0.75rem] font-bold uppercase tracking-widest rounded-sm shadow-sm">
+              Sold Out
+            </span>
+          </div>
+        )}
       </div>
 
       {/* Product Info */}
-      <div className="mt-2.5 space-y-1">
-        <Link href={`/products/${product.id}`}>
-          <h3 className="text-sm font-medium leading-snug line-clamp-2 hover:text-primary transition-colors">
+      <div className="flex flex-col gap-1 px-1">
+        <Link href={`/products/${product.id}`} className="group/title">
+          <h3 className="t-product line-clamp-1 group-hover/title:text-[var(--signal-ink)] transition-colors">
             {product.name}
           </h3>
         </Link>
 
-        <div className="flex items-center gap-2">
-          {product.brand && (
-            <p className="text-xs text-muted-foreground">{product.brand}</p>
-          )}
-          {product.categories && (
-            <p className="text-xs text-muted-foreground">{product.categories.name}</p>
-          )}
+        <div className="flex items-center justify-between gap-2 mt-0.5">
+          <p className="t-meta text-[var(--ink-3)] line-clamp-1">
+            {product.brand || (product.categories ? product.categories.name : "Accessories")}
+          </p>
+          
+          {product.review_count && product.review_count > 0 ? (
+            <div className="flex items-center gap-1 shrink-0" aria-label={`${product.avg_rating?.toFixed(1)} out of 5 stars`}>
+              <Star className="h-3 w-3 fill-[var(--ink)] text-[var(--ink)]" />
+              <span className="text-[0.6875rem] font-medium tabular-nums text-[var(--ink-2)]">
+                {product.avg_rating?.toFixed(1)}
+              </span>
+            </div>
+          ) : null}
         </div>
 
-        {product.review_count && product.review_count > 0 ? (
-          <div className="flex items-center gap-1" role="img" aria-label={`${product.avg_rating?.toFixed(1)} out of 5 stars`}>
-            <Star className="h-3 w-3 fill-yellow-400 text-yellow-400" />
-            <span className="text-xs text-muted-foreground">
-              {product.avg_rating?.toFixed(1)} ({product.review_count})
-            </span>
-          </div>
-        ) : null}
-
-        <div className="flex items-center gap-2 pt-0.5">
-          <span className="text-sm font-bold">Rs. {product.price.toLocaleString()}</span>
+        <div className="flex items-center gap-2 mt-1.5">
+          <span className="t-price">Rs. {product.price.toLocaleString()}</span>
           {product.original_price && product.original_price > product.price && (
-            <span className="text-xs text-muted-foreground line-through">
+            <span className="text-[0.75rem] text-[var(--ink-3)] line-through decoration-[var(--rule)]">
               Rs. {product.original_price.toLocaleString()}
             </span>
           )}
         </div>
 
-        {isOutOfStock && (
-          <p className="text-xs text-destructive font-medium">Out of stock</p>
-        )}
         {!isOutOfStock && isLowStock && (
-          <p className="text-xs text-warning font-medium">Low stock</p>
+          <p className="text-[0.6875rem] font-medium text-[var(--signal-ink)] mt-1">
+            Only {product.stock_quantity} left
+          </p>
         )}
       </div>
     </div>

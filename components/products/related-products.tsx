@@ -35,10 +35,15 @@ export async function RelatedProducts({ categoryId, currentProductId }: RelatedP
   const productsWithRatings = attachRatings(products, ratings)
 
   return (
-    <section className="py-16">
-      <div className="container mx-auto px-4">
-        <h2 className="text-2xl font-bold mb-8">Related Products</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+    <section className="py-20 lg:py-28 border-t border-[var(--rule)] bg-[var(--paper-sunk)]">
+      <div className="shell">
+        <div className="mb-12">
+          <p className="t-label text-[var(--signal-ink)] mb-2">Complementary Gear</p>
+          <h2 className="font-display text-3xl font-bold tracking-[-0.03em] text-[var(--ink)]">
+            Related Accessories
+          </h2>
+        </div>
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-4 sm:gap-x-6 gap-y-10 sm:gap-y-12">
           {productsWithRatings.map((product: Product) => (
             <ProductCard key={product.id} product={product} />
           ))}

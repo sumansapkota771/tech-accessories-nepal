@@ -86,19 +86,18 @@ export function CartSummary({ items }: CartSummaryProps) {
   const sellerCount = vendorGroups.size
 
   return (
-    <Card className="sticky top-24">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <ShoppingBag className="h-5 w-5" />
-          Order Summary
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-4">
+    <div className="border border-[var(--rule)] rounded-sm bg-[var(--paper-sunk)] p-5 sm:p-8 lg:sticky lg:top-24">
+      <div className="flex items-center gap-2 mb-6">
+        <ShoppingBag className="h-5 w-5 text-[var(--ink)]" />
+        <h2 className="t-label text-[var(--ink)]">Order Summary</h2>
+      </div>
+
+      <div className="space-y-6">
         {/* Seller info */}
         {sellerCount > 1 && (
-          <div className="flex items-center gap-2 text-sm text-muted-foreground bg-muted/50 rounded-lg px-3 py-2">
-            <Store className="h-4 w-4" />
-            <span>
+          <div className="flex items-start gap-2 p-3 bg-[var(--paper)] border border-[var(--rule)] rounded-sm">
+            <Store className="h-4 w-4 text-[var(--ink-3)] shrink-0 mt-0.5" />
+            <span className="t-meta text-[var(--ink-2)]">
               Items from {sellerCount} different sellers — shipping calculated separately per seller
             </span>
           </div>
@@ -106,7 +105,7 @@ export function CartSummary({ items }: CartSummaryProps) {
 
         {/* Promo Code */}
         <div className="space-y-2">
-          <Label htmlFor="promo-code" className="text-sm font-medium">
+          <Label htmlFor="promo-code" className="t-meta text-[var(--ink)] font-semibold uppercase tracking-wider">
             Promo Code
           </Label>
           <div className="flex gap-2">
@@ -123,6 +122,7 @@ export function CartSummary({ items }: CartSummaryProps) {
                 }
               }}
               disabled={promoStatus === "success"}
+              className="border-[var(--rule)] bg-[var(--paper)] focus-visible:ring-[var(--ink)]"
             />
             {promoStatus === "success" ? (
               <Button
@@ -134,23 +134,25 @@ export function CartSummary({ items }: CartSummaryProps) {
                   setDiscount(0)
                   setPromoMessage("")
                 }}
+                className="border-[var(--rule)] hover:bg-[var(--paper)]"
               >
-                <XCircle className="h-4 w-4 text-destructive" />
+                <XCircle className="h-4 w-4 text-[var(--critical)]" />
               </Button>
             ) : (
               <Button
                 variant="outline"
                 onClick={handleApplyPromo}
                 disabled={promoStatus === "loading" || !promoCode.trim()}
+                className="border-[var(--rule)] hover:bg-[var(--paper)]"
               >
-                <Tag className="h-4 w-4" />
+                <Tag className="h-4 w-4 text-[var(--ink)]" />
               </Button>
             )}
           </div>
           {promoMessage && (
             <p
-              className={`text-xs flex items-center gap-1 ${
-                promoStatus === "success" ? "text-green-600" : "text-destructive"
+              className={`text-xs flex items-center gap-1 font-medium ${
+                promoStatus === "success" ? "text-[var(--brand-green)]" : "text-[var(--critical)]"
               }`}
             >
               {promoStatus === "success" ? (
@@ -163,60 +165,72 @@ export function CartSummary({ items }: CartSummaryProps) {
           )}
         </div>
 
-        <Separator />
+        <div className="h-px bg-[var(--rule)]" />
 
         {/* Price Breakdown */}
-        <div className="space-y-2">
-          <div className="flex justify-between text-sm">
+        <div className="space-y-3">
+          <div className="flex justify-between t-meta text-[var(--ink-2)]">
             <span>Subtotal ({items.length} items)</span>
-            <span>Rs. {subtotal.toLocaleString()}</span>
+            <span className="text-[var(--ink)] font-medium">Rs. {subtotal.toLocaleString()}</span>
           </div>
           {discountAmount > 0 && (
-            <div className="flex justify-between text-sm text-green-600">
+            <div className="flex justify-between t-meta text-[var(--brand-green)]">
               <span>Promo discount</span>
-              <span>- Rs. {discountAmount.toLocaleString()}</span>
+              <span className="font-semibold">- Rs. {discountAmount.toLocaleString()}</span>
             </div>
           )}
-          <div className="flex justify-between text-sm">
-            <span className="flex items-center gap-1">
+          <div className="flex justify-between t-meta text-[var(--ink-2)]">
+            <span className="flex items-center gap-1.5">
               <Truck className="h-3.5 w-3.5" />
               Shipping
             </span>
             <span>
               {estimatedShipping === 0 ? (
-                <span className="text-green-600">Free</span>
+                <span className="text-[var(--brand-green)] font-semibold uppercase tracking-wider text-[10px]">Free</span>
               ) : (
-                `Rs. ${estimatedShipping.toLocaleString()}`
+                <span className="text-[var(--ink)] font-medium">Rs. {estimatedShipping.toLocaleString()}</span>
               )}
             </span>
           </div>
-          <div className="flex justify-between text-sm">
+          <div className="flex justify-between t-meta text-[var(--ink-2)]">
             <span>Tax (VAT 13%)</span>
-            <span>Rs. {tax.toLocaleString()}</span>
+            <span className="text-[var(--ink)] font-medium">Rs. {tax.toLocaleString()}</span>
           </div>
         </div>
 
-        <Separator />
+        <div className="h-px bg-[var(--rule)]" />
 
-        <div className="flex justify-between font-semibold text-lg">
-          <span>Total</span>
-          <span>Rs. {total.toLocaleString()}</span>
+        <div className="flex justify-between items-baseline pt-1">
+          <span className="font-semibold text-[var(--ink)]">Total</span>
+          <span className="font-display text-2xl font-bold text-[var(--ink)]">Rs. {total.toLocaleString()}</span>
         </div>
 
         {estimatedShipping > 0 && (
-          <p className="text-xs text-muted-foreground">
+          <p className="t-meta text-[var(--ink-3)] text-[11px] leading-tight mt-[-8px]">
             Final shipping calculated at checkout based on seller locations
           </p>
         )}
 
-        <Button onClick={handleCheckout} className="w-full" size="lg">
-          Proceed to Checkout
-        </Button>
+        <div className="pt-2 space-y-4">
+          <Button onClick={handleCheckout} className="w-full h-12 font-semibold text-sm tracking-wide" size="lg" variant="signal">
+            Proceed to Checkout
+          </Button>
 
-        <div className="text-center pt-2">
-          <p className="text-xs text-muted-foreground">Secure checkout with SSL encryption</p>
+          <div className="flex flex-col gap-2 items-center text-center">
+            <div className="flex items-center gap-4 text-[var(--ink-3)] pt-2">
+              <div className="flex items-center gap-1">
+                <CheckCircle2 className="h-3.5 w-3.5" />
+                <span className="text-[10px] font-bold uppercase tracking-wider">SSL Secure</span>
+              </div>
+              <div className="w-1 h-1 rounded-full bg-[var(--rule)]" />
+              <div className="flex items-center gap-1">
+                <CheckCircle2 className="h-3.5 w-3.5" />
+                <span className="text-[10px] font-bold uppercase tracking-wider">7-Day Returns</span>
+              </div>
+            </div>
+          </div>
         </div>
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   )
 }

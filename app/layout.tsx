@@ -2,7 +2,7 @@ import type React from "react"
 import type { Metadata, Viewport } from "next"
 import { GeistSans } from "geist/font/sans"
 import { GeistMono } from "geist/font/mono"
-import { Archivo } from "next/font/google"
+import { Outfit } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
 import "./globals.css"
 import { config as fontAwesomeConfig } from "@fortawesome/fontawesome-svg-core"
@@ -10,6 +10,7 @@ import "@fortawesome/fontawesome-svg-core/styles.css"
 import { ThemeProvider } from "@/components/theme-provider"
 import { Toaster } from "@/components/ui/toaster"
 import { SkipToContent } from "@/components/layout/skip-to-content"
+import { RevealObserver } from "@/components/ui/reveal-observer"
 import { Suspense } from "react"
 
 // We import the CSS ourselves above, so stop the library from injecting its
@@ -17,13 +18,11 @@ import { Suspense } from "react"
 // oversized icons on first paint under Next.js SSR).
 fontAwesomeConfig.autoAddCss = false
 
-// The display voice. Archivo is a grotesque drawn for print and screen
-// performance — tight apertures, engineered proportions — which is what lets
-// a headline sit at 6rem without shouting. Self-hosted at build time.
-const archivo = Archivo({
+// The display voice. Outfit provides a modern, premium e-commerce geometric sans.
+const outfit = Outfit({
   subsets: ["latin"],
   display: "swap",
-  variable: "--font-archivo",
+  variable: "--font-outfit",
 })
 
 const DIRECTION_CONTRACT = `<!--
@@ -102,7 +101,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`font-sans ${GeistSans.variable} ${GeistMono.variable} ${archivo.variable}`}>
+      <body className={`font-sans ${GeistSans.variable} ${GeistMono.variable} ${outfit.variable}`}>
         {/* The direction contract, emitted as a real HTML comment so it survives the
             production build and can be audited in the shipped markup. */}
         <div hidden dangerouslySetInnerHTML={{ __html: DIRECTION_CONTRACT }} />
@@ -110,6 +109,7 @@ export default function RootLayout({
           <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
             <SkipToContent />
             {children}
+            <RevealObserver />
             <Toaster />
           </ThemeProvider>
         </Suspense>

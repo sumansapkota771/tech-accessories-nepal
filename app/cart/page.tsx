@@ -15,10 +15,11 @@ export default function CartPage() {
     <div className="min-h-screen flex flex-col">
       <Header />
       <main className="flex-1">
-        <div className="container mx-auto px-4 py-8">
-          <div className="mb-8">
-            <h1 className="text-3xl font-bold mb-2">Shopping Cart</h1>
-            <p className="text-muted-foreground">Review your items and proceed to checkout</p>
+        <div className="shell py-12 lg:py-16">
+          <div className="mb-10 pb-8 border-b border-[var(--rule)]">
+            <p className="t-label text-[var(--signal-ink)] mb-2">Your Selection</p>
+            <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-[-0.03em] text-[var(--ink)] mb-3">Shopping Bag</h1>
+            <p className="t-body text-base lg:text-lg text-[var(--ink-2)] max-w-2xl">Review your selected items before proceeding to secure checkout.</p>
           </div>
 
           <Suspense fallback={<CartSkeleton />}>

@@ -104,12 +104,12 @@ export function CartItems({ items }: CartItemsProps) {
   const renderItems = (groupItems: CartItem[], showVendorHeader = false, vendorName?: string) => (
     <>
       {showVendorHeader && vendorName && (
-        <div className="flex items-center gap-2 mb-3 pb-2 border-b">
-          <Store className="h-3.5 w-3.5 text-muted-foreground" />
-          <span className="text-xs font-medium text-muted-foreground">{vendorName}</span>
-          <Badge variant="secondary" className="text-[10px] px-1.5 py-0">
+        <div className="flex items-center gap-2 mb-3 pb-2 border-b border-[var(--rule)]">
+          <Store className="h-3.5 w-3.5 text-[var(--ink-3)]" />
+          <span className="t-meta font-medium text-[var(--ink-2)]">{vendorName}</span>
+          <span className="text-[10px] uppercase tracking-wider font-bold px-1.5 py-0.5 rounded-sm bg-[var(--paper-sunk)] text-[var(--ink-2)] border border-[var(--rule)]">
             {groupItems.length} item{groupItems.length !== 1 ? "s" : ""}
-          </Badge>
+          </span>
         </div>
       )}
       {groupItems.map((item, index) => {
@@ -120,78 +120,82 @@ export function CartItems({ items }: CartItemsProps) {
         const itemTotal = product.price * item.quantity
 
         return (
-          <div key={item.id}>
-            <div className="flex gap-3">
+          <div key={item.id} className="group">
+            <div className="flex gap-4 sm:gap-5">
               <Link
                 href={`/products/${product.id}`}
-                className="w-16 h-16 sm:w-20 sm:h-20 rounded-md overflow-hidden bg-muted flex-shrink-0 relative border border-border"
+                className="w-20 sm:w-24 aspect-[4/5] rounded-sm overflow-hidden bg-[var(--paper-sunk)] flex-shrink-0 relative border border-[var(--rule)]"
               >
                 <Image
-                  src={product.image_url || "/placeholder.svg?height=80&width=80"}
+                  src={product.image_url || "/placeholder.svg?height=100&width=80"}
                   alt={product.name}
                   fill
-                  sizes="80px"
-                  className="object-cover"
+                  sizes="100px"
+                  className="object-cover group-hover:scale-105 transition-transform duration-500"
                 />
               </Link>
 
-              <div className="flex-1 min-w-0">
-                <Link
-                  href={`/products/${product.id}`}
-                  className="font-medium text-sm mb-0.5 line-clamp-2 hover:text-primary transition-colors block"
-                >
-                  {product.name}
-                </Link>
-                <p className="text-xs text-muted-foreground mb-2">Rs. {product.price.toLocaleString()} each</p>
-
-                <div className="flex items-center gap-1">
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    className="h-7 w-7"
-                    onClick={() => updateQuantity(item.id, item.quantity - 1)}
-                    disabled={isLoading || item.quantity <= 1}
-                    aria-label="Decrease quantity"
+              <div className="flex-1 min-w-0 flex flex-col justify-between py-0.5">
+                <div>
+                  <Link
+                    href={`/products/${product.id}`}
+                    className="t-product line-clamp-2 hover:text-[var(--signal-ink)] transition-colors block mb-1"
                   >
-                    <Minus className="h-3 w-3" />
-                  </Button>
-                  <span className="w-8 text-center text-sm tabular-nums">{item.quantity}</span>
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    className="h-7 w-7"
-                    onClick={() => updateQuantity(item.id, item.quantity + 1)}
-                    disabled={isLoading || item.quantity >= product.stock_quantity}
-                    aria-label="Increase quantity"
-                  >
-                    <Plus className="h-3 w-3" />
-                  </Button>
+                    {product.name}
+                  </Link>
+                  <p className="t-meta text-[var(--ink-3)]">Rs. {product.price.toLocaleString()} each</p>
                 </div>
 
-                {product.stock_quantity === 0 && (
-                  <p className="text-[11px] text-destructive mt-1 font-medium">Out of stock — remove this item</p>
-                )}
-                {product.stock_quantity > 0 && product.stock_quantity < 5 && (
-                  <p className="text-[11px] text-muted-foreground mt-1">Only {product.stock_quantity} left</p>
-                )}
+                <div>
+                  <div className="flex items-center gap-1.5 mt-2">
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      className="h-7 w-7 rounded-sm border-[var(--rule)] hover:border-[var(--ink)] text-[var(--ink)]"
+                      onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                      disabled={isLoading || item.quantity <= 1}
+                      aria-label="Decrease quantity"
+                    >
+                      <Minus className="h-3 w-3" />
+                    </Button>
+                    <span className="w-8 text-center text-sm font-medium tabular-nums text-[var(--ink)]">{item.quantity}</span>
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      className="h-7 w-7 rounded-sm border-[var(--rule)] hover:border-[var(--ink)] text-[var(--ink)]"
+                      onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                      disabled={isLoading || item.quantity >= product.stock_quantity}
+                      aria-label="Increase quantity"
+                    >
+                      <Plus className="h-3 w-3" />
+                    </Button>
+                  </div>
+
+                  {product.stock_quantity === 0 && (
+                    <p className="text-[11px] text-[var(--critical)] mt-1.5 font-bold uppercase tracking-wider">Out of stock</p>
+                  )}
+                  {product.stock_quantity > 0 && product.stock_quantity < 5 && (
+                    <p className="text-[11px] text-[var(--signal-ink)] mt-1.5 font-medium">Only {product.stock_quantity} left</p>
+                  )}
+                </div>
               </div>
 
-              <div className="text-right flex flex-col justify-between shrink-0">
-                <p className="text-sm font-semibold tabular-nums">Rs. {itemTotal.toLocaleString()}</p>
+              <div className="text-right flex flex-col justify-between shrink-0 py-0.5">
+                <p className="t-price">Rs. {itemTotal.toLocaleString()}</p>
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="h-7 w-7 text-muted-foreground hover:text-destructive"
+                  className="h-8 w-8 text-[var(--ink-3)] hover:text-[var(--critical)] self-end"
                   onClick={() => removeItem(item.id)}
                   disabled={isLoading}
                   aria-label={`Remove ${product.name} from cart`}
                 >
-                  <Trash2 className="h-3.5 w-3.5" />
+                  <Trash2 className="h-4 w-4" />
                 </Button>
               </div>
             </div>
 
-            {index < groupItems.length - 1 && <Separator className="my-4" />}
+            {index < groupItems.length - 1 && <div className="h-px bg-[var(--rule)] my-5" />}
           </div>
         )
       })}
@@ -199,14 +203,14 @@ export function CartItems({ items }: CartItemsProps) {
   )
 
   return (
-    <div className="border border-border rounded-lg bg-card p-4 sm:p-6">
-      <h2 className="text-sm font-semibold mb-4">Cart Items</h2>
-      <div className="space-y-5">
+    <div className="border border-[var(--rule)] rounded-sm bg-[var(--paper-sunk)] p-5 sm:p-8">
+      <h2 className="t-label text-[var(--ink)] mb-6">Cart Items</h2>
+      <div className="space-y-6">
         {/* Grouped vendor items */}
         {Array.from(vendorGroups.entries()).map(([vendorId, group], groupIndex) => (
           <div key={vendorId}>
             {renderItems(group.items, true, group.vendorName)}
-            {groupIndex < vendorGroups.size - 1 && <Separator className="my-5" />}
+            {groupIndex < vendorGroups.size - 1 && <div className="h-px bg-[var(--rule)] my-6" />}
           </div>
         ))}
 

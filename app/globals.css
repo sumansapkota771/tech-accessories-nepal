@@ -17,41 +17,44 @@
 
 :root {
   /* --- Ground and ink ---------------------------------------------------- */
-  --paper: oklch(0.987 0.0015 265); /* clean neutral paper, not cream */
-  --paper-sunk: oklch(0.958 0.003 265); /* image field, inset wells */
+  --paper: oklch(0.99 0 0); /* pristine neutral paper */
+  --paper-sunk: oklch(0.97 0.01 330); /* subtle purple-tinted image field, inset wells */
   --paper-raised: oklch(1 0 0); /* sheets that sit above the page */
 
-  --ink: oklch(0.165 0.012 265); /* headlines, prices, primary text */
-  --ink-2: oklch(0.445 0.012 265); /* body, descriptors — 7.1:1 on paper */
-  --ink-3: oklch(0.575 0.011 265); /* metadata, captions — 4.6:1 on paper */
+  --ink: oklch(0.15 0 0); /* headlines, prices, primary text */
+  --ink-2: oklch(0.40 0.06 330); /* body, descriptors */
+  --ink-3: oklch(0.55 0.06 330); /* metadata, captions */
 
-  --rule: oklch(0.905 0.004 265); /* hairline, the default separator */
-  --rule-strong: oklch(0.80 0.006 265); /* emphasis rule, active underline */
+  --rule: oklch(0.90 0.005 330); /* hairline, slightly cool/purple separator */
+  --rule-strong: oklch(0.80 0.01 330); /* emphasis rule, active underline */
 
   /* --- Signal ------------------------------------------------------------ */
   --signal: oklch(0.483 0.184 329.6); /* brand purple #93278F */
   --signal-ink: oklch(0.395 0.168 329.6); /* purple readable as text on paper */
   --signal-wash: oklch(0.483 0.184 329.6 / 0.08);
 
+  /* --- Secondary Brand Tone (Green) --------------------------------------- */
+  --brand-green: oklch(0.55 0.12 160); /* Strategic green emphasis */
+
   /* --- States ------------------------------------------------------------ */
-  --positive: oklch(0.50 0.13 155);
-  --caution: oklch(0.60 0.14 68);
-  --critical: oklch(0.53 0.20 22);
+  --positive: oklch(0.55 0.12 160);
+  --caution: oklch(0.6 0.14 68);
+  --critical: oklch(0.53 0.2 22);
 
   /* --- Type -------------------------------------------------------------- */
-  --step-display: clamp(2.75rem, 8.5vw, 6rem);
-  --step-title: clamp(2rem, 4.6vw, 3.25rem);
-  --step-heading: clamp(1.5rem, 2.8vw, 2.125rem);
-  --step-subheading: clamp(1.125rem, 1.6vw, 1.375rem);
-  --step-body: 0.9375rem;
-  --step-label: 0.8125rem;
+  --step-display: clamp(3rem, 9vw, 6.5rem);
+  --step-title: clamp(2.25rem, 5vw, 3.5rem);
+  --step-heading: clamp(1.75rem, 3.5vw, 2.5rem);
+  --step-subheading: clamp(1.25rem, 2vw, 1.5rem);
+  --step-body: 1rem;
+  --step-label: 0.875rem;
   --step-meta: 0.75rem;
 
   /* --- Rhythm ------------------------------------------------------------ */
-  --gutter: clamp(1.25rem, 4vw, 4rem);
-  --shell: 1560px;
-  --measure: 68ch;
-  --band: clamp(4rem, 9vw, 8.5rem); /* vertical space between sections */
+  --gutter: clamp(1.5rem, 5vw, 5rem);
+  --shell: 1600px;
+  --measure: 72ch;
+  --band: clamp(5rem, 10vw, 10rem); /* vertical space between sections */
 
   /* --- Motion ------------------------------------------------------------ */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -89,7 +92,7 @@
   --chart-2: oklch(0.45 0.02 265);
   --chart-3: oklch(0.62 0.14 320);
   --chart-4: oklch(0.68 0.012 265);
-  --chart-5: oklch(0.53 0.20 22);
+  --chart-5: oklch(0.53 0.2 22);
 
   /* Squared-off. Radius is a control-scale detail, never a page-scale one. */
   --radius: 0.25rem;
@@ -107,22 +110,24 @@
 /* Dark: the same catalogue printed on black stock. Ink and paper swap roles;
    the signal purple lifts so it stays legible against the deep ground. */
 .dark {
-  --paper: oklch(0.145 0.008 265);
-  --paper-sunk: oklch(0.185 0.008 265);
-  --paper-raised: oklch(0.185 0.008 265);
+  --paper: oklch(0.14 0 0);
+  --paper-sunk: oklch(0.16 0.01 330);
+  --paper-raised: oklch(0.18 0.01 330);
 
-  --ink: oklch(0.965 0.003 265);
-  --ink-2: oklch(0.735 0.008 265);
-  --ink-3: oklch(0.60 0.010 265);
+  --ink: oklch(0.98 0 0);
+  --ink-2: oklch(0.75 0.06 330);
+  --ink-3: oklch(0.60 0.06 330);
 
-  --rule: oklch(0.275 0.008 265);
-  --rule-strong: oklch(0.40 0.010 265);
+  --rule: oklch(0.25 0.01 330);
+  --rule-strong: oklch(0.35 0.01 330);
 
   --signal: oklch(0.66 0.165 329.6);
-  --signal-ink: oklch(0.74 0.150 329.6);
+  --signal-ink: oklch(0.74 0.15 329.6);
   --signal-wash: oklch(0.66 0.165 329.6 / 0.14);
 
-  --positive: oklch(0.70 0.15 155);
+  --brand-green: oklch(0.65 0.12 160);
+
+  --positive: oklch(0.65 0.12 160);
   --caution: oklch(0.78 0.14 68);
   --critical: oklch(0.66 0.19 22);
 
@@ -135,14 +140,14 @@
   --chart-1: oklch(0.66 0.165 329.6);
   --chart-2: oklch(0.75 0.015 265);
   --chart-3: oklch(0.74 0.14 320);
-  --chart-4: oklch(0.50 0.012 265);
+  --chart-4: oklch(0.5 0.012 265);
   --chart-5: oklch(0.66 0.19 22);
 }
 
 @theme inline {
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-  --font-display: var(--font-archivo), var(--font-geist-sans);
+  --font-display: var(--font-outfit), var(--font-geist-sans);
 
   --color-paper: var(--paper);
   --color-paper-sunk: var(--paper-sunk);

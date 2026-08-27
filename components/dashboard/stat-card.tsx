@@ -2,9 +2,9 @@ import type { ReactNode } from "react"
 import { cn } from "@/lib/utils"
 
 const GRADIENTS = {
-  primary: "linear-gradient(135deg, var(--primary), var(--chart-4))",
-  secondary: "linear-gradient(135deg, var(--secondary), var(--chart-3))",
-  alert: "linear-gradient(135deg, var(--destructive), var(--chart-4))",
+  primary: "linear-gradient(135deg, var(--signal) 0%, oklch(0.395 0.168 329.6) 100%)",
+  secondary: "linear-gradient(135deg, var(--brand-green) 0%, oklch(0.40 0.10 170) 100%)",
+  alert: "linear-gradient(135deg, var(--critical) 0%, oklch(0.53 0.18 35) 100%)",
 } as const
 
 interface StatCardProps {
@@ -20,32 +20,37 @@ export function StatCard({ title, value, description, icon, gradient, className 
   if (gradient) {
     return (
       <div
-        className={cn("rounded-xl p-5 text-white shadow-sm flex flex-col justify-between min-h-32", className)}
+        className={cn("rounded-sm p-5 text-white flex flex-col justify-between min-h-[8rem]", className)}
         style={{ backgroundImage: GRADIENTS[gradient] }}
       >
         <div className="flex items-start justify-between">
-          <span className="text-sm font-medium text-white/85">{title}</span>
-          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/20 shrink-0">{icon}</span>
+          <span className="text-xs font-semibold uppercase tracking-wider text-white/75">{title}</span>
+          <span className="flex h-8 w-8 items-center justify-center rounded-sm bg-white/15 shrink-0">{icon}</span>
         </div>
         <div>
-          <p className="text-2xl font-bold">{value}</p>
-          {description && <p className="text-xs text-white/75 mt-0.5">{description}</p>}
+          <p className="font-display text-2xl font-bold tabular-nums">{value}</p>
+          {description && <p className="text-xs text-white/65 mt-0.5">{description}</p>}
         </div>
       </div>
     )
   }
 
   return (
-    <div className={cn("rounded-xl border bg-card p-5 flex flex-col justify-between min-h-32", className)}>
+    <div
+      className={cn(
+        "rounded-sm border border-[var(--rule)] bg-[var(--paper-sunk)] p-5 flex flex-col justify-between min-h-[8rem]",
+        className,
+      )}
+    >
       <div className="flex items-start justify-between">
-        <span className="text-sm font-medium text-muted-foreground">{title}</span>
-        <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-muted text-muted-foreground shrink-0">
+        <span className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-3)]">{title}</span>
+        <span className="flex h-8 w-8 items-center justify-center rounded-sm bg-[var(--paper-raised)] border border-[var(--rule)] text-[var(--ink-3)] shrink-0">
           {icon}
         </span>
       </div>
       <div>
-        <p className="text-2xl font-bold text-foreground">{value}</p>
-        {description && <p className="text-xs text-muted-foreground mt-0.5">{description}</p>}
+        <p className="font-display text-2xl font-bold text-[var(--ink)] tabular-nums">{value}</p>
+        {description && <p className="t-meta text-[var(--ink-3)] mt-0.5">{description}</p>}
       </div>
     </div>
   )

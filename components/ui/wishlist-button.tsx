@@ -90,7 +90,7 @@ export function WishlistButton({ productId, size = "icon", variant = "ghost", cl
 
   return (
     <Button variant={variant} size={size} onClick={toggleWishlist} disabled={loading} className={className}>
-      <Heart className={cn("h-4 w-4", isWishlisted && "fill-destructive text-destructive")} />
+      <Heart className={cn("h-4 w-4", isWishlisted && "fill-[var(--signal)] text-[var(--signal)]")} strokeWidth={1.5} />
     </Button>
   )
 }

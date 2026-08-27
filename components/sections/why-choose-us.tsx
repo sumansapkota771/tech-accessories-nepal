@@ -1,59 +1,64 @@
-import { Shield, Truck, Headphones, CreditCard, RotateCcw, Banknote } from "lucide-react"
-
 export function WhyChooseUs() {
-  const features = [
+  const commitments = [
     {
-      icon: Shield,
-      title: "Genuine Products",
-      description: "Authentic accessories from authorized distributors with manufacturer warranty",
+      label: "100% Certified Authentic",
+      detail:
+        "Direct from official distributors with full manufacturer warranty and serial verification. No parallel imports.",
     },
     {
-      icon: Truck,
-      title: "Fast Delivery",
-      description: "Kathmandu same-day, nationwide 2-5 days. Free on orders above Rs. 5,000",
+      label: "Same-Day Kathmandu Dispatch",
+      detail:
+        "Nationwide 2–4 day express tracked shipping. Cash on delivery available in all 77 districts.",
     },
     {
-      icon: Headphones,
-      title: "Dedicated Support",
-      description: "Real people ready to help via phone, email, or social media",
+      label: "7-Day Return Window",
+      detail:
+        "Hassle-free inspection window with instant exchange or prompt refund on eligible orders.",
     },
     {
-      icon: CreditCard,
-      title: "Flexible Payments",
-      description: "Cash on Delivery, eSewa, Khalti, and bank transfer accepted",
+      label: "Real Tech Experts",
+      detail:
+        "Our team in Kathmandu verifies compatibility and answers product questions before you commit.",
     },
     {
-      icon: RotateCcw,
-      title: "7-Day Returns",
-      description: "Not satisfied? Return within 7 days for a full refund or exchange",
+      label: "Transparent Pricing",
+      detail:
+        "Direct import and distributor agreements. No inflated markups — just the genuine market price.",
     },
     {
-      icon: Banknote,
-      title: "Competitive Prices",
-      description: "Direct partnerships with brands mean better prices for you",
+      label: "eSewa, Khalti & COD",
+      detail:
+        "Instant eSewa, Khalti, bank transfer, or secure cash on delivery. Pay how Nepal pays.",
     },
   ]
 
   return (
-    <section className="py-14 lg:py-20 border-t">
-      <div className="container mx-auto px-4">
-        <div className="mb-10">
-          <p className="text-xs font-semibold uppercase tracking-[0.15em] text-muted-foreground mb-1.5">Why Us</p>
-          <h2 className="text-2xl lg:text-3xl font-bold tracking-tight">Built for Nepal</h2>
-        </div>
+    <section className="border-b border-[var(--rule)] bg-[var(--paper-sunk)]">
+      <div className="shell py-16 lg:py-24">
+        <div className="grid lg:grid-cols-12 gap-8 lg:gap-16">
+          {/* Header */}
+          <div className="lg:col-span-4">
+            <p className="t-label text-[var(--ink-3)] uppercase tracking-wider mb-3">Our Commitments</p>
+            <h2 className="font-display text-3xl lg:text-[2.5rem] font-bold tracking-[-0.03em] text-[var(--ink)] leading-[1.05]">
+              Engineered for trust across Nepal.
+            </h2>
+          </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-8">
-          {features.map((feature, index) => (
-            <div key={index} className="flex gap-4">
-              <div className="h-9 w-9 rounded-md bg-muted flex items-center justify-center shrink-0">
-                <feature.icon className="h-4 w-4 text-primary" />
-              </div>
-              <div>
-                <h3 className="text-sm font-semibold mb-1">{feature.title}</h3>
-                <p className="text-sm text-muted-foreground leading-relaxed">{feature.description}</p>
-              </div>
-            </div>
-          ))}
+          {/* Commitment table */}
+          <div className="lg:col-span-8">
+            <dl className="divide-y divide-[var(--rule)]">
+              {commitments.map((item, i) => (
+                <div key={i} className="grid grid-cols-1 sm:grid-cols-5 gap-2 sm:gap-8 py-5 first:pt-0 last:pb-0">
+                  <dt className="sm:col-span-2 text-[0.9375rem] font-semibold text-[var(--ink)] tracking-[-0.01em]">
+                    {item.label}
+                  </dt>
+                  <dd className="sm:col-span-3 t-body text-sm text-[var(--ink-2)] leading-relaxed">
+                    {item.detail}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
         </div>
       </div>
     </section>

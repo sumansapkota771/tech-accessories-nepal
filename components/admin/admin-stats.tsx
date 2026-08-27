@@ -184,122 +184,120 @@ export function AdminStats() {
       label: "Total Buyers",
       value: stats.totalBuyers.toLocaleString(),
       icon: Users,
-      color: "bg-blue-100 text-blue-600",
     },
     {
       label: "Active Sellers",
       value: stats.activeSellers.toLocaleString(),
       icon: Store,
-      color: "bg-emerald-100 text-emerald-600",
     },
     {
       label: "Pending Sellers",
       value: stats.pendingSellers.toLocaleString(),
       icon: Clock,
-      color: stats.pendingSellers > 0 ? "bg-orange-100 text-orange-600" : "bg-muted text-muted-foreground",
       badge: stats.pendingSellers > 0 ? "action" : undefined,
     },
     {
       label: "Products",
       value: stats.totalProducts.toLocaleString(),
       icon: Package,
-      color: "bg-violet-100 text-violet-600",
     },
     {
       label: "Pending QC",
       value: stats.pendingQc.toLocaleString(),
       icon: ClipboardCheck,
-      color: stats.pendingQc > 0 ? "bg-orange-100 text-orange-600" : "bg-muted text-muted-foreground",
       badge: stats.pendingQc > 0 ? "action" : undefined,
     },
     {
       label: "Orders",
       value: stats.totalOrders.toLocaleString(),
       icon: ShoppingCart,
-      color: "bg-cyan-100 text-cyan-600",
     },
     {
       label: "Revenue",
       value: formatRs(stats.revenue),
       icon: TrendingUp,
-      color: "bg-emerald-100 text-emerald-600",
       isHero: true,
     },
     {
       label: "GMV",
       value: formatRs(stats.gmv),
       icon: DollarSign,
-      color: "bg-green-100 text-green-600",
       isHero: true,
     },
     {
       label: "Platform Fees",
       value: formatRs(stats.platformFees),
       icon: Wallet,
-      color: "bg-blue-100 text-blue-600",
       isHero: true,
     },
     {
       label: "Pending Payouts",
       value: stats.pendingPayouts.toLocaleString(),
       icon: DollarSign,
-      color: stats.pendingPayouts > 0 ? "bg-orange-100 text-orange-600" : "bg-muted text-muted-foreground",
       badge: stats.pendingPayouts > 0 ? "action" : undefined,
     },
     {
       label: "Reviews",
       value: stats.totalReviews.toLocaleString(),
       icon: Star,
-      color: "bg-yellow-100 text-yellow-600",
     },
     {
       label: "Pending Reports",
       value: stats.pendingReports.toLocaleString(),
       icon: Flag,
-      color: stats.pendingReports > 0 ? "bg-red-100 text-red-600" : "bg-muted text-muted-foreground",
       badge: stats.pendingReports > 0 ? "action" : undefined,
     },
   ]
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between pb-3 border-b border-[var(--rule)]">
         <div>
-          <p className="text-sm text-muted-foreground">
-            Real-time platform metrics
+          <p className="t-meta text-[var(--ink-2)]">
+            Real-time platform metrics &amp; operational telemetry
           </p>
         </div>
         <button
+          type="button"
           onClick={fetchStats}
-          className="text-xs text-muted-foreground hover:text-foreground inline-flex items-center gap-1"
+          className="t-meta text-[var(--signal-ink)] hover:underline inline-flex items-center gap-1.5"
         >
           <RefreshCw className="h-3 w-3" />
-          Refresh
+          Refresh telemetry
         </button>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {metrics.map((m) => (
-          <Card key={m.label}>
-            <CardContent className="p-4">
-              <div className="flex items-center gap-3">
-                <div className={`rounded-full p-2 ${m.color}`}>
-                  <m.icon className="h-4 w-4" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="text-xs text-muted-foreground">{m.label}</p>
-                  <p className="text-lg font-semibold truncate">{m.value}</p>
-                </div>
-                {m.badge && (
-                  <Badge className="bg-orange-100 text-orange-700 text-[10px] shrink-0">
-                    Needs attention
-                  </Badge>
-                )}
+          <div
+            key={m.label}
+            className={`p-5 rounded-sm border border-[var(--rule)] bg-[var(--paper-sunk)] transition-all hover:border-[var(--rule-strong)] ${
+              m.isHero ? "bg-[var(--paper-raised)]" : ""
+            }`}
+          >
+            <div className="flex items-center justify-between mb-3">
+              <span className="t-meta font-semibold uppercase tracking-wider text-[var(--ink-3)]">
+                {m.label}
+              </span>
+              <div className="w-7 h-7 rounded-sm bg-[var(--paper)] border border-[var(--rule)] flex items-center justify-center text-[var(--ink-2)]">
+                <m.icon className="h-3.5 w-3.5" strokeWidth={1.5} />
               </div>
-            </CardContent>
-          </Card>
+            </div>
+
+            <div className="flex items-baseline justify-between gap-2">
+              <p className="font-display text-2xl font-bold text-[var(--ink)] tabular-nums tracking-tight">
+                {m.value}
+              </p>
+              {m.badge && (
+                <span className="px-2 py-0.5 rounded-sm text-[0.6875rem] font-bold uppercase tracking-wider bg-[var(--caution)]/15 text-[var(--caution)] border border-[var(--caution)]/30">
+                  Action
+                </span>
+              )}
+            </div>
+          </div>
         ))}
       </div>
     </div>
   )
 }
+

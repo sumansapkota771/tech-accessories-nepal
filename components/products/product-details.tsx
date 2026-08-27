@@ -4,15 +4,14 @@ import { useMemo, useState, useRef } from "react"
 import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { Card, CardContent } from "@/components/ui/card"
-import { Separator } from "@/components/ui/separator"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import Link from "next/link"
-import { ShoppingCart, Star, Truck, Shield, RotateCcw, Store, CheckCircle } from "lucide-react"
+import { ShoppingCart, Star, Truck, Shield, RotateCcw, Store, CheckCircle, ArrowRight } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
 import { useToast } from "@/hooks/use-toast"
 import { ProductReviews } from "@/components/products/product-reviews"
 import { WishlistButton } from "@/components/ui/wishlist-button"
+import { notifyCartChanged } from "@/lib/cart-events"
 import type { Product, Review } from "@/lib/types"
 
 interface ProductDetailsProps {
@@ -24,7 +23,7 @@ interface ProductDetailsProps {
   currentUserId?: string
 }
 
-const DESCRIPTION_TRUNCATE_LENGTH = 280
+const DESCRIPTION_TRUNCATE_LENGTH = 320
 
 export function ProductDetails({ product, reviews, canReview, hasExistingReview, isLoggedIn, currentUserId }: ProductDetailsProps) {
   const [selectedImage, setSelectedImage] = useState(0)
@@ -41,7 +40,7 @@ export function ProductDetails({ product, reviews, canReview, hasExistingReview,
   const images =
     product.images && product.images.length > 0
       ? product.images
-      : [product.image_url || "/placeholder.svg?height=600&width=600"]
+      : [product.image_url || "/placeholder.svg?height=800&width=800"]
 
   const discountPercentage = product.original_price
     ? Math.round(((product.original_price - product.price) / product.original_price) * 100)
@@ -107,6 +106,7 @@ export function ProductDetails({ product, reviews, canReview, hasExistingReview,
         if (error) throw error
       }
 
+      notifyCartChanged()
       setAddedToCart(true)
       setTimeout(() => setAddedToCart(false), 1500)
 
@@ -128,28 +128,13 @@ export function ProductDetails({ product, reviews, canReview, hasExistingReview,
 
   return (
     <>
-      <div className="container mx-auto px-4 py-6 lg:py-10">
-        {/* Breadcrumb */}
-        <nav className="text-xs text-muted-foreground mb-6 flex items-center gap-1.5" aria-label="Breadcrumb">
-          <Link href="/" className="hover:text-foreground transition-colors">Home</Link>
-          <span>/</span>
-          {product.categories && (
-            <>
-              <Link href={`/categories/${product.categories.id}`} className="hover:text-foreground transition-colors">
-                {product.categories.name}
-              </Link>
-              <span>/</span>
-            </>
-          )}
-          <span className="text-foreground truncate">{product.name}</span>
-        </nav>
-
-        <div className="grid lg:grid-cols-2 gap-8 lg:gap-12">
-          {/* Product Images */}
-          <div className="space-y-3">
+      <div className="shell py-8 lg:py-14">
+        <div className="grid lg:grid-cols-12 gap-10 lg:gap-16 items-start">
+          {/* Left Column: Product Gallery */}
+          <div className="lg:col-span-7 space-y-4">
             <div
               ref={imageContainerRef}
-              className="relative aspect-square rounded-lg overflow-hidden bg-muted border border-border cursor-crosshair"
+              className="relative aspect-[4/5] sm:aspect-square w-full rounded-sm overflow-hidden bg-[var(--paper-sunk)] border border-[var(--rule)] cursor-crosshair group"
               onMouseMove={handleMouseMove}
               onMouseEnter={() => setIsZooming(true)}
               onMouseLeave={() => setIsZooming(false)}
@@ -159,7 +144,7 @@ export function ProductDetails({ product, reviews, canReview, hasExistingReview,
                 alt={product.name}
                 fill
                 priority
-                sizes="(min-width: 1024px) 50vw, 100vw"
+                sizes="(min-width: 1024px) 55vw, 100vw"
                 className="object-cover transition-transform duration-200"
                 style={
                   isZooming
@@ -171,20 +156,24 @@ export function ProductDetails({ product, reviews, canReview, hasExistingReview,
                 }
               />
               {discountPercentage > 0 && (
-                <Badge variant="destructive" className="absolute top-3 left-3 text-xs px-2 py-0.5 font-medium">
-                  -{discountPercentage}%
-                </Badge>
+                <div className="absolute top-4 left-4 z-10">
+                  <span className="px-2.5 py-1 bg-[var(--signal)] text-white text-xs font-bold uppercase tracking-wider rounded-sm shadow-sm">
+                    -{discountPercentage}%
+                  </span>
+                </div>
               )}
             </div>
 
             {images.length > 1 && (
-              <div className="flex gap-2 overflow-x-auto pb-1">
+              <div className="flex gap-3 overflow-x-auto pb-2 pt-1">
                 {images.map((image, index) => (
                   <button
                     key={index}
                     onClick={() => setSelectedImage(index)}
-                    className={`relative w-16 h-16 sm:w-20 sm:h-20 rounded-md overflow-hidden border-2 shrink-0 transition-colors ${
-                      selectedImage === index ? "border-foreground" : "border-transparent hover:border-border"
+                    className={`relative w-20 h-20 rounded-sm overflow-hidden border-2 shrink-0 transition-all bg-[var(--paper-sunk)] ${
+                      selectedImage === index
+                        ? "border-[var(--ink)] ring-1 ring-[var(--ink)]"
+                        : "border-[var(--rule)] opacity-70 hover:opacity-100 hover:border-[var(--rule-strong)]"
                     }`}
                   >
                     <Image
@@ -200,133 +189,143 @@ export function ProductDetails({ product, reviews, canReview, hasExistingReview,
             )}
           </div>
 
-          {/* Product Info */}
-          <div className="space-y-5">
-            {/* Category & Brand */}
-            <div className="space-y-1">
-              {product.categories && (
-                <Link
-                  href={`/categories/${product.categories.id}`}
-                  className="text-xs text-muted-foreground hover:text-foreground transition-colors"
-                >
-                  {product.categories.name}
-                </Link>
-              )}
-              <h1 className="text-2xl lg:text-3xl font-bold tracking-tight leading-tight">{product.name}</h1>
-
-              <div className="flex items-center gap-2 mt-1">
-                {product.brand && (
-                  <span className="text-sm text-muted-foreground">{product.brand}</span>
+          {/* Right Column: Sticky Product Purchase Details */}
+          <div className="lg:col-span-5 space-y-6 lg:sticky lg:top-24">
+            {/* Category, Brand, & Vendor */}
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                {product.categories && (
+                  <Link
+                    href={`/categories/${product.categories.id}`}
+                    className="t-label text-[var(--signal-ink)] hover:underline"
+                  >
+                    {product.categories.name}
+                  </Link>
                 )}
-                {product.condition && product.condition !== "new" && (
-                  <Badge variant="outline" className="text-[10px] px-1.5 py-0 capitalize">
-                    {product.condition}
-                  </Badge>
+                {product.brand && (
+                  <span className="t-meta text-[var(--ink-3)] uppercase tracking-wider font-semibold">
+                    {product.brand}
+                  </span>
+                )}
+              </div>
+
+              <h1 className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold tracking-[-0.03em] text-[var(--ink)] leading-tight">
+                {product.name}
+              </h1>
+
+              {/* Rating Strip */}
+              <div className="flex items-center gap-3 pt-1">
+                {reviewCount > 0 ? (
+                  <div className="flex items-center gap-1.5" role="img" aria-label={`${avgRating.toFixed(1)} out of 5 stars`}>
+                    <div className="flex items-center">
+                      {[...Array(5)].map((_, i) => (
+                        <Star
+                          key={i}
+                          className={`h-3.5 w-3.5 ${
+                            i < Math.round(avgRating) ? "fill-[var(--ink)] text-[var(--ink)]" : "text-[var(--rule-strong)]"
+                          }`}
+                        />
+                      ))}
+                    </div>
+                    <span className="t-meta font-medium text-[var(--ink)]">
+                      {avgRating.toFixed(1)} ({reviewCount} reviews)
+                    </span>
+                  </div>
+                ) : (
+                  <span className="t-meta text-[var(--ink-3)]">No community reviews yet</span>
+                )}
+
+                {product.vendors && (
+                  <>
+                    <span className="text-[var(--rule-strong)]">·</span>
+                    <Link
+                      href={`/store/${product.vendors.slug}`}
+                      className="t-meta text-[var(--ink-2)] hover:text-[var(--ink)] inline-flex items-center gap-1"
+                    >
+                      <Store className="h-3.5 w-3.5" />
+                      <span>{product.vendors.store_name}</span>
+                    </Link>
+                  </>
                 )}
               </div>
             </div>
 
-            {/* Rating */}
-            <div className="flex items-center gap-2">
-              {reviewCount > 0 ? (
-                <>
-                  <div className="flex items-center" role="img" aria-label={`${avgRating.toFixed(1)} out of 5 stars`}>
-                    {[...Array(5)].map((_, i) => (
-                      <Star
-                        key={i}
-                        className={`h-3.5 w-3.5 ${
-                          i < Math.round(avgRating) ? "fill-yellow-400 text-yellow-400" : "text-muted-foreground"
-                        }`}
-                      />
-                    ))}
-                  </div>
-                  <span className="text-sm text-muted-foreground">
-                    {avgRating.toFixed(1)} · {reviewCount} review{reviewCount !== 1 ? "s" : ""}
-                  </span>
-                </>
-              ) : (
-                <span className="text-sm text-muted-foreground">No reviews yet</span>
-              )}
-            </div>
-
-            {/* Vendor */}
-            {product.vendors && (
-              <Link
-                href={`/store/${product.vendors.slug}`}
-                className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
-              >
-                <Store className="h-3.5 w-3.5" />
-                <span>Sold by <span className="font-medium">{product.vendors.store_name}</span></span>
-              </Link>
-            )}
-
-            {/* Price */}
-            <div className="flex items-baseline gap-3">
-              <span className="text-2xl lg:text-3xl font-bold">Rs. {product.price.toLocaleString()}</span>
-              {product.original_price && product.original_price > product.price && (
-                <>
-                  <span className="text-base text-muted-foreground line-through">
+            {/* Price Area */}
+            <div className="p-4 sm:p-5 rounded-sm bg-[var(--paper-sunk)] border border-[var(--rule)] space-y-2">
+              <div className="flex items-baseline gap-3">
+                <span className="font-display text-3xl font-bold text-[var(--ink)]">
+                  Rs. {product.price.toLocaleString()}
+                </span>
+                {product.original_price && product.original_price > product.price && (
+                  <span className="text-base text-[var(--ink-3)] line-through">
                     Rs. {product.original_price.toLocaleString()}
                   </span>
-                  <Badge variant="destructive" className="text-xs px-1.5 py-0">
-                    Save {discountPercentage}%
-                  </Badge>
-                </>
-              )}
+                )}
+              </div>
+              <p className="t-meta text-[var(--ink-2)]">
+                Inclusive of all taxes. Free express shipping on orders over Rs. 5,000.
+              </p>
             </div>
 
-            {/* Description */}
+            {/* Description Excerpt */}
             {description && (
-              <div>
-                <p className="text-sm text-muted-foreground whitespace-pre-line leading-relaxed">{displayedDescription}</p>
+              <div className="space-y-2">
+                <p className="t-body text-sm leading-relaxed text-[var(--ink-2)] whitespace-pre-line">
+                  {displayedDescription}
+                </p>
                 {isLongDescription && (
                   <button
                     type="button"
                     onClick={() => setDescriptionExpanded((v) => !v)}
-                    className="text-xs text-primary hover:underline mt-1 font-medium"
+                    className="t-meta text-[var(--signal-ink)] hover:underline font-semibold"
                   >
-                    {descriptionExpanded ? "Show less" : "Read more"}
+                    {descriptionExpanded ? "Show concise overview" : "Read full description"}
                   </button>
                 )}
               </div>
             )}
 
-            <Separator />
+            <div className="h-px bg-[var(--rule)]" />
 
-            {/* Quantity + Stock */}
-            <div className="flex items-center gap-4">
-              <div className="flex items-center gap-2">
-                <label htmlFor="quantity" className="text-sm font-medium">
-                  Qty
+            {/* Quantity Selector & Stock Status */}
+            <div className="flex items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <label htmlFor="quantity" className="t-label text-[var(--ink)]">
+                  Quantity
                 </label>
                 <select
                   id="quantity"
                   value={quantity}
                   onChange={(e) => setQuantity(Number.parseInt(e.target.value))}
-                  className="border border-border rounded-md px-2.5 py-1.5 text-sm bg-background"
+                  className="border border-[var(--rule)] rounded-sm px-3 py-1.5 text-sm bg-[var(--paper)] font-medium text-[var(--ink)]"
                 >
-                  {[...Array(Math.min(10, product.stock_quantity))].map((_, i) => (
+                  {[...Array(Math.min(10, product.stock_quantity || 1))].map((_, i) => (
                     <option key={i + 1} value={i + 1}>
                       {i + 1}
                     </option>
                   ))}
                 </select>
               </div>
-              <span className="text-sm">
+
+              <div className="t-meta">
                 {product.stock_quantity > 0 ? (
-                  <span className="text-muted-foreground">{product.stock_quantity} in stock</span>
+                  <span className="inline-flex items-center gap-1.5 text-[var(--brand-green)] font-semibold">
+                    <span className="w-2 h-2 rounded-full bg-[var(--brand-green)]" />
+                    {product.stock_quantity} available in stock
+                  </span>
                 ) : (
-                  <span className="text-destructive font-medium">Out of stock</span>
+                  <span className="text-[var(--critical)] font-semibold">Currently Out of Stock</span>
                 )}
-              </span>
+              </div>
             </div>
 
-            {/* Add to Cart */}
-            <div className="flex gap-3">
+            {/* Purchase CTA buttons */}
+            <div className="flex gap-3 pt-2">
               <Button
                 onClick={addToCart}
                 disabled={isLoading || product.stock_quantity === 0}
-                className="flex-1 h-11"
+                variant="signal"
+                className="flex-1 h-12 text-sm font-semibold tracking-wide"
                 size="lg"
               >
                 {product.stock_quantity === 0 ? (
@@ -334,7 +333,7 @@ export function ProductDetails({ product, reviews, canReview, hasExistingReview,
                 ) : addedToCart ? (
                   <>
                     <CheckCircle className="h-4 w-4 mr-2" />
-                    Added to Cart
+                    Added to Your Bag
                   </>
                 ) : (
                   <>
@@ -343,105 +342,112 @@ export function ProductDetails({ product, reviews, canReview, hasExistingReview,
                   </>
                 )}
               </Button>
-              <WishlistButton productId={product.id} variant="outline" size="lg" className="h-11 w-11" />
+              <WishlistButton
+                productId={product.id}
+                variant="outline"
+                className="h-12 w-12 rounded-sm border-[var(--rule)] hover:border-[var(--ink)]"
+              />
             </div>
 
-            {/* Delivery & Info Grid */}
-            <div className="grid grid-cols-2 gap-2">
-              <div className="flex items-start gap-2.5 text-sm p-3 rounded-md bg-muted/60 border border-border/50">
-                <Truck className="h-4 w-4 text-muted-foreground mt-0.5 shrink-0" />
-                <div>
-                  <span className="font-medium text-xs block">Delivery</span>
-                  <span className="text-xs text-muted-foreground leading-relaxed">
-                    Kathmandu: 1-2 days
-                    <br />
-                    Outside Valley: 2-5 days
-                  </span>
+            {/* Delivery & Trust Matrix */}
+            <div className="grid grid-cols-2 gap-3 pt-3">
+              <div className="p-3.5 rounded-sm bg-[var(--paper-sunk)] border border-[var(--rule)] space-y-1">
+                <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[var(--ink)]">
+                  <Truck className="h-3.5 w-3.5 text-[var(--signal)]" />
+                  <span>Delivery</span>
                 </div>
+                <p className="t-meta text-[var(--ink-2)]">
+                  Kathmandu: 1-2 Days<br />Nationwide: 2-4 Days
+                </p>
               </div>
-              {product.warranty && (
-                <div className="flex items-start gap-2.5 text-sm p-3 rounded-md bg-muted/60 border border-border/50">
-                  <Shield className="h-4 w-4 text-muted-foreground mt-0.5 shrink-0" />
-                  <div>
-                    <span className="font-medium text-xs block">Warranty</span>
-                    <span className="text-xs text-muted-foreground leading-relaxed">{product.warranty}</span>
-                  </div>
-                </div>
-              )}
-              <div className="flex items-start gap-2.5 text-sm p-3 rounded-md bg-muted/60 border border-border/50">
-                <RotateCcw className="h-4 w-4 text-muted-foreground mt-0.5 shrink-0" />
-                <div>
-                  <span className="font-medium text-xs block">Returns</span>
-                  <span className="text-xs text-muted-foreground leading-relaxed">7-day return policy</span>
-                </div>
-              </div>
-              <div className="flex items-start gap-2.5 text-sm p-3 rounded-md bg-muted/60 border border-border/50">
-                <CheckCircle className="h-4 w-4 text-muted-foreground mt-0.5 shrink-0" />
-                <div>
-                  <span className="font-medium text-xs block">Condition</span>
-                  <span className="text-xs text-muted-foreground leading-relaxed capitalize">{product.condition || "New"}</span>
-                </div>
-              </div>
-            </div>
 
-            {/* Payment Methods */}
-            <div className="flex items-center gap-2 text-xs text-muted-foreground">
-              <span className="font-medium">Payment:</span>
-              <span>COD</span>
-              <span className="text-border">|</span>
-              <span>eSewa</span>
-              <span className="text-border">|</span>
-              <span>Khalti</span>
-              <span className="text-border">|</span>
-              <span>Bank Transfer</span>
+              <div className="p-3.5 rounded-sm bg-[var(--paper-sunk)] border border-[var(--rule)] space-y-1">
+                <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[var(--ink)]">
+                  <Shield className="h-3.5 w-3.5 text-[var(--brand-green)]" />
+                  <span>Warranty</span>
+                </div>
+                <p className="t-meta text-[var(--ink-2)]">
+                  {product.warranty || "Official 6-month distributor warranty"}
+                </p>
+              </div>
+
+              <div className="p-3.5 rounded-sm bg-[var(--paper-sunk)] border border-[var(--rule)] space-y-1">
+                <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[var(--ink)]">
+                  <RotateCcw className="h-3.5 w-3.5 text-[var(--ink)]" />
+                  <span>7-Day Return</span>
+                </div>
+                <p className="t-meta text-[var(--ink-2)]">
+                  Hassle-free replacement window
+                </p>
+              </div>
+
+              <div className="p-3.5 rounded-sm bg-[var(--paper-sunk)] border border-[var(--rule)] space-y-1">
+                <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[var(--ink)]">
+                  <CheckCircle className="h-3.5 w-3.5 text-[var(--ink)]" />
+                  <span>Authenticity</span>
+                </div>
+                <p className="t-meta text-[var(--ink-2)]">
+                  100% Certified Genuine Gear
+                </p>
+              </div>
             </div>
           </div>
         </div>
 
-        {/* Tabs */}
-        <div className="mt-12 lg:mt-16">
+        {/* Detailed Tabs: Specifications, Reviews, Shipping */}
+        <div className="mt-16 lg:mt-24 pt-12 border-t border-[var(--rule)]">
           <Tabs defaultValue="specifications" className="w-full">
-            <TabsList className="grid w-full grid-cols-3 h-auto">
-              <TabsTrigger value="specifications" className="text-xs sm:text-sm">Specifications</TabsTrigger>
-              <TabsTrigger value="reviews" className="text-xs sm:text-sm">
-                Reviews {reviewCount > 0 ? `(${reviewCount})` : ""}
+            <TabsList className="flex border-b border-[var(--rule)] bg-transparent p-0 gap-8 h-auto">
+              <TabsTrigger
+                value="specifications"
+                className="pb-3 text-sm font-semibold rounded-none border-b-2 border-transparent data-[state=active]:border-[var(--ink)] data-[state=active]:bg-transparent data-[state=active]:text-[var(--ink)] text-[var(--ink-3)]"
+              >
+                Technical Specifications
               </TabsTrigger>
-              <TabsTrigger value="shipping" className="text-xs sm:text-sm">Shipping</TabsTrigger>
+              <TabsTrigger
+                value="reviews"
+                className="pb-3 text-sm font-semibold rounded-none border-b-2 border-transparent data-[state=active]:border-[var(--ink)] data-[state=active]:bg-transparent data-[state=active]:text-[var(--ink)] text-[var(--ink-3)]"
+              >
+                Community Reviews {reviewCount > 0 ? `(${reviewCount})` : ""}
+              </TabsTrigger>
+              <TabsTrigger
+                value="shipping"
+                className="pb-3 text-sm font-semibold rounded-none border-b-2 border-transparent data-[state=active]:border-[var(--ink)] data-[state=active]:bg-transparent data-[state=active]:text-[var(--ink)] text-[var(--ink-3)]"
+              >
+                Delivery & Policies
+              </TabsTrigger>
             </TabsList>
 
-            <TabsContent value="specifications" className="mt-6">
-              <Card>
-                <CardContent className="p-6">
-                  {product.specifications ? (
-                    <div>
-                      {Object.entries(product.specifications).map(([key, value], i) => (
-                        <div
-                          key={key}
-                          className={`flex justify-between py-2.5 text-sm ${
-                            i < Object.entries(product.specifications!).length - 1 ? "border-b" : ""
-                          }`}
-                        >
-                          <span className="font-medium capitalize">{key.replace(/_/g, " ")}</span>
-                          <span className="text-muted-foreground">
-                            {Array.isArray(value) ? value.join(", ") : String(value)}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <p className="text-sm text-muted-foreground">No specifications available.</p>
-                  )}
+            <TabsContent value="specifications" className="mt-8">
+              <div className="p-8 rounded-sm bg-[var(--paper-sunk)] border border-[var(--rule)]">
+                {product.specifications && Object.keys(product.specifications).length > 0 ? (
+                  <div className="divide-y divide-[var(--rule)]">
+                    {Object.entries(product.specifications).map(([key, value]) => (
+                      <div key={key} className="grid grid-cols-1 sm:grid-cols-3 py-3.5 text-sm">
+                        <span className="font-semibold text-[var(--ink)] capitalize">
+                          {key.replace(/_/g, " ")}
+                        </span>
+                        <span className="sm:col-span-2 text-[var(--ink-2)]">
+                          {Array.isArray(value) ? value.join(", ") : String(value)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="t-body text-sm text-[var(--ink-3)]">
+                    No technical specifications provided for this product.
+                  </p>
+                )}
 
-                  {product.sku && (
-                    <div className="mt-4 pt-4 border-t">
-                      <span className="text-xs text-muted-foreground">SKU: {product.sku}</span>
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
+                {product.sku && (
+                  <div className="mt-6 pt-4 border-t border-[var(--rule)] t-meta text-[var(--ink-3)]">
+                    SKU Identifier: <span className="font-mono text-[var(--ink)]">{product.sku}</span>
+                  </div>
+                )}
+              </div>
             </TabsContent>
 
-            <TabsContent value="reviews" className="mt-6">
+            <TabsContent value="reviews" className="mt-8">
               <ProductReviews
                 productId={product.id}
                 reviews={reviews}
@@ -454,94 +460,59 @@ export function ProductDetails({ product, reviews, canReview, hasExistingReview,
               />
             </TabsContent>
 
-            <TabsContent value="shipping" className="mt-6">
-              <Card>
-                <CardContent className="p-6 space-y-5">
-                  <div>
-                    <h3 className="font-semibold text-sm mb-2">Shipping Information</h3>
-                    <ul className="space-y-1.5 text-sm text-muted-foreground">
-                      <li className="flex items-start gap-2">
-                        <span className="h-1 w-1 rounded-full bg-foreground shrink-0 mt-2" />
-                        Kathmandu Valley: 1-2 business days
-                      </li>
-                      <li className="flex items-start gap-2">
-                        <span className="h-1 w-1 rounded-full bg-foreground shrink-0 mt-2" />
-                        Outside Valley: 2-5 business days
-                      </li>
-                      <li className="flex items-start gap-2">
-                        <span className="h-1 w-1 rounded-full bg-foreground shrink-0 mt-2" />
-                        Free shipping on orders above Rs. 5,000
-                      </li>
-                      <li className="flex items-start gap-2">
-                        <span className="h-1 w-1 rounded-full bg-foreground shrink-0 mt-2" />
-                        Order tracking available after shipment
-                      </li>
-                    </ul>
+            <TabsContent value="shipping" className="mt-8">
+              <div className="p-8 rounded-sm bg-[var(--paper-sunk)] border border-[var(--rule)] space-y-8">
+                <div>
+                  <h3 className="font-display text-lg font-bold text-[var(--ink)] mb-3">Fulfillment Timeline</h3>
+                  <p className="t-body text-sm text-[var(--ink-2)] leading-relaxed mb-3">
+                    Orders inside Kathmandu Valley are processed for same-day or next-day delivery via our courier network.
+                    Outside valley shipments are dispatched via tracked courier partners within 24 hours.
+                  </p>
+                  <div className="grid sm:grid-cols-2 gap-4 pt-2">
+                    <div className="p-4 bg-[var(--paper)] border border-[var(--rule)] rounded-sm">
+                      <span className="font-bold text-sm block mb-1">Kathmandu Valley</span>
+                      <span className="t-meta text-[var(--ink-2)]">Rs. 100 standard rate · Free above Rs. 5,000</span>
+                    </div>
+                    <div className="p-4 bg-[var(--paper)] border border-[var(--rule)] rounded-sm">
+                      <span className="font-bold text-sm block mb-1">Nationwide (All Major Districts)</span>
+                      <span className="t-meta text-[var(--ink-2)]">Rs. 150 standard rate · 2-4 business days</span>
+                    </div>
                   </div>
-                  <Separator />
-                  <div>
-                    <h3 className="font-semibold text-sm mb-2">Payment Methods</h3>
-                    <ul className="space-y-1.5 text-sm text-muted-foreground">
-                      <li className="flex items-start gap-2">
-                        <span className="h-1 w-1 rounded-full bg-foreground shrink-0 mt-2" />
-                        Cash on Delivery (COD)
-                      </li>
-                      <li className="flex items-start gap-2">
-                        <span className="h-1 w-1 rounded-full bg-foreground shrink-0 mt-2" />
-                        eSewa digital wallet
-                      </li>
-                      <li className="flex items-start gap-2">
-                        <span className="h-1 w-1 rounded-full bg-foreground shrink-0 mt-2" />
-                        Khalti digital wallet
-                      </li>
-                      <li className="flex items-start gap-2">
-                        <span className="h-1 w-1 rounded-full bg-foreground shrink-0 mt-2" />
-                        Bank transfer
-                      </li>
-                    </ul>
-                  </div>
-                  <Separator />
-                  <div>
-                    <h3 className="font-semibold text-sm mb-2">Returns & Exchanges</h3>
-                    <ul className="space-y-1.5 text-sm text-muted-foreground">
-                      <li className="flex items-start gap-2">
-                        <span className="h-1 w-1 rounded-full bg-foreground shrink-0 mt-2" />
-                        7-day return policy
-                      </li>
-                      <li className="flex items-start gap-2">
-                        <span className="h-1 w-1 rounded-full bg-foreground shrink-0 mt-2" />
-                        Items must be in original condition with tags
-                      </li>
-                      <li className="flex items-start gap-2">
-                        <span className="h-1 w-1 rounded-full bg-foreground shrink-0 mt-2" />
-                        Free returns for defective or wrong products
-                      </li>
-                      <li className="flex items-start gap-2">
-                        <span className="h-1 w-1 rounded-full bg-foreground shrink-0 mt-2" />
-                        Refund processed within 3-5 business days
-                      </li>
-                    </ul>
-                  </div>
-                </CardContent>
-              </Card>
+                </div>
+
+                <div className="h-px bg-[var(--rule)]" />
+
+                <div>
+                  <h3 className="font-display text-lg font-bold text-[var(--ink)] mb-3">Warranty & Return Protocol</h3>
+                  <p className="t-body text-sm text-[var(--ink-2)] leading-relaxed">
+                    All products are guaranteed 100% genuine. If your accessory experiences any manufacturing defect within 7 days of delivery, we provide an immediate exchange or full refund with free return collection.
+                  </p>
+                </div>
+              </div>
             </TabsContent>
           </Tabs>
         </div>
       </div>
 
-      {/* Mobile Sticky Add to Cart */}
+      {/* Mobile Sticky Add-to-Cart Bar */}
       {product.stock_quantity > 0 && (
-        <div className="fixed bottom-0 left-0 right-0 z-40 bg-background border-t p-3 lg:hidden safe-area-bottom">
-          <div className="flex items-center gap-3">
+        <div className="fixed bottom-0 left-0 right-0 z-40 bg-[var(--paper)]/95 backdrop-blur border-t border-[var(--rule)] p-4 lg:hidden safe-area-bottom">
+          <div className="flex items-center gap-4">
             <div className="flex-1 min-w-0">
-              <p className="text-lg font-bold">Rs. {product.price.toLocaleString()}</p>
+              <p className="font-display text-lg font-bold text-[var(--ink)]">Rs. {product.price.toLocaleString()}</p>
               {product.original_price && product.original_price > product.price && (
-                <p className="text-xs text-muted-foreground line-through">
+                <p className="text-xs text-[var(--ink-3)] line-through">
                   Rs. {product.original_price.toLocaleString()}
                 </p>
               )}
             </div>
-            <Button onClick={addToCart} disabled={isLoading} size="lg" className="px-6">
+            <Button
+              onClick={addToCart}
+              disabled={isLoading}
+              variant="signal"
+              size="lg"
+              className="h-11 px-6 font-semibold"
+            >
               <ShoppingCart className="h-4 w-4 mr-2" />
               {addedToCart ? "Added" : "Add to Cart"}
             </Button>

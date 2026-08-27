@@ -20,20 +20,25 @@ export default async function ProfilePage() {
   const { data: profile } = await supabase.from("profiles").select("*").eq("id", user.id).single()
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col bg-[var(--paper)] text-[var(--ink)]">
       <Header />
       <main className="flex-1">
-        <div className="container mx-auto px-4 py-8">
-          <div className="mb-8">
-            <h1 className="text-3xl font-bold mb-2">Profile Settings</h1>
-            <p className="text-muted-foreground">Update your personal information and preferences</p>
+        <div className="shell py-10 lg:py-14">
+          <div className="mb-10 pb-8 border-b border-[var(--rule)]">
+            <p className="t-label text-[var(--signal-ink)] mb-2">Member Portal</p>
+            <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.03em] text-[var(--ink)]">
+              Profile Settings
+            </h1>
+            <p className="t-body text-base text-[var(--ink-2)] mt-1">
+              Update your personal contact details, default shipping address, and account credentials.
+            </p>
           </div>
 
-          <div className="grid lg:grid-cols-4 gap-8">
-            <div className="lg:col-span-1">
+          <div className="grid lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+            <div className="lg:col-span-3 lg:sticky lg:top-24">
               <AccountSidebar />
             </div>
-            <div className="lg:col-span-3">
+            <div className="lg:col-span-9">
               <ProfileForm user={user} profile={profile} />
             </div>
           </div>
@@ -43,3 +48,4 @@ export default async function ProfilePage() {
     </div>
   )
 }
+

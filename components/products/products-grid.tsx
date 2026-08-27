@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/server"
 import { ProductCard } from "@/components/ui/product-card"
 import { ProductsPagination } from "@/components/products/products-pagination"
 import { ProductsSort } from "@/components/products/products-sort"
+import { ActiveFilterChips } from "@/components/products/active-filter-chips"
 import { getProductRatings, attachRatings } from "@/lib/get-product-ratings"
 import type { Product } from "@/lib/types"
 
@@ -102,41 +103,65 @@ export async function ProductsGrid({ searchParams }: ProductsGridProps) {
 
   if (error) {
     console.error("Error fetching products:", error)
-    return <div className="text-center py-12 text-muted-foreground">Error loading products. Please try again.</div>
+    return <div className="text-center py-12 text-[var(--critical)]">Error loading products. Please try again.</div>
   }
 
   const totalPages = Math.ceil((count || 0) / limit)
   const ratings = await getProductRatings(supabase, (products || []).map((p) => p.id))
   const productsWithRatings = attachRatings(products || [], ratings)
 
+  // Fetch category names for active chips if category param is present
+  const categoryNamesMap: Record<string, string> = {}
+  if (searchParams.category) {
+    const categoryIds = searchParams.category.split(",").filter(Boolean)
+    const { data: catData } = await supabase.from("categories").select("id, name").in("id", categoryIds)
+    if (catData) {
+      for (const c of catData) {
+        categoryNamesMap[c.id] = c.name
+      }
+    }
+  }
+
   return (
     <div className="space-y-6">
       {/* Results Header */}
-      <div className="flex items-center justify-between">
-        <p className="text-sm text-muted-foreground">
-          Showing {products?.length || 0} of {count || 0} products
-        </p>
-        <ProductsSort />
+      <div className="space-y-3 pb-4 border-b border-[var(--rule)]">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <p className="t-meta text-[var(--ink-2)]">
+            Showing <span className="font-semibold text-[var(--ink)]">{products?.length || 0}</span> of{" "}
+            <span className="font-semibold text-[var(--ink)]">{count || 0}</span> items
+          </p>
+          <ProductsSort />
+        </div>
+        <ActiveFilterChips categoryNames={categoryNamesMap} />
       </div>
 
       {/* Products Grid */}
       {productsWithRatings && productsWithRatings.length > 0 ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-x-4 sm:gap-x-6 gap-y-10 sm:gap-y-12">
           {productsWithRatings.map((product: Product) => (
             <ProductCard key={product.id} product={product} />
           ))}
         </div>
       ) : (
-        <div className="text-center py-16 border rounded-lg">
-          <p className="text-lg font-medium mb-2">No products found</p>
-          <p className="text-sm text-muted-foreground">Try adjusting your filters or search terms</p>
+        <div className="text-center py-20 px-6 rounded-sm border border-[var(--rule)] bg-[var(--paper-sunk)]">
+          <p className="font-display text-2xl font-bold text-[var(--ink)] mb-2 tracking-tight">
+            No matching accessories found
+          </p>
+          <p className="t-body text-sm text-[var(--ink-2)] max-w-md mx-auto mb-6">
+            We couldn&apos;t find any items matching your active filter criteria. Try broadening your parameters or exploring our curated categories.
+          </p>
+          <ActiveFilterChips categoryNames={categoryNamesMap} />
         </div>
       )}
 
       {/* Pagination */}
       {totalPages > 1 && (
-        <ProductsPagination currentPage={page} totalPages={totalPages} searchParams={searchParams} />
+        <div className="pt-8 border-t border-[var(--rule)]">
+          <ProductsPagination currentPage={page} totalPages={totalPages} searchParams={searchParams} />
+        </div>
       )}
     </div>
   )
 }
+

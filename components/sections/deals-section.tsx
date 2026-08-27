@@ -1,7 +1,6 @@
 import { ProductCard } from "@/components/ui/product-card"
-import { Badge } from "@/components/ui/badge"
 import Link from "next/link"
-import { ArrowRight, Tag } from "lucide-react"
+import { ArrowUpRight } from "lucide-react"
 import type { Product } from "@/lib/types"
 import { getProductRatings, attachRatings } from "@/lib/get-product-ratings"
 
@@ -22,7 +21,7 @@ export async function DealsSection() {
       .eq("is_deleted", false)
       .not("original_price", "is", null)
       .order("created_at", { ascending: false })
-      .limit(4)
+      .limit(6)
 
     if (!error && data) {
       const discounted = data.filter((p) => p.original_price && p.original_price > p.price)
@@ -35,39 +34,34 @@ export async function DealsSection() {
 
   if (products.length === 0) return null
 
-  const maxDiscount = Math.max(
-    ...products.map((p) =>
-      p.original_price ? Math.round(((p.original_price - p.price) / p.original_price) * 100) : 0
-    )
-  )
-
   return (
-    <section className="py-14 lg:py-20 bg-muted/40">
-      <div className="container mx-auto px-4">
-        <div className="flex items-end justify-between mb-8">
+    <section className="py-16 lg:py-24 border-b border-[var(--rule)] bg-[var(--paper-sunk)]">
+      <div className="shell">
+        <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
           <div>
-            <div className="flex items-center gap-2 mb-1.5">
-              <Tag className="h-3.5 w-3.5 text-destructive" />
-              <p className="text-xs font-semibold uppercase tracking-[0.15em] text-muted-foreground">Limited Time</p>
-            </div>
-            <h2 className="text-2xl lg:text-3xl font-bold tracking-tight">Deals & Offers</h2>
+            <p className="t-label text-[var(--ink-3)] uppercase tracking-wider mb-2">Current Offers</p>
+            <h2 className="font-display text-3xl lg:text-4xl font-bold tracking-[-0.03em] text-[var(--ink)]">
+              Deals & Discounts
+            </h2>
           </div>
-          <div className="hidden sm:flex items-center gap-3">
-            <Badge variant="destructive" className="text-xs px-2.5 py-1">
-              Up to {maxDiscount}% off
-            </Badge>
-            <Link
-              href="/products"
-              className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1"
-            >
-              All products <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
+          <Link
+            href="/products"
+            className="group inline-flex items-center gap-1.5 text-sm font-medium text-[var(--ink-2)] hover:text-[var(--ink)] transition-colors"
+          >
+            <span>See all discounts</span>
+            <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" strokeWidth={1.5} />
+          </Link>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        {/* Horizontal scrolling rail */}
+        <div className="rail gap-4 lg:gap-6 pb-2 -mx-4 px-4 sm:-mx-0 sm:px-0">
           {products.map((product: Product) => (
-            <ProductCard key={product.id} product={product} />
+            <div
+              key={product.id}
+              className="w-[calc(50vw-2rem)] sm:w-64 lg:w-72 shrink-0"
+            >
+              <ProductCard product={product} />
+            </div>
           ))}
         </div>
       </div>

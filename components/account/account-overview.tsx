@@ -1,6 +1,5 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { Package, Heart, User, CreditCard, ShoppingBag } from "lucide-react"
+import { Package, Heart, User, ShoppingBag, ArrowRight } from "lucide-react"
 import Link from "next/link"
 import { createClient } from "@/lib/supabase/server"
 import type { User as SupabaseUser } from "@supabase/supabase-js"
@@ -23,101 +22,94 @@ export async function AccountOverview({ user }: AccountOverviewProps) {
   const cartItems = cartResult.data?.reduce((sum, item) => sum + item.quantity, 0) || 0
   const wishlistCount = wishlistResult.count || 0
 
+  const displayName = user.user_metadata?.full_name || user.email?.split("@")[0] || "Member"
+
   return (
-    <div className="space-y-6">
-      {/* Welcome Section */}
-      <Card>
-        <CardContent className="p-6">
-          <div className="flex items-center gap-4">
-            <div className="h-16 w-16 rounded-full bg-primary/10 flex items-center justify-center">
-              <User className="h-8 w-8 text-primary" />
+    <div className="space-y-8">
+      {/* Welcome Banner */}
+      <div className="p-6 rounded-sm border border-[var(--rule)] bg-[var(--paper-raised)] flex items-center gap-5">
+        <div className="h-14 w-14 rounded-sm bg-[var(--signal-wash)] border border-[var(--rule)] flex items-center justify-center shrink-0">
+          <User className="h-7 w-7 text-[var(--signal)]" strokeWidth={1.5} />
+        </div>
+        <div>
+          <h2 className="font-display text-2xl font-bold text-[var(--ink)] tracking-[-0.02em]">
+            Welcome back, {displayName}
+          </h2>
+          <p className="t-meta text-[var(--ink-3)] mt-0.5">{user.email}</p>
+        </div>
+      </div>
+
+      {/* Stats Row */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        {[
+          {
+            label: "Total Orders",
+            value: totalOrders,
+            icon: Package,
+            href: "/account/orders",
+            desc: "All time",
+          },
+          {
+            label: "Cart Items",
+            value: cartItems,
+            icon: ShoppingBag,
+            href: "/cart",
+            desc: "Currently saved",
+          },
+          {
+            label: "Wishlist",
+            value: wishlistCount,
+            icon: Heart,
+            href: "/account/wishlist",
+            desc: "Saved products",
+          },
+        ].map((stat) => (
+          <Link
+            key={stat.label}
+            href={stat.href}
+            className="group p-5 rounded-sm border border-[var(--rule)] bg-[var(--paper-sunk)] hover:border-[var(--rule-strong)] hover:bg-[var(--paper-raised)] transition-all"
+          >
+            <div className="flex items-start justify-between mb-3">
+              <stat.icon
+                className="h-5 w-5 text-[var(--ink-3)] group-hover:text-[var(--signal)] transition-colors"
+                strokeWidth={1.5}
+              />
+              <ArrowRight className="h-4 w-4 text-[var(--rule-strong)] group-hover:text-[var(--ink-2)] transition-all group-hover:translate-x-0.5" strokeWidth={1.5} />
             </div>
-            <div>
-              <h2 className="text-2xl font-bold">
-                Welcome back, {user.user_metadata?.full_name || user.email?.split("@")[0]}!
-              </h2>
-              <p className="text-muted-foreground">Manage your account and track your orders</p>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Quick Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Orders</CardTitle>
-            <Package className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{totalOrders}</div>
-            <p className="text-xs text-muted-foreground">All time orders</p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Cart Items</CardTitle>
-            <CreditCard className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{cartItems}</div>
-            <p className="text-xs text-muted-foreground">Items in cart</p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Wishlist</CardTitle>
-            <Heart className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{wishlistCount}</div>
-            <p className="text-xs text-muted-foreground">Saved items</p>
-          </CardContent>
-        </Card>
+            <p className="font-display text-3xl font-bold text-[var(--ink)] tabular-nums">{stat.value}</p>
+            <p className="t-label font-semibold text-[var(--ink)] mt-1">{stat.label}</p>
+            <p className="t-meta text-[var(--ink-3)]">{stat.desc}</p>
+          </Link>
+        ))}
       </div>
 
       {/* Quick Actions */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Quick Actions</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <Button asChild variant="outline" className="h-auto p-4 bg-transparent">
-              <Link href="/account/orders" className="flex flex-col items-center gap-2">
-                <Package className="h-6 w-6" />
-                <span>View Orders</span>
-              </Link>
-            </Button>
-            <Button asChild variant="outline" className="h-auto p-4 bg-transparent">
-              <Link href="/account/profile" className="flex flex-col items-center gap-2">
-                <User className="h-6 w-6" />
-                <span>Edit Profile</span>
-              </Link>
-            </Button>
-            <Button asChild variant="outline" className="h-auto p-4 bg-transparent">
-              <Link href="/cart" className="flex flex-col items-center gap-2">
-                <CreditCard className="h-6 w-6" />
-                <span>View Cart</span>
-              </Link>
-            </Button>
-            <Button asChild variant="outline" className="h-auto p-4 bg-transparent">
-              <Link href="/account/wishlist" className="flex flex-col items-center gap-2">
-                <Heart className="h-6 w-6" />
-                <span>View Wishlist</span>
-              </Link>
-            </Button>
-            <Button asChild variant="outline" className="h-auto p-4 bg-transparent">
-              <Link href="/products" className="flex flex-col items-center gap-2">
-                <ShoppingBag className="h-6 w-6" />
-                <span>Continue Shopping</span>
-              </Link>
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
+      <div>
+        <h3 className="t-label font-bold text-[var(--ink)] uppercase tracking-wider mb-4 pb-3 border-b border-[var(--rule)]">
+          Quick Actions
+        </h3>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {[
+            { href: "/account/orders", label: "View Order History", icon: Package },
+            { href: "/account/profile", label: "Edit Profile", icon: User },
+            { href: "/account/wishlist", label: "View Wishlist", icon: Heart },
+            { href: "/products", label: "Continue Shopping", icon: ShoppingBag },
+          ].map((action) => (
+            <Link
+              key={action.href}
+              href={action.href}
+              className="group flex items-center gap-3 p-4 rounded-sm border border-[var(--rule)] hover:border-[var(--ink)] transition-all bg-[var(--paper-sunk)]"
+            >
+              <action.icon
+                className="h-4 w-4 text-[var(--ink-3)] group-hover:text-[var(--signal)] transition-colors shrink-0"
+                strokeWidth={1.5}
+              />
+              <span className="t-label text-[var(--ink-2)] group-hover:text-[var(--ink)] transition-colors">{action.label}</span>
+              <ArrowRight className="h-3.5 w-3.5 text-[var(--rule-strong)] group-hover:text-[var(--ink-2)] ml-auto transition-all group-hover:translate-x-0.5" strokeWidth={1.5} />
+            </Link>
+          ))}
+        </div>
+      </div>
     </div>
   )
 }

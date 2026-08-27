@@ -1,7 +1,6 @@
-﻿"use client"
+"use client"
 
 import Link from "next/link"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Eye, RotateCcw, X } from "lucide-react"
@@ -89,46 +88,74 @@ export function OrdersList({ orders }: OrdersListProps) {
 
   return (
     <div className="space-y-6">
-      {orders.map((order) => (
-        <Card key={order.id}>
-          <CardHeader>
-            <div className="flex items-center justify-between">
+      {orders.length === 0 ? (
+        <div className="text-center py-16 px-4 rounded-sm border border-[var(--rule)] bg-[var(--paper-sunk)]">
+          <p className="font-display text-xl font-bold text-[var(--ink)] mb-2">No orders placed yet</p>
+          <p className="t-body text-sm text-[var(--ink-2)] max-w-sm mx-auto mb-6">
+            When you place an order, its real-time shipping tracking and receipt will appear here.
+          </p>
+          <Button variant="signal" size="sm" asChild>
+            <Link href="/products">Explore Catalogue</Link>
+          </Button>
+        </div>
+      ) : (
+        orders.map((order) => (
+          <div
+            key={order.id}
+            className="rounded-sm border border-[var(--rule)] bg-[var(--paper-sunk)] overflow-hidden transition-all hover:border-[var(--rule-strong)]"
+          >
+            {/* Order Card Header */}
+            <div className="p-5 bg-[var(--paper-raised)] border-b border-[var(--rule)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <CardTitle className="text-lg">Order #{order.id.slice(-8)}</CardTitle>
-                <p className="text-sm text-muted-foreground">
-                  Placed on {new Date(order.created_at).toLocaleDateString()}
+                <div className="flex items-center gap-2.5">
+                  <span className="font-display text-base font-bold text-[var(--ink)]">
+                    Order #{order.id.slice(-8).toUpperCase()}
+                  </span>
+                  <span className={`px-2 py-0.5 rounded-sm text-xs font-semibold uppercase tracking-wider ${getStatusColor(order.status)}`}>
+                    {formatStatus(order.status)}
+                  </span>
+                </div>
+                <p className="t-meta text-[var(--ink-3)] mt-1">
+                  Placed on {new Date(order.created_at).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" })}
                 </p>
               </div>
-              <div className="flex items-center gap-3">
-                <Badge className={getStatusColor(order.status)}>
-                  {formatStatus(order.status)}
-                </Badge>
-                <div className="text-right">
-                  <p className="font-semibold">Rs. {order.total_amount.toLocaleString()}</p>
-                  <p className="text-sm text-muted-foreground">
-                    {order.order_items.length} item{order.order_items.length !== 1 ? "s" : ""}
-                  </p>
-                </div>
+
+              <div className="sm:text-right">
+                <p className="font-display text-lg font-bold text-[var(--ink)]">
+                  Rs. {order.total_amount.toLocaleString()}
+                </p>
+                <p className="t-meta text-[var(--ink-3)]">
+                  {order.order_items.length} item{order.order_items.length !== 1 ? "s" : ""}
+                </p>
               </div>
             </div>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
+
+            {/* Order Card Content */}
+            <div className="p-5 space-y-4">
               {/* Per-vendor fulfillment status */}
               {order.suborders && order.suborders.length > 0 && (
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-2 pt-1">
                   {order.suborders.map((suborder) => (
-                    <Badge key={suborder.id} variant="outline" className={getStatusColor(suborder.status)}>
-                      {suborder.vendors?.store_name || "Store"}: {formatStatus(suborder.status)}
-                    </Badge>
+                    <span
+                      key={suborder.id}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm text-xs border border-[var(--rule)] bg-[var(--paper)] text-[var(--ink-2)]"
+                    >
+                      <span className="font-semibold text-[var(--ink)]">
+                        {suborder.vendors?.store_name || "Seller"}:
+                      </span>{" "}
+                      {formatStatus(suborder.status)}
+                    </span>
                   ))}
                 </div>
               )}
 
               {/* Order Items Preview */}
-              <div className="flex gap-2 overflow-x-auto pb-2">
-                {order.order_items.slice(0, 3).map((item) => (
-                  <div key={item.id} className="flex-shrink-0 w-16 h-16 rounded-md overflow-hidden bg-muted">
+              <div className="flex gap-3 overflow-x-auto pb-2 rail">
+                {order.order_items.slice(0, 4).map((item) => (
+                  <div
+                    key={item.id}
+                    className="flex-shrink-0 w-16 h-16 rounded-sm overflow-hidden bg-[var(--paper)] border border-[var(--rule)]"
+                  >
                     <img
                       src={item.products?.image_url || "/placeholder.svg?height=64&width=64"}
                       alt={item.products?.name || "Product"}
@@ -136,31 +163,31 @@ export function OrdersList({ orders }: OrdersListProps) {
                     />
                   </div>
                 ))}
-                {order.order_items.length > 3 && (
-                  <div className="flex-shrink-0 w-16 h-16 rounded-md bg-muted flex items-center justify-center text-xs text-muted-foreground">
-                    +{order.order_items.length - 3}
+                {order.order_items.length > 4 && (
+                  <div className="flex-shrink-0 w-16 h-16 rounded-sm bg-[var(--paper-raised)] border border-[var(--rule)] flex items-center justify-center t-meta font-bold text-[var(--ink-2)]">
+                    +{order.order_items.length - 4}
                   </div>
                 )}
               </div>
 
-              {/* Actions */}
-              <div className="flex gap-2 flex-wrap">
-                <Button variant="outline" size="sm" asChild>
+              {/* Actions Strip */}
+              <div className="flex gap-2 flex-wrap pt-2 border-t border-[var(--rule)]">
+                <Button variant="outline" size="sm" className="h-8 text-xs font-semibold" asChild>
                   <Link href={`/orders/${order.id}`}>
-                    <Eye className="h-4 w-4 mr-2" />
-                    View Details
+                    <Eye className="h-3.5 w-3.5 mr-1.5" />
+                    View Details & Tracking
                   </Link>
                 </Button>
 
                 {(order.status === "pending" || order.status === "confirmed") && (
                   <Button
-                    variant="destructive"
+                    variant="outline"
                     size="sm"
                     onClick={() => handleCancelOrder(order.id)}
                     disabled={isLoading === order.id}
-                    className="flex items-center gap-2"
+                    className="h-8 text-xs text-[var(--critical)] hover:bg-[var(--critical)]/10 border-[var(--critical)]/30"
                   >
-                    <X className="h-4 w-4" />
+                    <X className="h-3.5 w-3.5 mr-1.5" />
                     {isLoading === order.id ? "Cancelling..." : "Cancel Order"}
                   </Button>
                 )}
@@ -171,17 +198,18 @@ export function OrdersList({ orders }: OrdersListProps) {
                     size="sm"
                     onClick={() => handleReorder(order)}
                     disabled={isLoading === order.id}
-                    className="flex items-center gap-2"
+                    className="h-8 text-xs"
                   >
-                    <RotateCcw className="h-4 w-4" />
-                    {isLoading === order.id ? "Adding..." : "Reorder"}
+                    <RotateCcw className="h-3.5 w-3.5 mr-1.5" />
+                    {isLoading === order.id ? "Adding..." : "Reorder Items"}
                   </Button>
                 )}
               </div>
             </div>
-          </CardContent>
-        </Card>
-      ))}
+          </div>
+        ))
+      )}
     </div>
   )
 }
+

@@ -3,10 +3,11 @@
 import { useState, useEffect } from "react"
 import Link from "next/link"
 import { createClient } from "@/lib/supabase/client"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
+import { Header } from "@/components/layout/header"
+import { Footer } from "@/components/layout/footer"
+import { AccountSidebar } from "@/components/account/account-sidebar"
 import { Button } from "@/components/ui/button"
-import { Star, ExternalLink } from "lucide-react"
+import { Star, MessageSquare } from "lucide-react"
 import type { User } from "@supabase/supabase-js"
 
 interface ReviewProduct {
@@ -35,8 +36,8 @@ function StarRating({ rating }: { rating: number }) {
       {Array.from({ length: 5 }, (_, i) => (
         <Star
           key={i}
-          className={`h-4 w-4 ${
-            i < rating ? "fill-primary text-primary" : "text-muted-foreground/30"
+          className={`h-3.5 w-3.5 ${
+            i < rating ? "fill-[var(--signal)] text-[var(--signal)]" : "text-[var(--rule-strong)]"
           }`}
         />
       ))}
@@ -77,87 +78,108 @@ export default function AccountReviewsPage() {
     fetchData()
   }, [])
 
-  if (loading) {
-    return (
-      <div className="space-y-4">
-        {Array.from({ length: 3 }, (_, i) => (
-          <div key={i} className="h-32 bg-muted animate-pulse rounded-lg" />
-        ))}
-      </div>
-    )
-  }
-
   return (
-    <div className="space-y-6">
-      <div>
-        <h2 className="text-2xl font-bold">My Reviews</h2>
-        <p className="text-muted-foreground">Reviews you&apos;ve written for products</p>
-      </div>
+    <div className="min-h-screen flex flex-col bg-[var(--paper)] text-[var(--ink)]">
+      <Header />
+      <main className="flex-1">
+        <div className="shell py-10 lg:py-14">
+          <div className="mb-10 pb-8 border-b border-[var(--rule)]">
+            <p className="t-label text-[var(--signal-ink)] mb-2">Member Portal</p>
+            <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.03em] text-[var(--ink)]">
+              My Reviews
+            </h1>
+            <p className="t-body text-base text-[var(--ink-2)] mt-1">
+              Feedback, ratings, and verified product impressions you&apos;ve shared with the community.
+            </p>
+          </div>
 
-      {reviews.length === 0 ? (
-        <Card>
-          <CardContent className="py-12 text-center">
-            <p className="text-muted-foreground mb-4">You haven&apos;t written any reviews yet.</p>
-            <Button asChild>
-              <Link href="/products">Browse Products</Link>
-            </Button>
-          </CardContent>
-        </Card>
-      ) : (
-        <div className="space-y-4">
-          {reviews.map((review) => {
-            const product = getProduct(review)
-            return (
-            <Card key={review.id}>
-              <CardContent className="p-4">
-                <div className="flex gap-4">
-                  {product?.image_url && (
-                    <Link href={`/products/${product.id}`} className="shrink-0">
-                      <img
-                        src={product.image_url}
-                        alt={product.name}
-                        className="w-16 h-16 object-cover rounded-md"
-                      />
-                    </Link>
-                  )}
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <Link
-                          href={`/products/${product?.id}`}
-                          className="font-medium hover:underline line-clamp-1"
-                        >
-                          {product?.name}
-                        </Link>
-                        <StarRating rating={review.rating} />
-                      </div>
-                      <Badge variant="secondary" className="shrink-0">
-                        {review.rating}/5
-                      </Badge>
-                    </div>
-                    {review.title && (
-                      <p className="mt-2 font-medium text-sm">{review.title}</p>
-                    )}
-                    {review.comment && (
-                      <p className="mt-1 text-sm text-muted-foreground line-clamp-2">
-                        {review.comment}
-                      </p>
-                    )}
-                    <p className="mt-2 text-xs text-muted-foreground">
-                      {new Date(review.created_at).toLocaleDateString("en-US", {
-                        year: "numeric",
-                        month: "long",
-                        day: "numeric",
-                      })}
-                    </p>
-                  </div>
+          <div className="grid lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+            <div className="lg:col-span-3 lg:sticky lg:top-24">
+              <AccountSidebar />
+            </div>
+            <div className="lg:col-span-9">
+              {loading ? (
+                <div className="space-y-4">
+                  {Array.from({ length: 3 }).map((_, i) => (
+                    <div key={i} className="h-32 bg-[var(--paper-sunk)] animate-pulse rounded-sm border border-[var(--rule)]" />
+                  ))}
                 </div>
-              </CardContent>
-            </Card>
-            )
-          })}
+              ) : reviews.length === 0 ? (
+                <div className="text-center py-20 px-6 rounded-sm border border-[var(--rule)] bg-[var(--paper-sunk)]">
+                  <div className="w-12 h-12 rounded-sm bg-[var(--paper-raised)] border border-[var(--rule)] flex items-center justify-center mx-auto mb-4 text-[var(--ink-3)]">
+                    <MessageSquare className="h-6 w-6" strokeWidth={1.5} />
+                  </div>
+                  <p className="font-display text-2xl font-bold text-[var(--ink)] mb-2 tracking-tight">
+                    No reviews published yet
+                  </p>
+                  <p className="t-body text-sm text-[var(--ink-2)] max-w-sm mx-auto mb-6">
+                    After receiving your delivered accessories, write a review on the product page to help fellow buyers.
+                  </p>
+                  <Button variant="signal" size="sm" asChild>
+                    <Link href="/products">Browse Catalogue</Link>
+                  </Button>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {reviews.map((review) => {
+                    const product = getProduct(review)
+                    return (
+                      <div
+                        key={review.id}
+                        className="rounded-sm border border-[var(--rule)] bg-[var(--paper-sunk)] p-5 transition-all hover:border-[var(--rule-strong)]"
+                      >
+                        <div className="flex gap-4 items-start">
+                          {product?.image_url && (
+                            <Link href={`/products/${product.id}`} className="shrink-0">
+                              <img
+                                src={product.image_url}
+                                alt={product.name}
+                                className="w-16 h-16 object-cover rounded-sm border border-[var(--rule)] bg-[var(--paper)]"
+                              />
+                            </Link>
+                          )}
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-start justify-between gap-3">
+                              <div>
+                                <Link
+                                  href={`/products/${product?.id}`}
+                                  className="font-display text-base font-bold text-[var(--ink)] hover:text-[var(--signal-ink)] transition-colors line-clamp-1"
+                                >
+                                  {product?.name}
+                                </Link>
+                                <div className="mt-1 flex items-center gap-2">
+                                  <StarRating rating={review.rating} />
+                                  <span className="t-meta font-bold text-[var(--ink)]">{review.rating} / 5</span>
+                                </div>
+                              </div>
+                              <span className="t-meta text-[var(--ink-3)] shrink-0">
+                                {new Date(review.created_at).toLocaleDateString("en-US", {
+                                  year: "numeric",
+                                  month: "short",
+                                  day: "numeric",
+                                })}
+                              </span>
+                            </div>
+                            {review.title && (
+                              <p className="font-semibold text-sm text-[var(--ink)] mt-2.5">{review.title}</p>
+                            )}
+                            {review.comment && (
+                              <p className="t-body text-sm text-[var(--ink-2)] mt-1 line-clamp-3 leading-relaxed">
+                                {review.comment}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
         </div>
-      )}
+      </main>
+      <Footer />
     </div>
   )
 }
