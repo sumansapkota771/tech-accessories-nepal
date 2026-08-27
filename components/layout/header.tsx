@@ -1,12 +1,10 @@
 "use client"
 
 import type React from "react"
-import { useState, useEffect, useRef } from "react"
+import { useState, useEffect, useCallback } from "react"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Badge } from "@/components/ui/badge"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -14,291 +12,366 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
-import { Search, ShoppingCart, User, Menu, Heart } from "lucide-react"
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet"
+import { Search, ShoppingBag, User, Menu, Heart } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
+import { CartDrawer } from "@/components/layout/cart-drawer"
+import { CART_CHANGED, WISHLIST_CHANGED, onEvent, openCartPanel } from "@/lib/cart-events"
 import type { User as SupabaseUser } from "@supabase/supabase-js"
+
+const NAV = [
+  { name: "Shop", href: "/products" },
+  { name: "Collections", href: "/categories" },
+  { name: "New", href: "/products?sort=newest" },
+  { name: "Journal", href: "/blog" },
+  { name: "About", href: "/about" },
+]
 
 export function Header() {
   const [user, setUser] = useState<SupabaseUser | null>(null)
-  const [cartItemsCount, setCartItemsCount] = useState(0)
+  const [cartCount, setCartCount] = useState(0)
   const [wishlistCount, setWishlistCount] = useState(0)
   const [role, setRole] = useState<string | null>(null)
-  const [searchQuery, setSearchQuery] = useState("")
-  const [loading, setLoading] = useState(true)
-  const [mobileSearchOpen, setMobileSearchOpen] = useState(false)
-  const mobileSearchInputRef = useRef<HTMLInputElement>(null)
+  const [query, setQuery] = useState("")
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [searchOpen, setSearchOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
+  const pathname = usePathname()
   const router = useRouter()
   const supabase = createClient()
 
+  const refreshCounts = useCallback(
+    async (userId: string) => {
+      const [{ data: cart }, { count: wishes }] = await Promise.all([
+        supabase.from("cart_items").select("quantity").eq("user_id", userId),
+        supabase.from("wishlists").select("*", { count: "exact", head: true }).eq("user_id", userId),
+      ])
+      setCartCount((cart || []).reduce((sum, item) => sum + item.quantity, 0))
+      setWishlistCount(wishes || 0)
+    },
+    [supabase],
+  )
+
   useEffect(() => {
-    const checkSession = async () => {
-      const { data: { session } } = await supabase.auth.getSession()
+    let active = true
+
+    const bootstrap = async () => {
+      const {
+        data: { session },
+      } = await supabase.auth.getSession()
+      if (!active) return
       setUser(session?.user ?? null)
       if (session?.user) {
-        fetchCartItemsCount(session.user.id)
-        fetchWishlistCount(session.user.id)
-        fetchRole(session.user.id)
+        refreshCounts(session.user.id)
+        supabase
+          .from("profiles")
+          .select("role")
+          .eq("id", session.user.id)
+          .single()
+          .then(({ data }) => active && setRole(data?.role ?? null))
       }
-      setLoading(false)
     }
 
-    checkSession()
+    bootstrap()
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
       setUser(session?.user ?? null)
       if (session?.user) {
-        fetchCartItemsCount(session.user.id)
-        fetchWishlistCount(session.user.id)
-        fetchRole(session.user.id)
+        refreshCounts(session.user.id)
       } else {
-        setCartItemsCount(0)
+        setCartCount(0)
         setWishlistCount(0)
         setRole(null)
       }
     })
 
-    return () => subscription.unsubscribe()
+    return () => {
+      active = false
+      subscription.unsubscribe()
+    }
+  }, [supabase, refreshCounts])
+
+  // Any surface that mutates the cart or wishlist tells us to re-read.
+  useEffect(
+    () =>
+      onEvent(CART_CHANGED, async () => {
+        const {
+          data: { user: u },
+        } = await supabase.auth.getUser()
+        if (u) refreshCounts(u.id)
+      }),
+    [supabase, refreshCounts],
+  )
+  useEffect(
+    () =>
+      onEvent(WISHLIST_CHANGED, async () => {
+        const {
+          data: { user: u },
+        } = await supabase.auth.getUser()
+        if (u) refreshCounts(u.id)
+      }),
+    [supabase, refreshCounts],
+  )
+
+  // The hairline under the header only appears once the page has moved, so the
+  // header sits on the hero without drawing a line across it.
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8)
+    onScroll()
+    window.addEventListener("scroll", onScroll, { passive: true })
+    return () => window.removeEventListener("scroll", onScroll)
   }, [])
 
-  const fetchCartItemsCount = async (userId: string) => {
-    const { data, error } = await supabase
-      .from("cart_items")
-      .select("quantity")
-      .eq("user_id", userId)
-
-    if (!error && data) {
-      const totalItems = data.reduce((sum, item) => sum + item.quantity, 0)
-      setCartItemsCount(totalItems)
-    }
-  }
-
-  const fetchWishlistCount = async (userId: string) => {
-    const { count } = await supabase
-      .from("wishlists")
-      .select("*", { count: "exact", head: true })
-      .eq("user_id", userId)
-
-    setWishlistCount(count || 0)
-  }
-
-  const fetchRole = async (userId: string) => {
-    const { data } = await supabase.from("profiles").select("role").eq("id", userId).single()
-    setRole(data?.role ?? null)
-  }
+  useEffect(() => {
+    setMenuOpen(false)
+    setSearchOpen(false)
+  }, [pathname])
 
   const handleSignOut = async () => {
-    try {
-      const { error } = await supabase.auth.signOut()
-      if (error) throw error
-      setUser(null) // update UI immediately
-      router.refresh()
-      router.push("/")
-    } catch (err) {
-      console.error("Error signing out:", err)
-    }
+    await supabase.auth.signOut()
+    setUser(null)
+    router.refresh()
+    router.push("/")
   }
 
-  const handleSearch = (e: React.FormEvent) => {
+  const submitSearch = (e: React.FormEvent) => {
     e.preventDefault()
-    if (searchQuery.trim()) {
-      router.push(`/products?search=${encodeURIComponent(searchQuery.trim())}`)
-    }
+    const term = query.trim()
+    if (!term) return
+    setSearchOpen(false)
+    router.push(`/search?q=${encodeURIComponent(term)}`)
   }
 
-  const navigationItems = [
-    { name: "Home", href: "/" },
-    { name: "Products", href: "/products" },
-    { name: "Categories", href: "/categories" },
-    { name: "Featured", href: "/featured" },
-    { name: "About", href: "/about" },
-  ]
+  const isActive = (href: string) => {
+    const base = href.split("?")[0]
+    if (base === "/products") return pathname === "/products"
+    return pathname === base || pathname.startsWith(`${base}/`)
+  }
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="container mx-auto px-4">
-        <div className="flex h-16 items-center justify-between">
-          {/* Logo */}
-          <Link href="/" className="flex items-center space-x-2">
-            <img src="/logo-mark.png" alt="Tech Accessories Nepal" className="h-9 w-9 object-contain" />
-            <span className="font-bold text-xl text-primary">Tech Accessories Nepal</span>
-          </Link>
+    <>
+      {/* Factual, not urgent: these two terms are always true of the store. */}
+      <div className="bg-[var(--ink)] text-[var(--paper)] text-center py-2 text-[0.6875rem] tracking-[0.02em]">
+        Free delivery over Rs. 5,000 · Cash on delivery nationwide
+      </div>
 
-          {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center space-x-6" aria-label="Main navigation">
-            {navigationItems.map((item) => (
-              <Link
-                key={item.name}
-                href={item.href}
-                className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors"
+      <header
+        data-scrolled={scrolled}
+        className="sticky top-0 z-50 w-full bg-[var(--paper)]/85 backdrop-blur-xl supports-[backdrop-filter]:bg-[var(--paper)]/75 border-b border-transparent data-[scrolled=true]:border-[var(--rule)] transition-[border-color] duration-[var(--dur)] ease-[var(--ease-out)]"
+      >
+        <div className="shell">
+          <div className="flex h-16 items-center gap-8">
+            <Link href="/" className="flex items-center gap-2.5 shrink-0" aria-label="Tech Accessories Nepal, home">
+              <img src="/logo-mark.png" alt="" className="h-7 w-7 object-contain" aria-hidden="true" />
+              <span className="font-display font-bold text-[0.9375rem] tracking-[-0.03em] hidden sm:block leading-none">
+                Tech Accessories Nepal
+              </span>
+            </Link>
+
+            <nav className="hidden md:flex items-center gap-7 text-[0.8125rem] font-medium" aria-label="Main">
+              {NAV.map((item) => (
+                <Link
+                  key={item.name}
+                  href={item.href}
+                  data-active={isActive(item.href)}
+                  aria-current={isActive(item.href) ? "page" : undefined}
+                  className="nav-item"
+                >
+                  {item.name}
+                </Link>
+              ))}
+            </nav>
+
+            <div className="flex items-center gap-1 ml-auto">
+              <button
+                type="button"
+                onClick={() => setSearchOpen(true)}
+                aria-label="Search products"
+                className="h-10 w-10 grid place-items-center text-[var(--ink-2)] hover:text-[var(--ink)] transition-colors"
               >
-                {item.name}
-              </Link>
-            ))}
-          </nav>
+                <Search className="h-[1.15rem] w-[1.15rem]" strokeWidth={1.6} />
+              </button>
 
-          {/* Search Bar */}
-          <form
-            onSubmit={handleSearch}
-            className="hidden lg:flex items-center space-x-2 flex-1 max-w-sm mx-6"
-          >
-            <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
-              <Input
+              <Link
+                href={user ? "/account/wishlist" : "/auth/login"}
+                aria-label={`Saved items${wishlistCount > 0 ? `, ${wishlistCount}` : ""}`}
+                className="h-10 w-10 grid place-items-center text-[var(--ink-2)] hover:text-[var(--ink)] transition-colors relative"
+              >
+                <Heart className="h-[1.15rem] w-[1.15rem]" strokeWidth={1.6} />
+                {wishlistCount > 0 && (
+                  <span className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-[var(--signal)]" />
+                )}
+              </Link>
+
+              <button
+                type="button"
+                onClick={() => (user ? openCartPanel() : router.push("/auth/login?redirect=/cart"))}
+                aria-label={`Cart${cartCount > 0 ? `, ${cartCount} item${cartCount === 1 ? "" : "s"}` : ", empty"}`}
+                className="h-10 pl-2.5 pr-2.5 flex items-center gap-1.5 text-[var(--ink-2)] hover:text-[var(--ink)] transition-colors"
+              >
+                <ShoppingBag className="h-[1.15rem] w-[1.15rem]" strokeWidth={1.6} />
+                <span className="text-[0.75rem] tabular-nums w-3 text-left">{cartCount > 0 ? cartCount : ""}</span>
+              </button>
+
+              {user ? (
+                <DropdownMenu>
+                  <DropdownMenuTrigger
+                    aria-label="Account menu"
+                    className="h-10 w-10 grid place-items-center text-[var(--ink-2)] hover:text-[var(--ink)] transition-colors"
+                  >
+                    <User className="h-[1.15rem] w-[1.15rem]" strokeWidth={1.6} />
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-52">
+                    <DropdownMenuItem asChild>
+                      <Link href="/account">Account</Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem asChild>
+                      <Link href="/account/orders">Orders</Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem asChild>
+                      <Link href="/account/wishlist">Saved</Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    {role === "vendor" ? (
+                      <DropdownMenuItem asChild>
+                        <Link href="/vendor">Seller dashboard</Link>
+                      </DropdownMenuItem>
+                    ) : role !== "admin" ? (
+                      <DropdownMenuItem asChild>
+                        <Link href="/sell">Sell with us</Link>
+                      </DropdownMenuItem>
+                    ) : null}
+                    {role === "admin" && (
+                      <DropdownMenuItem asChild>
+                        <Link href="/admin">Admin</Link>
+                      </DropdownMenuItem>
+                    )}
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onClick={handleSignOut}>Sign out</DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              ) : (
+                <Link
+                  href="/auth/login"
+                  className="hidden sm:inline-flex items-center h-10 px-3 text-[0.8125rem] font-medium text-[var(--ink-2)] hover:text-[var(--ink)] transition-colors"
+                >
+                  Sign in
+                </Link>
+              )}
+
+              <button
+                type="button"
+                className="h-10 w-10 grid place-items-center md:hidden text-[var(--ink-2)] hover:text-[var(--ink)] transition-colors"
+                onClick={() => setMenuOpen(true)}
+                aria-label="Open menu"
+              >
+                <Menu className="h-[1.15rem] w-[1.15rem]" strokeWidth={1.6} />
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      {/* Search — a full-width sheet so the field is the only thing on screen */}
+      <Sheet open={searchOpen} onOpenChange={setSearchOpen}>
+        <SheetContent side="top" className="h-auto p-0 border-b border-[var(--rule)]">
+          <SheetTitle className="sr-only">Search products</SheetTitle>
+          <form onSubmit={submitSearch} className="shell py-8">
+            <div className="flex items-center gap-4 border-b border-[var(--rule-strong)] pb-3">
+              <Search className="h-5 w-5 text-[var(--ink-3)] shrink-0" strokeWidth={1.6} />
+              <input
                 type="search"
-                placeholder="Search products..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search products, brands, categories"
+                autoFocus
+                aria-label="Search products"
+                className="flex-1 bg-transparent border-0 outline-none text-lg sm:text-2xl font-display tracking-[-0.03em] placeholder:text-[var(--ink-3)] placeholder:font-normal"
               />
+              <Button type="submit" size="sm" disabled={!query.trim()}>
+                Search
+              </Button>
+            </div>
+            <div className="flex flex-wrap gap-x-6 gap-y-2 mt-4">
+              {["Headphones", "Chargers", "Phone cases", "Keyboards", "Power banks"].map((term) => (
+                <button
+                  key={term}
+                  type="button"
+                  onClick={() => router.push(`/search?q=${encodeURIComponent(term)}`)}
+                  className="t-meta hover:text-[var(--ink)] transition-colors"
+                >
+                  {term}
+                </button>
+              ))}
             </div>
           </form>
+        </SheetContent>
+      </Sheet>
 
-          {/* Right Side Actions */}
-          <div className="flex items-center space-x-2">
-            {/* Mobile Search */}
-            <Sheet open={mobileSearchOpen} onOpenChange={setMobileSearchOpen}>
-              <SheetTrigger asChild>
-                <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Search products">
-                  <Search className="h-5 w-5" />
-                </Button>
-              </SheetTrigger>
-              <SheetContent side="top" className="h-auto">
-                <form
-                  onSubmit={(e) => {
-                    handleSearch(e)
-                    setMobileSearchOpen(false)
-                  }}
-                  className="flex items-center space-x-2 pt-4"
+      {/* Mobile navigation */}
+      <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+        <SheetContent side="left" className="w-[min(20rem,85vw)] p-0 gap-0">
+          <SheetTitle className="sr-only">Menu</SheetTitle>
+          <div className="flex flex-col h-full">
+            <div className="h-16 flex items-center px-6 border-b border-[var(--rule)]">
+              <Link href="/" className="flex items-center gap-2.5" onClick={() => setMenuOpen(false)}>
+                <img src="/logo-mark.png" alt="" className="h-6 w-6 object-contain" aria-hidden="true" />
+                <span className="font-display font-bold text-[0.875rem] tracking-[-0.03em]">
+                  Tech Accessories Nepal
+                </span>
+              </Link>
+            </div>
+
+            <nav className="flex-1 overflow-y-auto py-2" aria-label="Mobile">
+              {NAV.map((item) => (
+                <Link
+                  key={item.name}
+                  href={item.href}
+                  onClick={() => setMenuOpen(false)}
+                  className="block px-6 py-4 font-display text-2xl font-bold tracking-[-0.03em] hover:text-[var(--signal-ink)] transition-colors"
                 >
-                  <div className="relative flex-1">
-                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
-                    <Input
-                      ref={mobileSearchInputRef}
-                      type="search"
-                      placeholder="Search products..."
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      className="pl-10"
-                      autoFocus
-                    />
-                  </div>
-                  <Button type="submit" size="sm">Search</Button>
-                </form>
-              </SheetContent>
-            </Sheet>
-
-            {/* Wishlist */}
-            <Link href={user ? "/account/wishlist" : "/auth/login"}>
-              <Button variant="ghost" size="icon" aria-label="Wishlist" className="relative">
-                <Heart className="h-5 w-5" />
-                {wishlistCount > 0 && (
-                  <Badge className="absolute -top-2 -right-2 h-5 w-5 rounded-full p-0 flex items-center justify-center text-xs">
-                    {wishlistCount}
-                  </Badge>
-                )}
-              </Button>
-            </Link>
-
-            {/* Cart */}
-            <Link href="/cart">
-              <Button variant="ghost" size="icon" aria-label={`Shopping cart${cartItemsCount > 0 ? ` with ${cartItemsCount} items` : ""}`} className="relative">
-                <ShoppingCart className="h-5 w-5" />
-                {cartItemsCount > 0 && (
-                  <Badge className="absolute -top-2 -right-2 h-5 w-5 rounded-full p-0 flex items-center justify-center text-xs">
-                    {cartItemsCount}
-                  </Badge>
-                )}
-              </Button>
-            </Link>
-
-            {/* User Menu */}
-            {user ? (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="icon" aria-label="User menu">
-                    <User className="h-5 w-5" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-56">
-                  <DropdownMenuItem asChild>
-                    <Link href="/account">My Account</Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem asChild>
-                    <Link href="/account/orders">My Orders</Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem asChild>
-                    <Link href="/account/profile">Profile Settings</Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  {role === "vendor" ? (
-                    <DropdownMenuItem asChild>
-                      <Link href="/vendor">Vendor Dashboard</Link>
-                    </DropdownMenuItem>
-                  ) : role !== "admin" ? (
-                    <DropdownMenuItem asChild>
-                      <Link href="/sell">Become a Seller</Link>
-                    </DropdownMenuItem>
-                  ) : null}
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem
-                    onClick={async () => {
-                      await handleSignOut()
-                    }}
+                  {item.name}
+                </Link>
+              ))}
+              <div className="mt-4 pt-4 border-t border-[var(--rule)]">
+                {[
+                  { name: "Orders", href: "/account/orders" },
+                  { name: "Saved items", href: "/account/wishlist" },
+                  { name: "Sell with us", href: "/sell" },
+                ].map((item) => (
+                  <Link
+                    key={item.name}
+                    href={item.href}
+                    onClick={() => setMenuOpen(false)}
+                    className="block px-6 py-2.5 t-label text-[var(--ink-2)] hover:text-[var(--ink)] transition-colors"
                   >
-                    Sign Out
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            ) : (
-              <div className="flex items-center space-x-2">
-                <Button variant="ghost" size="sm" asChild>
-                  <Link href="/auth/login">Sign In</Link>
+                    {item.name}
+                  </Link>
+                ))}
+              </div>
+            </nav>
+
+            {!user && (
+              <div className="p-6 border-t border-[var(--rule)] grid grid-cols-2 gap-2">
+                <Button variant="outline" asChild>
+                  <Link href="/auth/login" onClick={() => setMenuOpen(false)}>
+                    Sign in
+                  </Link>
                 </Button>
-                <Button size="sm" asChild>
-                  <Link href="/auth/sign-up">Sign Up</Link>
+                <Button asChild>
+                  <Link href="/auth/sign-up" onClick={() => setMenuOpen(false)}>
+                    Create account
+                  </Link>
                 </Button>
               </div>
             )}
-
-            {/* Mobile Menu */}
-            <Sheet>
-              <SheetTrigger asChild>
-                <Button variant="ghost" size="icon" className="md:hidden" aria-label="Open navigation menu">
-                  <Menu className="h-5 w-5" />
-                </Button>
-              </SheetTrigger>
-              <SheetContent side="right" className="w-80">
-                <div className="flex flex-col space-y-4 mt-6">
-                  <form onSubmit={handleSearch} className="flex items-center space-x-2">
-                    <div className="relative flex-1">
-                      <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
-                      <Input
-                        type="search"
-                        placeholder="Search products..."
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        className="pl-10"
-                      />
-                    </div>
-                  </form>
-                  <nav className="flex flex-col space-y-2">
-                    {navigationItems.map((item) => (
-                      <Link
-                        key={item.name}
-                        href={item.href}
-                        className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors py-2"
-                      >
-                        {item.name}
-                      </Link>
-                    ))}
-                  </nav>
-                </div>
-              </SheetContent>
-            </Sheet>
           </div>
-        </div>
-      </div>
-    </header>
+        </SheetContent>
+      </Sheet>
+
+      <CartDrawer />
+    </>
   )
 }

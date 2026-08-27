@@ -4,19 +4,23 @@ import { cva, type VariantProps } from 'class-variance-authority'
 
 import { cn } from '@/lib/utils'
 
+/**
+ * Badges carry status, never decoration. On the storefront they appear only
+ * where the state changes what the shopper can do — out of stock, a real
+ * price reduction, an order status. Everything else is set as plain metadata.
+ */
 const badgeVariants = cva(
-  'inline-flex items-center justify-center rounded-md border px-2 py-0.5 text-xs font-medium w-fit whitespace-nowrap shrink-0 [&>svg]:size-3 gap-1 [&>svg]:pointer-events-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive transition-[color,box-shadow] overflow-hidden',
+  'inline-flex items-center justify-center rounded-sm px-1.5 py-0.5 text-[0.6875rem] font-medium leading-none w-fit whitespace-nowrap shrink-0 [&>svg]:size-3 gap-1 [&>svg]:pointer-events-none tabular-nums',
   {
     variants: {
       variant: {
-        default:
-          'border-transparent bg-primary text-primary-foreground [a&]:hover:bg-primary/90',
-        secondary:
-          'border-transparent bg-secondary text-secondary-foreground [a&]:hover:bg-secondary/90',
-        destructive:
-          'border-transparent bg-destructive text-white [a&]:hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 dark:bg-destructive/60',
-        outline:
-          'text-foreground [a&]:hover:bg-accent [a&]:hover:text-accent-foreground',
+        default: 'bg-[var(--ink)] text-[var(--paper)]',
+        signal: 'bg-[var(--signal)] text-white dark:text-[var(--paper)]',
+        secondary: 'bg-[var(--paper-sunk)] text-[var(--ink-2)]',
+        destructive: 'bg-[var(--critical)] text-white',
+        success: 'bg-[var(--positive)] text-white dark:text-[var(--paper)]',
+        warning: 'bg-[var(--caution)] text-[var(--ink)]',
+        outline: 'border border-[var(--rule-strong)] text-[var(--ink-2)]',
       },
     },
     defaultVariants: {

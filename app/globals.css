@@ -3,82 +3,161 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* ============================================================================
+   CATALOGUE — the design system for Tech Accessories Nepal
+   ----------------------------------------------------------------------------
+   Ink on paper. Structure comes from hairline rules and the grid, never from
+   boxes. Colour is signal: the brand purple appears only where it carries
+   meaning (primary action, active state, focus, stock). Photography sits on a
+   neutral field with no chrome around it.
+
+   The shadcn token names are kept and re-pointed so every surface outside the
+   storefront (admin, vendor) inherits the new neutrals without restructuring.
+   ========================================================================== */
+
 :root {
-  /* Brand palette sourced from the Tech Accessories Nepal logo:
-     purple/magenta (price tag) as primary, blue (cart) as secondary/accent. */
-  --background: oklch(1 0 0); /* Pure white */
-  --foreground: oklch(0.24 0.02 264); /* Dark cool slate for text */
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.24 0.02 264);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.24 0.02 264);
-  --primary: oklch(0.483 0.184 329.6); /* Logo magenta/purple #93278F */
-  --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(0.549 0.136 248.3); /* Logo blue #1C75BC */
-  --secondary-foreground: oklch(1 0 0);
-  --muted: oklch(0.96 0.005 264); /* Neutral light background */
-  --muted-foreground: oklch(0.45 0.02 264);
-  --accent: oklch(0.549 0.136 248.3); /* Logo blue, matches secondary */
-  --accent-foreground: oklch(1 0 0);
-  --destructive: oklch(0.55 0.22 15); /* Red for errors/sale badges */
+  /* --- Ground and ink ---------------------------------------------------- */
+  --paper: oklch(0.987 0.0015 265); /* clean neutral paper, not cream */
+  --paper-sunk: oklch(0.958 0.003 265); /* image field, inset wells */
+  --paper-raised: oklch(1 0 0); /* sheets that sit above the page */
+
+  --ink: oklch(0.165 0.012 265); /* headlines, prices, primary text */
+  --ink-2: oklch(0.445 0.012 265); /* body, descriptors — 7.1:1 on paper */
+  --ink-3: oklch(0.575 0.011 265); /* metadata, captions — 4.6:1 on paper */
+
+  --rule: oklch(0.905 0.004 265); /* hairline, the default separator */
+  --rule-strong: oklch(0.80 0.006 265); /* emphasis rule, active underline */
+
+  /* --- Signal ------------------------------------------------------------ */
+  --signal: oklch(0.483 0.184 329.6); /* brand purple #93278F */
+  --signal-ink: oklch(0.395 0.168 329.6); /* purple readable as text on paper */
+  --signal-wash: oklch(0.483 0.184 329.6 / 0.08);
+
+  /* --- States ------------------------------------------------------------ */
+  --positive: oklch(0.50 0.13 155);
+  --caution: oklch(0.60 0.14 68);
+  --critical: oklch(0.53 0.20 22);
+
+  /* --- Type -------------------------------------------------------------- */
+  --step-display: clamp(2.75rem, 8.5vw, 6rem);
+  --step-title: clamp(2rem, 4.6vw, 3.25rem);
+  --step-heading: clamp(1.5rem, 2.8vw, 2.125rem);
+  --step-subheading: clamp(1.125rem, 1.6vw, 1.375rem);
+  --step-body: 0.9375rem;
+  --step-label: 0.8125rem;
+  --step-meta: 0.75rem;
+
+  /* --- Rhythm ------------------------------------------------------------ */
+  --gutter: clamp(1.25rem, 4vw, 4rem);
+  --shell: 1560px;
+  --measure: 68ch;
+  --band: clamp(4rem, 9vw, 8.5rem); /* vertical space between sections */
+
+  /* --- Motion ------------------------------------------------------------ */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-fast: 180ms;
+  --dur: 420ms;
+  --dur-slow: 760ms;
+
+  /* --- shadcn compatibility layer ---------------------------------------- */
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --card: var(--paper-raised);
+  --card-foreground: var(--ink);
+  --popover: var(--paper-raised);
+  --popover-foreground: var(--ink);
+  --primary: var(--ink);
+  --primary-foreground: var(--paper);
+  --secondary: var(--paper-sunk);
+  --secondary-foreground: var(--ink);
+  --muted: var(--paper-sunk);
+  --muted-foreground: var(--ink-2);
+  --accent: var(--paper-sunk);
+  --accent-foreground: var(--ink);
+  --destructive: var(--critical);
   --destructive-foreground: oklch(1 0 0);
-  --border: oklch(0.9 0.005 264);
-  --input: oklch(0.96 0.005 264);
-  --ring: oklch(0.483 0.184 329.6 / 0.5); /* Primary color with opacity */
-  --chart-1: oklch(0.549 0.136 248.3); /* blue */
-  --chart-2: oklch(0.483 0.184 329.6); /* purple */
-  --chart-3: oklch(0.618 0.14 246.8); /* light blue */
-  --chart-4: oklch(0.569 0.194 330.6); /* light purple/pink */
-  --chart-5: oklch(0.55 0.22 15); /* red */
-  --radius: 0.5rem;
-  --sidebar: oklch(1 0 0);
-  --sidebar-foreground: oklch(0.24 0.02 264);
-  --sidebar-primary: oklch(0.483 0.184 329.6);
+  --success: var(--positive);
+  --success-foreground: oklch(1 0 0);
+  --warning: var(--caution);
+  --warning-foreground: oklch(0.16 0.012 265);
+  --border: var(--rule);
+  --input: var(--rule);
+  --ring: var(--signal);
+
+  --chart-1: oklch(0.483 0.184 329.6);
+  --chart-2: oklch(0.45 0.02 265);
+  --chart-3: oklch(0.62 0.14 320);
+  --chart-4: oklch(0.68 0.012 265);
+  --chart-5: oklch(0.53 0.20 22);
+
+  /* Squared-off. Radius is a control-scale detail, never a page-scale one. */
+  --radius: 0.25rem;
+
+  --sidebar: var(--paper-raised);
+  --sidebar-foreground: var(--ink);
+  --sidebar-primary: var(--signal);
   --sidebar-primary-foreground: oklch(1 0 0);
-  --sidebar-accent: oklch(0.549 0.136 248.3);
-  --sidebar-accent-foreground: oklch(1 0 0);
-  --sidebar-border: oklch(0.9 0.005 264);
-  --sidebar-ring: oklch(0.483 0.184 329.6 / 0.5);
+  --sidebar-accent: var(--paper-sunk);
+  --sidebar-accent-foreground: var(--ink);
+  --sidebar-border: var(--rule);
+  --sidebar-ring: var(--signal);
 }
 
+/* Dark: the same catalogue printed on black stock. Ink and paper swap roles;
+   the signal purple lifts so it stays legible against the deep ground. */
 .dark {
-  --background: oklch(0.16 0.01 264);
-  --foreground: oklch(0.95 0.01 264);
-  --card: oklch(0.2 0.01 264);
-  --card-foreground: oklch(0.95 0.01 264);
-  --popover: oklch(0.16 0.01 264);
-  --popover-foreground: oklch(0.95 0.01 264);
-  --primary: oklch(0.62 0.17 329.6); /* Lighter logo purple for dark contrast */
-  --primary-foreground: oklch(0.12 0.01 264);
-  --secondary: oklch(0.65 0.13 248.3); /* Lighter logo blue */
-  --secondary-foreground: oklch(0.12 0.01 264);
-  --muted: oklch(0.24 0.01 264);
-  --muted-foreground: oklch(0.65 0.02 264);
-  --accent: oklch(0.65 0.13 248.3);
-  --accent-foreground: oklch(0.12 0.01 264);
-  --destructive: oklch(0.65 0.22 15);
-  --destructive-foreground: oklch(0.95 0.01 264);
-  --border: oklch(0.28 0.01 264);
-  --input: oklch(0.24 0.01 264);
-  --ring: oklch(0.62 0.17 329.6 / 0.5);
-  --chart-1: oklch(0.65 0.13 248.3);
-  --chart-2: oklch(0.62 0.17 329.6);
-  --chart-3: oklch(0.7 0.13 246.8);
-  --chart-4: oklch(0.66 0.18 330.6);
-  --chart-5: oklch(0.65 0.22 15);
-  --sidebar: oklch(0.14 0.01 264);
-  --sidebar-foreground: oklch(0.95 0.01 264);
-  --sidebar-primary: oklch(0.62 0.17 329.6);
-  --sidebar-primary-foreground: oklch(0.12 0.01 264);
-  --sidebar-accent: oklch(0.24 0.01 264);
-  --sidebar-accent-foreground: oklch(0.95 0.01 264);
-  --sidebar-border: oklch(0.28 0.01 264);
-  --sidebar-ring: oklch(0.62 0.17 329.6 / 0.5);
+  --paper: oklch(0.145 0.008 265);
+  --paper-sunk: oklch(0.185 0.008 265);
+  --paper-raised: oklch(0.185 0.008 265);
+
+  --ink: oklch(0.965 0.003 265);
+  --ink-2: oklch(0.735 0.008 265);
+  --ink-3: oklch(0.60 0.010 265);
+
+  --rule: oklch(0.275 0.008 265);
+  --rule-strong: oklch(0.40 0.010 265);
+
+  --signal: oklch(0.66 0.165 329.6);
+  --signal-ink: oklch(0.74 0.150 329.6);
+  --signal-wash: oklch(0.66 0.165 329.6 / 0.14);
+
+  --positive: oklch(0.70 0.15 155);
+  --caution: oklch(0.78 0.14 68);
+  --critical: oklch(0.66 0.19 22);
+
+  --primary: var(--ink);
+  --primary-foreground: var(--paper);
+  --destructive-foreground: oklch(0.145 0.008 265);
+  --success-foreground: oklch(0.145 0.008 265);
+  --warning-foreground: oklch(0.145 0.008 265);
+
+  --chart-1: oklch(0.66 0.165 329.6);
+  --chart-2: oklch(0.75 0.015 265);
+  --chart-3: oklch(0.74 0.14 320);
+  --chart-4: oklch(0.50 0.012 265);
+  --chart-5: oklch(0.66 0.19 22);
 }
 
 @theme inline {
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-archivo), var(--font-geist-sans);
+
+  --color-paper: var(--paper);
+  --color-paper-sunk: var(--paper-sunk);
+  --color-paper-raised: var(--paper-raised);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-rule: var(--rule);
+  --color-rule-strong: var(--rule-strong);
+  --color-signal: var(--signal);
+  --color-signal-ink: var(--signal-ink);
+  --color-positive: var(--positive);
+  --color-caution: var(--caution);
+  --color-critical: var(--critical);
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -95,6 +174,10 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -103,10 +186,12 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+
+  --radius-sm: calc(var(--radius) - 1px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 2px);
+  --radius-xl: calc(var(--radius) + 6px);
+
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -119,44 +204,441 @@
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border;
   }
+
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "cv11", "ss01";
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Headlines belong to the display face and are set tight and flush left. */
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+
+  h4,
+  h5,
+  h6 {
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  /* Numbers in prices, specs and tables line up column to column. */
+  [data-numeric],
+  .tnum,
+  th,
+  td {
+    font-variant-numeric: tabular-nums;
   }
 }
 
-/* Browser surface theming — selection, focus rings, scrollbars */
+/* ============================================================================
+   Browser surfaces — the parts we did not draw still carry the design
+   ========================================================================== */
+
 ::selection {
-  background: oklch(0.483 0.184 329.6 / 0.2);
-  color: var(--foreground);
+  background: var(--signal);
+  color: oklch(1 0 0);
+}
+
+.dark ::selection {
+  color: oklch(0.145 0.008 265);
+}
+
+html {
+  caret-color: var(--signal);
+  scroll-behavior: smooth;
+  /* The sticky header must not cover the target of an in-page anchor. */
+  scroll-padding-top: 6rem;
 }
 
 :focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: 2px;
+  outline: 2px solid var(--signal);
+  outline-offset: 3px;
+  border-radius: 1px;
+}
+
+a {
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
 }
 
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
 }
 ::-webkit-scrollbar-track {
-  background: var(--muted);
+  background: var(--paper);
 }
 ::-webkit-scrollbar-thumb {
-  background: oklch(0.7 0.02 264);
-  border-radius: 4px;
+  background: var(--rule-strong);
+  border: 3px solid var(--paper);
+  border-radius: 99px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: oklch(0.55 0.02 264);
+  background: var(--ink-3);
+}
+* {
+  scrollbar-color: var(--rule-strong) transparent;
+  scrollbar-width: thin;
 }
 
-/* Smooth scroll for anchor links */
-html {
-  scroll-behavior: smooth;
+/* ============================================================================
+   Grid — one shell, one gutter, everywhere
+   ========================================================================== */
+
+.shell {
+  width: 100%;
+  max-width: var(--shell);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.shell-narrow {
+  width: 100%;
+  max-width: 46rem;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* Full-bleed inside a shell, without breaking the document flow. */
+.bleed {
+  width: 100vw;
+  margin-inline: calc(50% - 50vw);
+}
+
+.band {
+  padding-block: var(--band);
+}
+
+.band-tight {
+  padding-block: calc(var(--band) * 0.6);
+}
+
+/* The one horizontal rule used across the site. */
+.rule-top {
+  border-top: 1px solid var(--rule);
+}
+.rule-bottom {
+  border-bottom: 1px solid var(--rule);
+}
+
+/* ============================================================================
+   Type roles
+   ========================================================================== */
+
+.t-display {
+  font-family: var(--font-display);
+  font-size: var(--step-display);
+  line-height: 0.94;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+
+.t-title {
+  font-family: var(--font-display);
+  font-size: var(--step-title);
+  line-height: 1.02;
+  font-weight: 700;
+  letter-spacing: -0.032em;
+}
+
+.t-heading {
+  font-family: var(--font-display);
+  font-size: var(--step-heading);
+  line-height: 1.08;
+  font-weight: 700;
+  letter-spacing: -0.028em;
+}
+
+.t-subheading {
+  font-size: var(--step-subheading);
+  line-height: 1.3;
+  font-weight: 600;
+  letter-spacing: -0.018em;
+}
+
+/* Product names: the workhorse. Same face as UI, tightened. */
+.t-product {
+  font-size: var(--step-body);
+  line-height: 1.35;
+  font-weight: 500;
+  letter-spacing: -0.011em;
+}
+
+.t-lead {
+  font-size: clamp(1rem, 1.35vw, 1.1875rem);
+  line-height: 1.6;
+  color: var(--ink-2);
+  max-width: 42ch;
+}
+
+.t-body {
+  font-size: var(--step-body);
+  line-height: 1.65;
+  color: var(--ink-2);
+}
+
+.t-label {
+  font-size: var(--step-label);
+  line-height: 1.45;
+  font-weight: 500;
+}
+
+.t-meta {
+  font-size: var(--step-meta);
+  line-height: 1.45;
+  color: var(--ink-3);
+  letter-spacing: 0.005em;
+}
+
+.t-price {
+  font-size: var(--step-body);
+  font-weight: 600;
+  letter-spacing: -0.012em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Long-form article body. Measure held at a readable line length. */
+.prose-catalogue {
+  max-width: var(--measure);
+  font-size: 1.0625rem;
+  line-height: 1.75;
+  color: var(--ink-2);
+}
+.prose-catalogue > * + * {
+  margin-top: 1.4em;
+}
+.prose-catalogue h2 {
+  font-size: var(--step-heading);
+  line-height: 1.1;
+  color: var(--ink);
+  margin-top: 2.2em;
+  margin-bottom: -0.35em;
+}
+.prose-catalogue h3 {
+  font-size: var(--step-subheading);
+  line-height: 1.25;
+  color: var(--ink);
+  margin-top: 1.9em;
+  margin-bottom: -0.4em;
+}
+.prose-catalogue strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+.prose-catalogue a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--rule-strong);
+  transition: text-decoration-color var(--dur-fast) var(--ease-out);
+}
+.prose-catalogue a:hover {
+  text-decoration-color: var(--signal);
+}
+
+/* ============================================================================
+   Links and small interactions
+   ========================================================================== */
+
+/* A text link that draws its own rule and wipes it in on hover. */
+.link-rule {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--ink);
+  font-size: var(--step-label);
+  font-weight: 500;
+  padding-block: 0.15rem;
+}
+.link-rule::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--ink);
+  transform-origin: right;
+  transform: scaleX(1);
+  transition: transform var(--dur) var(--ease-out);
+}
+.link-rule:hover::after {
+  transform-origin: left;
+  animation: rule-wipe var(--dur) var(--ease-out);
+}
+@keyframes rule-wipe {
+  0% {
+    transform: scaleX(1);
+    transform-origin: right;
+  }
+  49% {
+    transform: scaleX(0);
+    transform-origin: right;
+  }
+  50% {
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+  100% {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+}
+
+/* Nav item with the same wipe, hidden until hover or active. */
+.nav-item {
+  position: relative;
+  padding-block: 0.35rem;
+  color: var(--ink-2);
+  transition: color var(--dur-fast) var(--ease-out);
+}
+.nav-item:hover,
+.nav-item[data-active="true"] {
+  color: var(--ink);
+}
+.nav-item::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -0.1rem;
+  height: 1.5px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--dur) var(--ease-out);
+}
+.nav-item:hover::after,
+.nav-item[data-active="true"]::after {
+  transform: scaleX(1);
+}
+
+/* ============================================================================
+   Motion — one authored moment, reused
+   ========================================================================== */
+
+/* Content is visible by default; the reveal only enhances. */
+[data-reveal] {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-reveal] {
+    opacity: 0;
+    transform: translateY(18px);
+    filter: blur(6px);
+    transition:
+      opacity var(--dur-slow) var(--ease-out),
+      transform var(--dur-slow) var(--ease-out),
+      filter var(--dur) var(--ease-out);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+
+  [data-reveal="in"] {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+
+/* Images fade up from the field rather than popping in. */
+.media-in {
+  animation: media-in var(--dur-slow) var(--ease-out) both;
+}
+@keyframes media-in {
+  from {
+    opacity: 0;
+    transform: scale(1.02);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ============================================================================
+   Utilities
+   ========================================================================== */
+
+.skip-to-content {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 9999;
+  padding: 0.75rem 1.25rem;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: var(--step-label);
+  font-weight: 600;
+  text-decoration: none;
+}
+.skip-to-content:focus {
+  left: 0;
 }
 
 .safe-area-bottom {
   padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Hide scrollbar on horizontal rails without losing the scroll. */
+.rail {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.rail::-webkit-scrollbar {
+  display: none;
+}
+.rail > * {
+  scroll-snap-align: start;
+  flex: 0 0 auto;
+}
+
+/* Field the product photography sits on. No border, no shadow, no radius. */
+.media-field {
+  position: relative;
+  overflow: hidden;
+  background: var(--paper-sunk);
+}
+
+.line-clamp-1,
+.line-clamp-2,
+.line-clamp-3 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.line-clamp-1 {
+  -webkit-line-clamp: 1;
+}
+.line-clamp-2 {
+  -webkit-line-clamp: 2;
+}
+.line-clamp-3 {
+  -webkit-line-clamp: 3;
 }

@@ -7,6 +7,7 @@ import { NewArrivals } from "@/components/sections/new-arrivals"
 import { DealsSection } from "@/components/sections/deals-section"
 import { CategoriesSection } from "@/components/sections/categories-section"
 import { WhyChooseUs } from "@/components/sections/why-choose-us"
+import { BlogSection } from "@/components/sections/blog-section"
 import type { Metadata } from "next"
 
 export const metadata: Metadata = {
@@ -31,6 +32,7 @@ export default function HomePage() {
         <BestSellers />
         <DealsSection />
         <NewArrivals />
+        <BlogSection />
         <WhyChooseUs />
       </main>
       <Footer />

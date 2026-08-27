@@ -1,6 +1,7 @@
 import { ProductCard } from "@/components/ui/product-card"
 import { Badge } from "@/components/ui/badge"
-import { Tag } from "lucide-react"
+import Link from "next/link"
+import { ArrowRight, Tag } from "lucide-react"
 import type { Product } from "@/lib/types"
 import { getProductRatings, attachRatings } from "@/lib/get-product-ratings"
 
@@ -29,30 +30,42 @@ export async function DealsSection() {
       products = attachRatings(discounted, ratings)
     }
   } catch {
-    // Supabase unavailable — render empty section
+    // Supabase unavailable
   }
 
   if (products.length === 0) return null
 
+  const maxDiscount = Math.max(
+    ...products.map((p) =>
+      p.original_price ? Math.round(((p.original_price - p.price) / p.original_price) * 100) : 0
+    )
+  )
+
   return (
-    <section className="py-16 lg:py-24">
+    <section className="py-14 lg:py-20 bg-muted/40">
       <div className="container mx-auto px-4">
-        <div className="flex items-center justify-between mb-12">
-          <div className="space-y-2">
-            <div className="flex items-center gap-2">
-              <Tag className="h-5 w-5 text-destructive" />
-              <h2 className="text-3xl lg:text-4xl font-bold text-balance">Deals & Offers</h2>
+        <div className="flex items-end justify-between mb-8">
+          <div>
+            <div className="flex items-center gap-2 mb-1.5">
+              <Tag className="h-3.5 w-3.5 text-destructive" />
+              <p className="text-xs font-semibold uppercase tracking-[0.15em] text-muted-foreground">Limited Time</p>
             </div>
-            <p className="text-muted-foreground text-pretty">
-              Great savings on premium tech accessories
-            </p>
+            <h2 className="text-2xl lg:text-3xl font-bold tracking-tight">Deals & Offers</h2>
           </div>
-          <Badge variant="destructive" className="text-sm px-3 py-1.5 hidden sm:flex">
-            Save up to {Math.max(...products.map((p) => p.original_price ? Math.round(((p.original_price - p.price) / p.original_price) * 100) : 0))}%
-          </Badge>
+          <div className="hidden sm:flex items-center gap-3">
+            <Badge variant="destructive" className="text-xs px-2.5 py-1">
+              Up to {maxDiscount}% off
+            </Badge>
+            <Link
+              href="/products"
+              className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1"
+            >
+              All products <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           {products.map((product: Product) => (
             <ProductCard key={product.id} product={product} />
           ))}

@@ -1,5 +1,4 @@
 import { ProductCard } from "@/components/ui/product-card"
-import { Button } from "@/components/ui/button"
 import Link from "next/link"
 import { ArrowRight, TrendingUp } from "lucide-react"
 import type { Product } from "@/lib/types"
@@ -28,32 +27,31 @@ export async function BestSellers() {
       products = attachRatings(data, ratings)
     }
   } catch {
-    // Supabase unavailable — render empty section
+    // Supabase unavailable
   }
 
   if (products.length === 0) return null
 
   return (
-    <section className="py-16 lg:py-24">
+    <section className="py-14 lg:py-20 bg-muted/40">
       <div className="container mx-auto px-4">
-        <div className="flex items-center justify-between mb-12">
-          <div className="space-y-2">
-            <div className="flex items-center gap-2">
-              <TrendingUp className="h-5 w-5 text-primary" />
-              <h2 className="text-3xl lg:text-4xl font-bold text-balance">Best Sellers</h2>
+        <div className="flex items-end justify-between mb-8">
+          <div>
+            <div className="flex items-center gap-2 mb-1.5">
+              <TrendingUp className="h-3.5 w-3.5 text-muted-foreground" />
+              <p className="text-xs font-semibold uppercase tracking-[0.15em] text-muted-foreground">Trending</p>
             </div>
-            <p className="text-muted-foreground text-pretty">
-              Most popular products loved by our customers
-            </p>
+            <h2 className="text-2xl lg:text-3xl font-bold tracking-tight">Best Sellers</h2>
           </div>
-          <Button variant="outline" asChild className="hidden sm:flex bg-transparent">
-            <Link href="/products?sort=popular">
-              View All <ArrowRight className="ml-2 h-4 w-4" />
-            </Link>
-          </Button>
+          <Link
+            href="/products?sort=popular"
+            className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors hidden sm:flex items-center gap-1"
+          >
+            View all <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           {products.map((product: Product) => (
             <ProductCard key={product.id} product={product} />
           ))}

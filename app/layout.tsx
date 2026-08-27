@@ -2,18 +2,47 @@ import type React from "react"
 import type { Metadata, Viewport } from "next"
 import { GeistSans } from "geist/font/sans"
 import { GeistMono } from "geist/font/mono"
+import { Archivo } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
 import "./globals.css"
 import { config as fontAwesomeConfig } from "@fortawesome/fontawesome-svg-core"
 import "@fortawesome/fontawesome-svg-core/styles.css"
 import { ThemeProvider } from "@/components/theme-provider"
 import { Toaster } from "@/components/ui/toaster"
+import { SkipToContent } from "@/components/layout/skip-to-content"
 import { Suspense } from "react"
 
 // We import the CSS ourselves above, so stop the library from injecting its
 // own <style> tag at runtime (that both duplicates it and causes a flash of
 // oversized icons on first paint under Next.js SSR).
 fontAwesomeConfig.autoAddCss = false
+
+// The display voice. Archivo is a grotesque drawn for print and screen
+// performance — tight apertures, engineered proportions — which is what lets
+// a headline sit at 6rem without shouting. Self-hosted at build time.
+const archivo = Archivo({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-archivo",
+})
+
+const DIRECTION_CONTRACT = `<!--
+DIRECTION: CATALOGUE
+THESIS: A marketplace read as a technical product catalogue. Structure comes from the grid
+and hairline rules; it refuses the bordered-card grid and the badge-covered thumbnail that
+every accessories store ships.
+OWN-WORLD: Ink on neutral paper. Archivo display set flush left at -0.03em over Geist for UI.
+Photography floats on a sunk field with no border, shadow or radius. Brand purple is signal
+only - primary action, active state, focus, stock.
+STORY: The visitor sees the product first, understands what it is in one line, finds the
+specification that decides the purchase in seconds, and buys with price, delivery and payment
+terms stated plainly.
+FIRST VIEWPORT: Full-bleed product image, headline flush left over it, one primary action and
+one quiet secondary; a specification strip sitting on the bottom rule.
+FORM: Technical product catalogue - first of seven; brief-pinned, concept seed returned no hand.
+FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the
+verdict, DESIGN.md, and every shipping raster carrying its provenance.
+-->`
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
@@ -44,8 +73,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Tech Accessories Nepal",
-    description:
-      "Your trusted source for premium tech accessories in Nepal.",
+    description: "Your trusted source for premium tech accessories in Nepal.",
   },
   robots: {
     index: true,
@@ -61,7 +89,10 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: "#92278f",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#fbfbfc" },
+    { media: "(prefers-color-scheme: dark)", color: "#131418" },
+  ],
 }
 
 export default function RootLayout({
@@ -71,9 +102,13 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`font-sans ${GeistSans.variable} ${GeistMono.variable}`}>
-        <Suspense fallback={<div>Loading...</div>}>
+      <body className={`font-sans ${GeistSans.variable} ${GeistMono.variable} ${archivo.variable}`}>
+        {/* The direction contract, emitted as a real HTML comment so it survives the
+            production build and can be audited in the shipped markup. */}
+        <div hidden dangerouslySetInnerHTML={{ __html: DIRECTION_CONTRACT }} />
+        <Suspense fallback={null}>
           <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
+            <SkipToContent />
             {children}
             <Toaster />
           </ThemeProvider>

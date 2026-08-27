@@ -435,3 +435,70 @@ export interface AdminReviewItem {
   report_count: number
   created_at: string
 }
+
+export interface Wishlist {
+  id: string
+  user_id: string
+  product_id: string
+  created_at: string
+  products?: Product
+}
+
+export type BlogPostStatus = "draft" | "in_review" | "scheduled" | "published" | "archived"
+
+export interface BlogAuthor {
+  id: string
+  user_id: string | null
+  name: string
+  slug: string
+  bio: string | null
+  avatar_url: string | null
+  created_at: string
+  updated_at: string
+}
+
+export interface BlogCategory {
+  id: string
+  name: string
+  slug: string
+  description: string | null
+  meta_title: string | null
+  meta_description: string | null
+  sort_order: number
+  created_at: string
+  updated_at: string
+}
+
+export interface BlogPost {
+  id: string
+  title: string
+  slug: string
+  content: BlogBlock[]
+  excerpt: string | null
+  cover_image: string | null
+  cover_alt: string | null
+  author_id: string | null
+  status: BlogPostStatus
+  published_at: string | null
+  scheduled_at: string | null
+  meta_title: string | null
+  meta_description: string | null
+  focus_keyword: string | null
+  reading_time: number
+  view_count: number
+  created_at: string
+  updated_at: string
+  author?: BlogAuthor
+  categories?: BlogCategory[]
+}
+
+export interface BlogBlock {
+  type: "paragraph" | "heading" | "image" | "quote" | "callout" | "divider" | "product_embed"
+  content?: string
+  level?: 2 | 3
+  src?: string
+  alt?: string
+  caption?: string
+  product_id?: string
+  style?: "info" | "warning" | "tip"
+}

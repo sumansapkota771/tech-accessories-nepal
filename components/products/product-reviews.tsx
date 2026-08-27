@@ -159,7 +159,7 @@ export function ProductReviews({
     }
 
     try {
-      const result = await reportReview(reviewId, reportReason as any, reportDescription || undefined)
+      const result = await reportReview(reviewId, reportReason as "spam" | "inappropriate" | "fake" | "offensive" | "fraud" | "irrelevant" | "personal_info" | "other", reportDescription || undefined)
       if (!result.success) throw new Error(result.error)
 
       toast({ title: "Report submitted", description: "We will review your report." })

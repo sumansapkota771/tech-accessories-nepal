@@ -32,7 +32,10 @@ export default async function WishlistPage() {
     .eq("user_id", user.id)
     .order("created_at", { ascending: false })
 
-  const products = ((wishlistItems || []).map((item: any) => item.products).filter(Boolean)) as Product[]
+  const products = ((wishlistItems || []).map((item: { id: string; products: Product[] | null }) => {
+    const p = item.products
+    return Array.isArray(p) ? p[0] : p
+  }).filter(Boolean)) as Product[]
   const ratings = await getProductRatings(supabase, products.map((p) => p.id))
   const productsWithRatings = attachRatings(products, ratings)
 

@@ -9,14 +9,19 @@ import { Button } from "@/components/ui/button"
 import { Star, ExternalLink } from "lucide-react"
 import type { User } from "@supabase/supabase-js"
 
+interface ReviewProduct {
+  id: string
+  name: string
+  image_url: string | null
+}
+
 interface ReviewWithProduct {
   id: string
   rating: number
   title: string | null
   comment: string | null
   created_at: string
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  products: any
+  products: ReviewProduct | ReviewProduct[] | null
 }
 
 function getProduct(review: ReviewWithProduct) {
@@ -61,7 +66,7 @@ export default function AccountReviewsPage() {
         .order("created_at", { ascending: false })
 
       setReviews(
-        (data || []).map((r: any) => ({
+        (data || []).map((r: { id: string; rating: number; title: string | null; comment: string | null; created_at: string; products: ReviewProduct | ReviewProduct[] | null }) => ({
           ...r,
           products: Array.isArray(r.products) ? r.products[0] : r.products,
         }))

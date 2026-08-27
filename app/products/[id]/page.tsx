@@ -4,6 +4,7 @@ import { Footer } from "@/components/layout/footer"
 import { ProductDetails } from "@/components/products/product-details"
 import { RelatedProducts } from "@/components/products/related-products"
 import { createClient } from "@/lib/supabase/server"
+import { getProductSchema, JsonLdScript } from "@/lib/seo/structured-data"
 import type { Metadata } from "next"
 
 interface ProductPageProps {
@@ -81,17 +82,26 @@ export default async function ProductPage({ params }: ProductPageProps) {
       .eq("product_id", id)
       .eq("orders.user_id", user.id)
 
-    canReview = (purchasedItems || []).some((item: any) => {
-      const suborderStatus = item.suborders?.status
-      const orderStatus = item.orders?.status
-      return suborderStatus === "delivered" || (!item.suborders && orderStatus === "delivered")
-    })
+    canReview = (purchasedItems || []).some(
+      (item: { id: string; orders: { user_id: string; status: string }[]; suborders: { status: string }[] }) => {
+        const suborderStatus = item.suborders?.[0]?.status
+        const orderStatus = item.orders?.[0]?.status
+        return suborderStatus === "delivered" || (!item.suborders?.length && orderStatus === "delivered")
+      },
+    )
   }
 
   return (
     <div className="min-h-screen flex flex-col">
       <Header />
       <main className="flex-1">
+        <JsonLdScript data={getProductSchema({
+          ...product,
+          avg_rating: reviews && reviews.length > 0
+            ? reviews.reduce((sum: number, r: { rating: number }) => sum + r.rating, 0) / reviews.length
+            : undefined,
+          review_count: reviews?.length,
+        })} />
         {/* Breadcrumbs */}
         <div className="container mx-auto px-4 py-4">
           <nav className="text-sm text-muted-foreground" aria-label="Breadcrumb">

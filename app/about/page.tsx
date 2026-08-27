@@ -1,7 +1,8 @@
+export const revalidate = 600 // 10 minutes
+
 import { Header } from "@/components/layout/header"
 import { Footer } from "@/components/layout/footer"
-import { Card, CardContent } from "@/components/ui/card"
-import { Shield, Truck, Headphones, Award, Users, MapPin } from "lucide-react"
+import { Shield, Truck, Headphones, CreditCard, RotateCcw, MapPin, Phone, Mail } from "lucide-react"
 import type { Metadata } from "next"
 
 export const metadata: Metadata = {
@@ -11,199 +12,141 @@ export const metadata: Metadata = {
 }
 
 export default function AboutPage() {
-  const features = [
-    {
-      icon: Shield,
-      title: "Quality Assurance",
-      description: "All products are authentic and come with manufacturer warranty",
-    },
-    {
-      icon: Truck,
-      title: "Fast Delivery",
-      description: "Same day delivery in Kathmandu Valley, nationwide shipping available",
-    },
-    {
-      icon: Headphones,
-      title: "Customer Support",
-      description: "Dedicated support team available 24/7 to help you",
-    },
-    {
-      icon: Award,
-      title: "Best Prices",
-      description: "Competitive pricing with regular discounts and special offers",
-    },
-  ]
-
-  const stats = [
-    { label: "Happy Customers", value: "5,000+" },
-    { label: "Products Sold", value: "15,000+" },
-    { label: "Years in Business", value: "3+" },
-    { label: "Partner Brands", value: "50+" },
-  ]
-
   return (
     <div className="min-h-screen flex flex-col">
       <Header />
       <main className="flex-1">
-        {/* Hero Section */}
+        {/* Hero */}
         <section className="py-16 lg:py-24 bg-muted/30">
           <div className="container mx-auto px-4">
-            <div className="max-w-3xl mx-auto text-center">
-              <h1 className="text-4xl lg:text-5xl font-bold text-balance mb-6">About Tech Accessories Nepal</h1>
-              <p className="text-xl text-muted-foreground text-pretty">
-                Your trusted partner for premium tech accessories in Nepal. We're committed to bringing you the latest
-                and greatest in mobile accessories, audio gear, and tech essentials at competitive prices.
+            <div className="max-w-3xl">
+              <p className="text-xs font-semibold uppercase tracking-[0.15em] text-muted-foreground mb-3">About Us</p>
+              <h1 className="text-4xl lg:text-5xl font-bold tracking-tight text-balance mb-6">
+                Tech accessories for every Nepali
+              </h1>
+              <p className="text-lg text-muted-foreground text-pretty leading-relaxed">
+                We started Tech Accessories Nepal because finding reliable, genuine tech accessories here was harder
+                than it should be. We partner with brands and sellers you can trust, and deliver them to your doorstep
+                anywhere in Nepal.
               </p>
             </div>
           </div>
         </section>
 
-        {/* Our Story */}
+        {/* What We Do */}
         <section className="py-16 lg:py-24">
           <div className="container mx-auto px-4">
-            <div className="grid lg:grid-cols-2 gap-12 items-center">
+            <div className="grid lg:grid-cols-2 gap-16 items-start">
               <div>
-                <h2 className="text-3xl font-bold mb-6">Our Story</h2>
-                <div className="space-y-4 text-muted-foreground">
+                <h2 className="text-2xl lg:text-3xl font-bold tracking-tight mb-6">What we do</h2>
+                <div className="space-y-4 text-muted-foreground text-sm leading-relaxed">
                   <p>
-                    Founded in 2021, Tech Accessories Nepal started with a simple mission: to make premium tech
-                    accessories accessible to everyone in Nepal. What began as a small online store has grown into the
-                    country's leading destination for mobile accessories and tech gear.
+                    Tech Accessories Nepal is a marketplace connecting verified sellers with customers across Nepal.
+                    We focus on one thing: making sure you can find the right accessories for your devices at fair prices,
+                    with delivery you can count on.
                   </p>
                   <p>
-                    We understand the frustration of finding quality tech accessories in Nepal. That's why we've
-                    partnered with trusted brands and suppliers worldwide to bring you authentic products at competitive
-                    prices, backed by excellent customer service.
+                    Every seller on our platform goes through a verification process. Every product is checked for quality
+                    before it reaches you. And every order is backed by our return policy and customer support team.
                   </p>
                   <p>
-                    Today, we serve thousands of customers across Nepal, from tech enthusiasts to everyday users looking
-                    for reliable accessories for their devices. Our commitment to quality, authenticity, and customer
-                    satisfaction remains at the heart of everything we do.
+                    Whether you need a charger, earbuds, a laptop stand, or a phone case, we work to make sure the
+                    experience of finding and buying it is as straightforward as it should be.
                   </p>
                 </div>
               </div>
-              <div className="aspect-square rounded-2xl bg-gradient-to-br from-primary/20 to-secondary/20 p-8 flex items-center justify-center">
-                <img
-                  src="/placeholder.svg?height=400&width=400"
-                  alt="Tech Accessories Nepal Story"
-                  className="w-full h-full object-contain rounded-xl"
-                />
+
+              <div className="space-y-6">
+                <h2 className="text-2xl lg:text-3xl font-bold tracking-tight">How it works</h2>
+                <div className="space-y-5">
+                  {[
+                    { step: "01", title: "Verified sellers", text: "Every vendor is reviewed for business legitimacy, product authenticity, and fulfillment capability before joining." },
+                    { step: "02", title: "Quality checked", text: "Products are reviewed to ensure accurate descriptions, genuine sourcing, and proper warranty documentation." },
+                    { step: "03", title: "Delivered to you", text: "From Kathmandu to far-western Nepal, orders are shipped with tracking and delivered by trusted logistics partners." },
+                  ].map((item) => (
+                    <div key={item.step} className="flex gap-4">
+                      <span className="text-xs font-mono text-muted-foreground mt-1 shrink-0">{item.step}</span>
+                      <div>
+                        <h3 className="text-sm font-semibold mb-1">{item.title}</h3>
+                        <p className="text-sm text-muted-foreground leading-relaxed">{item.text}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
           </div>
         </section>
 
-        {/* Stats */}
-        <section className="py-16 bg-muted/30">
+        {/* What We Offer */}
+        <section className="py-16 lg:py-20 bg-muted/30 border-y">
           <div className="container mx-auto px-4">
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-8">
-              {stats.map((stat, index) => (
-                <div key={index} className="text-center">
-                  <div className="text-3xl lg:text-4xl font-bold text-primary mb-2">{stat.value}</div>
-                  <div className="text-sm text-muted-foreground">{stat.label}</div>
+            <div className="mb-10">
+              <h2 className="text-2xl lg:text-3xl font-bold tracking-tight">What you get</h2>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {[
+                { icon: Shield, title: "Genuine products", text: "Manufacturer-warranty backed accessories from authorized distributors and verified sellers." },
+                { icon: Truck, title: "Fast Nepal-wide delivery", text: "Same-day delivery in Kathmandu Valley. 2-5 days for the rest of Nepal. Free on orders above Rs. 5,000." },
+                { icon: Headphones, title: "Real customer support", text: "Our team is available by phone, email, and social media. We respond within hours, not days." },
+                { icon: CreditCard, title: "Flexible payment", text: "Pay with Cash on Delivery, eSewa, Khalti, or bank transfer. Choose what works for you." },
+                { icon: RotateCcw, title: "7-day returns", text: "Changed your mind? Return products within 7 days for a full refund or exchange." },
+                { icon: MapPin, title: "Nepal-focused", text: "Built specifically for the Nepali market. Nepali Rupees, local delivery partners, and Nepali customer support." },
+              ].map((item) => (
+                <div key={item.title} className="flex gap-4">
+                  <div className="h-9 w-9 rounded-md bg-background border border-border flex items-center justify-center shrink-0">
+                    <item.icon className="h-4 w-4 text-primary" />
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-semibold mb-1">{item.title}</h3>
+                    <p className="text-sm text-muted-foreground leading-relaxed">{item.text}</p>
+                  </div>
                 </div>
               ))}
             </div>
           </div>
         </section>
 
-        {/* Why Choose Us */}
+        {/* Contact */}
         <section className="py-16 lg:py-24">
           <div className="container mx-auto px-4">
-            <div className="text-center mb-12">
-              <h2 className="text-3xl font-bold mb-4">Why Choose Us?</h2>
-              <p className="text-muted-foreground max-w-2xl mx-auto">
-                We're more than just an online store. We're your trusted partner in finding the perfect tech
-                accessories.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-              {features.map((feature, index) => (
-                <Card key={index} className="text-center border-0 shadow-sm">
-                  <CardContent className="p-6">
-                    <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-4">
-                      <feature.icon className="h-6 w-6 text-primary" />
-                    </div>
-                    <h3 className="font-semibold mb-2">{feature.title}</h3>
-                    <p className="text-sm text-muted-foreground">{feature.description}</p>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Our Mission */}
-        <section className="py-16 lg:py-24 bg-muted/30">
-          <div className="container mx-auto px-4">
-            <div className="max-w-4xl mx-auto">
-              <div className="text-center mb-12">
-                <h2 className="text-3xl font-bold mb-4">Our Mission & Values</h2>
-              </div>
-
-              <div className="grid md:grid-cols-3 gap-8">
-                <Card>
-                  <CardContent className="p-6 text-center">
-                    <Users className="h-8 w-8 text-primary mx-auto mb-4" />
-                    <h3 className="font-semibold mb-2">Customer First</h3>
-                    <p className="text-sm text-muted-foreground">
-                      Every decision we make is centered around providing the best experience for our customers.
-                    </p>
-                  </CardContent>
-                </Card>
-
-                <Card>
-                  <CardContent className="p-6 text-center">
-                    <Shield className="h-8 w-8 text-primary mx-auto mb-4" />
-                    <h3 className="font-semibold mb-2">Quality Promise</h3>
-                    <p className="text-sm text-muted-foreground">
-                      We only sell authentic products from trusted brands, backed by proper warranties.
-                    </p>
-                  </CardContent>
-                </Card>
-
-                <Card>
-                  <CardContent className="p-6 text-center">
-                    <MapPin className="h-8 w-8 text-primary mx-auto mb-4" />
-                    <h3 className="font-semibold mb-2">Local Focus</h3>
-                    <p className="text-sm text-muted-foreground">
-                      We understand the Nepali market and tailor our services to meet local needs.
-                    </p>
-                  </CardContent>
-                </Card>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Contact Info */}
-        <section className="py-16">
-          <div className="container mx-auto px-4">
-            <div className="max-w-2xl mx-auto text-center">
-              <h2 className="text-3xl font-bold mb-6">Get in Touch</h2>
-              <p className="text-muted-foreground mb-8">
-                Have questions or need help finding the right product? We're here to help!
+            <div className="max-w-2xl">
+              <h2 className="text-2xl lg:text-3xl font-bold tracking-tight mb-3">Get in touch</h2>
+              <p className="text-muted-foreground mb-8 text-sm leading-relaxed">
+                Questions about an order, a product, or selling on our platform? We are here to help.
               </p>
 
-              <div className="grid md:grid-cols-2 gap-6">
-                <Card>
-                  <CardContent className="p-6">
-                    <h3 className="font-semibold mb-2">Customer Support</h3>
-                    <p className="text-sm text-muted-foreground mb-2">Available 24/7</p>
-                    <p className="text-sm">+977-1-4567890</p>
-                    <p className="text-sm">support@techaccessoriesnepal.com</p>
-                  </CardContent>
-                </Card>
+              <div className="grid sm:grid-cols-2 gap-4">
+                <div className="border border-border rounded-lg p-5">
+                  <h3 className="text-sm font-semibold mb-3">Customer Support</h3>
+                  <ul className="space-y-2.5 text-sm text-muted-foreground">
+                    <li className="flex items-center gap-2">
+                      <Phone className="h-3.5 w-3.5 text-muted-foreground/60" />
+                      +977-1-4567890
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <Mail className="h-3.5 w-3.5 text-muted-foreground/60" />
+                      support@techaccessoriesnepal.com
+                    </li>
+                  </ul>
+                  <p className="text-xs text-muted-foreground mt-3">Sun-Fri, 10 AM - 6 PM NPT</p>
+                </div>
 
-                <Card>
-                  <CardContent className="p-6">
-                    <h3 className="font-semibold mb-2">Business Inquiries</h3>
-                    <p className="text-sm text-muted-foreground mb-2">Partnerships & Wholesale</p>
-                    <p className="text-sm">+977-1-4567891</p>
-                    <p className="text-sm">business@techaccessoriesnepal.com</p>
-                  </CardContent>
-                </Card>
+                <div className="border border-border rounded-lg p-5">
+                  <h3 className="text-sm font-semibold mb-3">Business Inquiries</h3>
+                  <ul className="space-y-2.5 text-sm text-muted-foreground">
+                    <li className="flex items-center gap-2">
+                      <Phone className="h-3.5 w-3.5 text-muted-foreground/60" />
+                      +977-1-4567891
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <Mail className="h-3.5 w-3.5 text-muted-foreground/60" />
+                      business@techaccessoriesnepal.com
+                    </li>
+                  </ul>
+                  <p className="text-xs text-muted-foreground mt-3">Partnerships & wholesale inquiries</p>
+                </div>
               </div>
             </div>
           </div>

@@ -15,7 +15,6 @@ export function NewsletterForm() {
     if (!email.trim()) return
 
     setIsLoading(true)
-    // Store subscription locally for now — no backend newsletter service
     try {
       const existing = JSON.parse(localStorage.getItem("newsletter_emails") || "[]")
       if (!existing.includes(email)) {
@@ -39,17 +38,17 @@ export function NewsletterForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex space-x-2">
+    <form onSubmit={handleSubmit} className="flex gap-2">
       <Input
         type="email"
-        placeholder="Enter your email"
+        placeholder="your@email.com"
         value={email}
         onChange={(e) => setEmail(e.target.value)}
         required
-        className="flex-1"
+        className="flex-1 h-8 text-sm bg-background/10 border-background/10 text-background placeholder:text-background/30 focus:border-background/30"
       />
-      <Button type="submit" size="sm" disabled={isLoading}>
-        {isLoading ? "..." : "Subscribe"}
+      <Button type="submit" size="sm" disabled={isLoading} className="h-8 px-3 text-xs bg-primary text-primary-foreground hover:bg-primary/90">
+        {isLoading ? "..." : "Join"}
       </Button>
     </form>
   )

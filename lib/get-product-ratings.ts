@@ -1,13 +1,15 @@
 // Shared helper for merging real review averages into product listings,
 // used by every page that renders a grid of ProductCards.
 
+import type { SupabaseClient } from "@supabase/supabase-js"
+
 export interface RatingSummary {
   avg: number
   count: number
 }
 
 export async function getProductRatings(
-  supabase: any,
+  supabase: SupabaseClient,
   productIds: string[],
 ): Promise<Map<string, RatingSummary>> {
   const ratings = new Map<string, RatingSummary>()

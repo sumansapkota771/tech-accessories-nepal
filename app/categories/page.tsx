@@ -1,3 +1,5 @@
+export const revalidate = 600 // 10 minutes
+
 import { Header } from "@/components/layout/header"
 import { Footer } from "@/components/layout/footer"
 import { CategoriesGrid } from "@/components/categories/categories-grid"

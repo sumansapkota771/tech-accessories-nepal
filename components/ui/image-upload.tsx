@@ -64,11 +64,11 @@ export function ImageUpload({ label = "Image", value, onChange, folder = "", buc
 
       const { data: publicUrlData } = supabase.storage.from(bucket).getPublicUrl(path)
       onChange(publicUrlData.publicUrl)
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Error uploading image:", error)
       toast({
         title: "Upload failed",
-        description: error.message || "Failed to upload image.",
+        description: error instanceof Error ? error.message : "Failed to upload image.",
         variant: "destructive",
       })
     } finally {

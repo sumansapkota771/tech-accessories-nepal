@@ -15,6 +15,8 @@ import {
   faStar,
   faDollarSign,
   faClipboardList,
+  faNewspaper,
+  faSearch,
 } from "@fortawesome/free-solid-svg-icons"
 
 const AdminStats = lazy(() => import("./admin-stats").then((m) => ({ default: m.AdminStats })))
@@ -29,6 +31,8 @@ const AdminFinance = lazy(() => import("./admin-finance").then((m) => ({ default
 const AdminUsers = lazy(() => import("./admin-users").then((m) => ({ default: m.AdminUsers })))
 const AdminAuditLogs = lazy(() => import("./admin-audit-logs").then((m) => ({ default: m.AdminAuditLogs })))
 const AdminSettings = lazy(() => import("./admin-settings").then((m) => ({ default: m.AdminSettings })))
+const AdminBlog = lazy(() => import("./admin-blog").then((m) => ({ default: m.AdminBlog })))
+const SeoDashboard = lazy(() => import("./seo-dashboard").then((m) => ({ default: m.SeoDashboard })))
 
 function TabLoader() {
   return (
@@ -52,6 +56,8 @@ const NAV_ITEMS = [
   { value: "finance", label: "Finance", icon: faDollarSign },
   { value: "users", label: "Users", icon: faUsers },
   { value: "audit", label: "Audit Logs", icon: faClipboardList },
+  { value: "blog", label: "Blog", icon: faNewspaper },
+  { value: "seo", label: "SEO", icon: faSearch },
   { value: "settings", label: "Settings", icon: faGear },
 ] as const
 
@@ -69,6 +75,8 @@ const TAB_META: Record<AdminTab, { title: string; subtitle: string }> = {
   finance: { title: "Finance", subtitle: "Platform earnings, commissions, and payouts" },
   users: { title: "Users", subtitle: "Manage buyers, vendors, and administrators" },
   audit: { title: "Audit Logs", subtitle: "Complete record of all platform actions" },
+  blog: { title: "Blog", subtitle: "Create and manage blog posts and categories" },
+  seo: { title: "SEO", subtitle: "Analyze and optimize search engine performance" },
   settings: { title: "Settings", subtitle: "Admin account and platform information" },
 }
 
@@ -106,6 +114,8 @@ export function AdminDashboard() {
         {activeTab === "finance" && <AdminFinance />}
         {activeTab === "users" && <AdminUsers />}
         {activeTab === "audit" && <AdminAuditLogs />}
+        {activeTab === "blog" && <AdminBlog />}
+        {activeTab === "seo" && <SeoDashboard />}
         {activeTab === "settings" && <AdminSettings />}
       </Suspense>
     </DashboardShell>

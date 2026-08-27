@@ -325,3 +325,58 @@ export type PayoutRequestInput = z.infer<typeof payoutRequestSchema>
 export type PayoutApprovalInput = z.infer<typeof payoutApprovalSchema>
 export type FinancialQueryInput = z.infer<typeof financialQuerySchema>
 export type QCReviewInput = z.infer<typeof qcReviewSchema>
+
+// ============================================================
+// Blog schemas
+// ============================================================
+
+export const blogBlockSchema = z.object({
+  type: z.enum(["paragraph", "heading", "image", "quote", "callout", "divider", "product_embed"]),
+  content: z.string().optional(),
+  level: z.number().int().min(2).max(3).optional(),
+  src: z.string().url().optional(),
+  alt: z.string().optional(),
+  caption: z.string().optional(),
+  product_id: z.string().uuid().optional(),
+  style: z.enum(["info", "warning", "tip"]).optional(),
+})
+
+export const createBlogPostSchema = z.object({
+  title: z.string().min(1, "Title is required").max(200),
+  slug: z.string().min(1).max(200).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Slug must be URL-safe"),
+  content: z.array(blogBlockSchema).default([]),
+  excerpt: z.string().max(500).optional(),
+  cover_image: z.string().url().optional(),
+  cover_alt: z.string().optional(),
+  author_id: z.string().uuid().optional(),
+  status: z.enum(["draft", "in_review", "scheduled", "published", "archived"]).default("draft"),
+  published_at: z.string().optional(),
+  scheduled_at: z.string().optional(),
+  meta_title: z.string().max(70).optional(),
+  meta_description: z.string().max(160).optional(),
+  focus_keyword: z.string().max(100).optional(),
+  category_ids: z.array(z.string().uuid()).default([]),
+})
+
+export const updateBlogPostSchema = createBlogPostSchema.partial()
+
+export const blogCategorySchema = z.object({
+  name: z.string().min(1, "Name is required").max(100),
+  slug: z.string().min(1).max(100).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Slug must be URL-safe"),
+  description: z.string().max(500).optional(),
+  meta_title: z.string().max(70).optional(),
+  meta_description: z.string().max(160).optional(),
+  sort_order: z.number().int().default(0),
+})
+
+export const blogAuthorSchema = z.object({
+  name: z.string().min(1, "Name is required").max(100),
+  slug: z.string().min(1).max(100).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Slug must be URL-safe"),
+  bio: z.string().max(500).optional(),
+  avatar_url: z.string().url().optional(),
+})
+
+export type CreateBlogPostInput = z.infer<typeof createBlogPostSchema>
+export type UpdateBlogPostInput = z.infer<typeof updateBlogPostSchema>
+export type BlogCategoryInput = z.infer<typeof blogCategorySchema>
+export type BlogAuthorInput = z.infer<typeof blogAuthorSchema>

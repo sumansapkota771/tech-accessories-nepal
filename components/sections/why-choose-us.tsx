@@ -1,61 +1,58 @@
-import { Shield, Truck, Headphones, CreditCard, RotateCcw, Award } from "lucide-react"
-import { Card, CardContent } from "@/components/ui/card"
+import { Shield, Truck, Headphones, CreditCard, RotateCcw, Banknote } from "lucide-react"
 
 export function WhyChooseUs() {
   const features = [
     {
       icon: Shield,
-      title: "Quality Guaranteed",
-      description: "All products are authentic and come with manufacturer warranty",
+      title: "Genuine Products",
+      description: "Authentic accessories from authorized distributors with manufacturer warranty",
     },
     {
       icon: Truck,
       title: "Fast Delivery",
-      description: "Same day delivery in Kathmandu, nationwide shipping available",
+      description: "Kathmandu same-day, nationwide 2-5 days. Free on orders above Rs. 5,000",
     },
     {
       icon: Headphones,
-      title: "24/7 Support",
-      description: "Our customer service team is always ready to help you",
+      title: "Dedicated Support",
+      description: "Real people ready to help via phone, email, or social media",
     },
     {
       icon: CreditCard,
-      title: "Secure Payment",
-      description: "Cash on delivery with a secure, straightforward checkout",
+      title: "Flexible Payments",
+      description: "Cash on Delivery, eSewa, Khalti, and bank transfer accepted",
     },
     {
       icon: RotateCcw,
-      title: "Easy Returns",
-      description: "Hassle-free returns and exchanges within 7 days",
+      title: "7-Day Returns",
+      description: "Not satisfied? Return within 7 days for a full refund or exchange",
     },
     {
-      icon: Award,
-      title: "Best Prices",
-      description: "Competitive pricing with regular discounts and offers",
+      icon: Banknote,
+      title: "Competitive Prices",
+      description: "Direct partnerships with brands mean better prices for you",
     },
   ]
 
   return (
-    <section className="py-16 lg:py-24">
+    <section className="py-14 lg:py-20 border-t">
       <div className="container mx-auto px-4">
-        <div className="text-center mb-12">
-          <h2 className="text-3xl lg:text-4xl font-bold text-balance mb-4">Why Choose Tech Accessories Nepal?</h2>
-          <p className="text-muted-foreground text-pretty max-w-2xl mx-auto">
-            We're committed to providing the best shopping experience with quality products and exceptional service
-          </p>
+        <div className="mb-10">
+          <p className="text-xs font-semibold uppercase tracking-[0.15em] text-muted-foreground mb-1.5">Why Us</p>
+          <h2 className="text-2xl lg:text-3xl font-bold tracking-tight">Built for Nepal</h2>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-8">
           {features.map((feature, index) => (
-            <Card key={index} className="border-0 shadow-sm hover:shadow-md transition-shadow">
-              <CardContent className="p-6 text-center">
-                <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-4">
-                  <feature.icon className="h-6 w-6 text-primary" />
-                </div>
-                <h3 className="font-semibold mb-2">{feature.title}</h3>
-                <p className="text-sm text-muted-foreground">{feature.description}</p>
-              </CardContent>
-            </Card>
+            <div key={index} className="flex gap-4">
+              <div className="h-9 w-9 rounded-md bg-muted flex items-center justify-center shrink-0">
+                <feature.icon className="h-4 w-4 text-primary" />
+              </div>
+              <div>
+                <h3 className="text-sm font-semibold mb-1">{feature.title}</h3>
+                <p className="text-sm text-muted-foreground leading-relaxed">{feature.description}</p>
+              </div>
+            </div>
           ))}
         </div>
       </div>

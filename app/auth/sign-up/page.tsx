@@ -70,10 +70,10 @@ export default function SignUpPage() {
       })
 
       router.push("/auth/verify-email")
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast({
         title: "Sign up failed",
-        description: error.message || "Please try again.",
+        description: error instanceof Error ? error.message : "Please try again.",
         variant: "destructive",
       })
     } finally {
