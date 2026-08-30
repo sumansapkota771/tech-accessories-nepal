@@ -17,6 +17,7 @@ import {
   faClipboardList,
   faNewspaper,
   faSearch,
+  faFilePen,
 } from "@fortawesome/free-solid-svg-icons"
 
 const AdminStats = lazy(() => import("./admin-stats").then((m) => ({ default: m.AdminStats })))
@@ -33,6 +34,7 @@ const AdminAuditLogs = lazy(() => import("./admin-audit-logs").then((m) => ({ de
 const AdminSettings = lazy(() => import("./admin-settings").then((m) => ({ default: m.AdminSettings })))
 const AdminBlog = lazy(() => import("./admin-blog").then((m) => ({ default: m.AdminBlog })))
 const SeoDashboard = lazy(() => import("./seo-dashboard").then((m) => ({ default: m.SeoDashboard })))
+const AdminContent = lazy(() => import("./admin-content").then((m) => ({ default: m.AdminContent })))
 
 function TabLoader() {
   return (
@@ -46,6 +48,7 @@ function TabLoader() {
 
 const NAV_ITEMS = [
   { value: "overview", label: "Overview", icon: faGauge },
+  { value: "content", label: "Content", icon: faFilePen },
   { value: "analytics", label: "Analytics", icon: faChartLine },
   { value: "products", label: "Products", icon: faBoxOpen },
   { value: "qc", label: "Quality Control", icon: faCheckDouble },
@@ -65,6 +68,7 @@ type AdminTab = (typeof NAV_ITEMS)[number]["value"]
 
 const TAB_META: Record<AdminTab, { title: string; subtitle: string }> = {
   overview: { title: "Overview", subtitle: "Real-time platform metrics and KPIs" },
+  content: { title: "Content Management", subtitle: "Manage hero sections, commitments, standards, images, and policies" },
   analytics: { title: "Analytics", subtitle: "Revenue, orders, and vendor trends" },
   products: { title: "Products", subtitle: "Review and manage every product listing" },
   qc: { title: "Quality Control", subtitle: "Review pending products and manage QC workflow" },
@@ -104,6 +108,7 @@ export function AdminDashboard() {
     >
       <Suspense fallback={<TabLoader />}>
         {activeTab === "overview" && <AdminStats />}
+        {activeTab === "content" && <AdminContent />}
         {activeTab === "analytics" && <AdminAnalytics />}
         {activeTab === "products" && <AdminProducts />}
         {activeTab === "qc" && <AdminQualityControl />}

@@ -251,6 +251,24 @@ export function AdminStats() {
 
   return (
     <div className="space-y-6">
+      {/* Content Management Quick Action Banner */}
+      <div className="p-5 rounded-lg border border-[var(--rule)] bg-gradient-to-r from-[var(--signal)]/10 via-[var(--paper-sunk)] to-[var(--brand-green)]/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div>
+          <h3 className="font-display text-lg font-bold text-[var(--ink)] flex items-center gap-2">
+            <span>🎨 Storefront Content & Policy Management</span>
+          </h3>
+          <p className="text-sm text-[var(--ink-2)] mt-0.5">
+            Edit hero banners, brand images, why choose us commitments, quality standards, and legal policies (Privacy, Terms, Returns).
+          </p>
+        </div>
+        <a
+          href="/admin/content"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-[var(--ink)] text-[var(--paper)] text-sm font-semibold hover:opacity-90 transition-opacity shrink-0"
+        >
+          Open Content Editor →
+        </a>
+      </div>
+
       <div className="flex items-center justify-between pb-3 border-b border-[var(--rule)]">
         <div>
           <p className="t-meta text-[var(--ink-2)]">

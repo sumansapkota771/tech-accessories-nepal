@@ -77,9 +77,9 @@ export function Footer() {
           </p>
           
           <div className="flex gap-6">
-            <Link href="/about" className="t-meta hover:text-[var(--ink)] transition-colors">Privacy</Link>
-            <Link href="/about" className="t-meta hover:text-[var(--ink)] transition-colors">Terms</Link>
-            <Link href="/about" className="t-meta hover:text-[var(--ink)] transition-colors">Returns</Link>
+            <Link href="/privacy" className="t-meta hover:text-[var(--ink)] transition-colors">Privacy</Link>
+            <Link href="/terms" className="t-meta hover:text-[var(--ink)] transition-colors">Terms</Link>
+            <Link href="/returns" className="t-meta hover:text-[var(--ink)] transition-colors">Returns</Link>
           </div>
         </div>
       </div>

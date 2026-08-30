@@ -3,23 +3,49 @@
 import { useState } from "react"
 import Image from "next/image"
 import Link from "next/link"
+import { motion, useMotionValue, useSpring, useTransform } from "framer-motion"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { WishlistButton } from "@/components/ui/wishlist-button"
 import { ShoppingCart, Star, Check } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
 import { useToast } from "@/hooks/use-toast"
+import { cn } from "@/lib/utils"
 import type { Product } from "@/lib/types"
 
 interface ProductCardProps {
   product: Product
+  className?: string
 }
 
-export function ProductCard({ product }: ProductCardProps) {
+export function ProductCard({ product, className }: ProductCardProps) {
   const [isLoading, setIsLoading] = useState(false)
   const [addedToCart, setAddedToCart] = useState(false)
   const { toast } = useToast()
   const supabase = createClient()
+
+  // Parallax motion values
+  const x = useMotionValue(0)
+  const y = useMotionValue(0)
+
+  const xSpring = useSpring(x, { stiffness: 300, damping: 30 })
+  const ySpring = useSpring(y, { stiffness: 300, damping: 30 })
+
+  const rotateX = useTransform(ySpring, [-0.5, 0.5], ["3deg", "-3deg"])
+  const rotateY = useTransform(xSpring, [-0.5, 0.5], ["-3deg", "3deg"])
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect()
+    const mouseX = e.clientX - rect.left
+    const mouseY = e.clientY - rect.top
+    x.set(mouseX / rect.width - 0.5)
+    y.set(mouseY / rect.height - 0.5)
+  }
+
+  const handleMouseLeave = () => {
+    x.set(0)
+    y.set(0)
+  }
 
   const addToCart = async (e: React.MouseEvent) => {
     e.preventDefault()
@@ -87,71 +113,128 @@ export function ProductCard({ product }: ProductCardProps) {
   })()
 
   return (
-    <div className="group relative flex flex-col">
-      {/* Image Area */}
-      <div className="relative aspect-[4/5] w-full overflow-hidden bg-[var(--paper-sunk)] mb-4">
+    <motion.div
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      style={{
+        rotateX,
+        rotateY,
+        transformStyle: "preserve-3d",
+      }}
+      whileHover={{ scale: 0.98 }}
+      transition={{ type: "spring", stiffness: 200, damping: 25 }}
+      className={cn("group relative flex flex-col cursor-pointer", className)}
+    >
+      {/* Image Area with Parallax */}
+      <motion.div
+        className="relative aspect-[4/5] w-full overflow-hidden bg-[var(--paper-sunk)] mb-4 rounded-lg border border-[var(--rule)]"
+        style={{
+          transformStyle: "preserve-3d",
+          transform: "translateZ(20px)"
+        }}
+      >
         <Link href={`/products/${product.id}`} aria-label={`View ${product.name}`} className="block absolute inset-0">
-          <Image
-            src={product.image_url || "/placeholder.svg?height=500&width=400"}
-            alt={product.name}
-            fill
-            sizes="(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw"
-            className="object-cover transition-transform duration-700 ease-[var(--ease-out)] group-hover:scale-105"
-          />
+          <motion.div
+            whileHover={{ scale: 1.08 }}
+            transition={{ duration: 0.5, ease: "easeOut" }}
+            className="w-full h-full"
+          >
+            <Image
+              src={product.image_url || "/placeholder.svg?height=500&width=400"}
+              alt={product.name}
+              fill
+              sizes="(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw"
+              className="object-cover"
+            />
+          </motion.div>
         </Link>
 
-        {/* Badges */}
-        <div className="absolute top-3 left-3 flex flex-col gap-1.5 z-10">
+        {/* Badges with depth */}
+        <motion.div
+          className="absolute top-3 left-3 flex flex-col gap-1.5 z-10"
+          style={{
+            transformStyle: "preserve-3d",
+            transform: "translateZ(40px)"
+          }}
+        >
           {discountPercentage > 0 && (
-            <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[0.6875rem] font-bold uppercase tracking-wider bg-[var(--signal)] text-white">
+            <motion.span
+              whileHover={{ scale: 1.1 }}
+              className="inline-flex items-center px-1.5 py-0.5 rounded text-[0.6875rem] font-bold uppercase tracking-wider bg-[var(--signal)] text-white shadow-lg"
+            >
               -{discountPercentage}%
-            </span>
+            </motion.span>
           )}
           {!discountPercentage && isNew && (
-            <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[0.6875rem] font-bold uppercase tracking-wider bg-[var(--ink)] text-[var(--paper)]">
+            <motion.span
+              whileHover={{ scale: 1.1 }}
+              className="inline-flex items-center px-1.5 py-0.5 rounded text-[0.6875rem] font-bold uppercase tracking-wider bg-[var(--ink)] text-[var(--paper)] shadow-lg"
+            >
               New
-            </span>
+            </motion.span>
           )}
           {product.is_featured && !discountPercentage && !isNew && (
-            <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[0.6875rem] font-bold uppercase tracking-wider bg-[var(--paper)] text-[var(--ink)] border border-[var(--rule)]">
+            <motion.span
+              whileHover={{ scale: 1.1 }}
+              className="inline-flex items-center px-1.5 py-0.5 rounded text-[0.6875rem] font-bold uppercase tracking-wider bg-[var(--paper)] text-[var(--ink)] border border-[var(--rule)] shadow-lg"
+            >
               Featured
-            </span>
+            </motion.span>
           )}
-        </div>
+        </motion.div>
 
-        {/* Quick Actions (Hover) */}
-        <div className="absolute top-3 right-3 flex flex-col gap-2 z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 translate-x-2 group-hover:translate-x-0">
-          <WishlistButton
-            productId={product.id}
-            className="h-8 w-8 rounded-full bg-[var(--paper)]/90 backdrop-blur text-[var(--ink)] shadow-sm hover:bg-[var(--ink)] hover:text-[var(--paper)] transition-colors flex items-center justify-center"
-          />
-          <button
+        {/* Quick Actions with depth and animation */}
+        <motion.div
+          className="absolute top-3 right-3 flex flex-col gap-2 z-10"
+          style={{
+            transformStyle: "preserve-3d",
+            transform: "translateZ(50px)"
+          }}
+          initial={{ opacity: 0, x: 20 }}
+          whileHover={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.3 }}
+        >
+          <motion.div whileHover={{ scale: 1.15 }} whileTap={{ scale: 0.95 }}>
+            <WishlistButton
+              productId={product.id}
+              className="h-8 w-8 rounded-full bg-[var(--paper)]/90 backdrop-blur text-[var(--ink)] shadow-lg hover:bg-[var(--ink)] hover:text-[var(--paper)] transition-colors flex items-center justify-center"
+            />
+          </motion.div>
+          <motion.button
             type="button"
             onClick={addToCart}
             disabled={isLoading || isOutOfStock}
             aria-label={`Add ${product.name} to cart`}
-            className="h-8 w-8 rounded-full bg-[var(--paper)]/90 backdrop-blur text-[var(--ink)] shadow-sm hover:bg-[var(--ink)] hover:text-[var(--paper)] transition-colors disabled:opacity-50 flex items-center justify-center"
+            whileHover={{ scale: 1.15 }}
+            whileTap={{ scale: 0.95 }}
+            className="h-8 w-8 rounded-full bg-[var(--paper)]/90 backdrop-blur text-[var(--ink)] shadow-lg hover:bg-[var(--ink)] hover:text-[var(--paper)] transition-colors disabled:opacity-50 flex items-center justify-center"
           >
             {addedToCart ? (
               <Check className="h-4 w-4" strokeWidth={1.5} />
             ) : (
               <ShoppingCart className="h-4 w-4" strokeWidth={1.5} />
             )}
-          </button>
-        </div>
+          </motion.button>
+        </motion.div>
         
         {/* Out of stock overlay */}
         {isOutOfStock && (
           <div className="absolute inset-0 bg-[var(--paper)]/40 backdrop-blur-[2px] flex items-center justify-center z-20">
-            <span className="px-3 py-1.5 bg-[var(--paper)] text-[var(--ink)] text-[0.75rem] font-bold uppercase tracking-widest rounded-sm shadow-sm">
+            <span className="px-3 py-1.5 bg-[var(--paper)] text-[var(--ink)] text-[0.75rem] font-bold uppercase tracking-widest rounded-sm shadow-lg">
               Sold Out
             </span>
           </div>
         )}
-      </div>
+      </motion.div>
 
-      {/* Product Info */}
-      <div className="flex flex-col gap-1 px-1">
+      {/* Product Info with depth */}
+      <motion.div
+        className="flex flex-col gap-1 px-1"
+        style={{
+          transformStyle: "preserve-3d",
+          transform: "translateZ(30px)"
+        }}
+      >
         <Link href={`/products/${product.id}`} className="group/title">
           <h3 className="t-product line-clamp-1 group-hover/title:text-[var(--signal-ink)] transition-colors">
             {product.name}
@@ -183,11 +266,15 @@ export function ProductCard({ product }: ProductCardProps) {
         </div>
 
         {!isOutOfStock && isLowStock && (
-          <p className="text-[0.6875rem] font-medium text-[var(--signal-ink)] mt-1">
+          <motion.p
+            initial={{ opacity: 0, y: -5 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="text-[0.6875rem] font-medium text-[var(--signal-ink)] mt-1"
+          >
             Only {product.stock_quantity} left
-          </p>
+          </motion.p>
         )}
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   )
 }

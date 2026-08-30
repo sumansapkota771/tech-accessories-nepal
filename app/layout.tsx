@@ -11,6 +11,7 @@ import { ThemeProvider } from "@/components/theme-provider"
 import { Toaster } from "@/components/ui/toaster"
 import { SkipToContent } from "@/components/layout/skip-to-content"
 import { RevealObserver } from "@/components/ui/reveal-observer"
+import { MobileBottomNav } from "@/components/layout/mobile-bottom-nav"
 import { Suspense } from "react"
 
 // We import the CSS ourselves above, so stop the library from injecting its
@@ -101,7 +102,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`font-sans ${GeistSans.variable} ${GeistMono.variable} ${outfit.variable}`}>
+      <body className={`font-sans ${GeistSans.variable} ${GeistMono.variable} ${outfit.variable} pb-16 md:pb-0`}>
         {/* The direction contract, emitted as a real HTML comment so it survives the
             production build and can be audited in the shipped markup. */}
         <div hidden dangerouslySetInnerHTML={{ __html: DIRECTION_CONTRACT }} />
@@ -109,6 +110,7 @@ export default function RootLayout({
           <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
             <SkipToContent />
             {children}
+            <MobileBottomNav />
             <RevealObserver />
             <Toaster />
           </ThemeProvider>
