@@ -52,19 +52,20 @@ export function AccountSidebar() {
   return (
     <>
       {/* Mobile: Horizontal scrolling tab strip */}
-      <div className="lg:hidden mb-6 -mx-4 px-4">
-        <div className="flex gap-2 overflow-x-auto pb-2 rail">
+      <div className="lg:hidden mb-6 -mx-[var(--gutter)] px-[var(--gutter)]">
+        <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none" style={{ scrollbarWidth: "none" }}>
           {menuItems.map((item) => (
             <Link
               key={item.href}
               href={item.href}
-              className={`flex items-center gap-1.5 px-3 py-2 text-xs font-semibold whitespace-nowrap transition-all shrink-0 border-b-2 ${
+              aria-current={item.active ? "page" : undefined}
+              className={`flex items-center gap-1.5 px-3.5 py-2.5 text-[0.8125rem] font-semibold whitespace-nowrap transition-all shrink-0 rounded-sm border ${
                 item.active
-                  ? "border-[var(--ink)] text-[var(--ink)]"
-                  : "border-transparent text-[var(--ink-2)] hover:text-[var(--ink)]"
+                  ? "bg-[var(--signal-wash)] border-[var(--signal)]/30 text-[var(--signal-ink)]"
+                  : "border-[var(--rule)] text-[var(--ink-2)] hover:text-[var(--ink)] hover:border-[var(--rule-strong)] bg-[var(--paper-sunk)]"
               }`}
             >
-              <item.icon className="h-3.5 w-3.5" strokeWidth={1.5} />
+              <item.icon className="h-4 w-4" strokeWidth={1.75} />
               {item.label}
             </Link>
           ))}

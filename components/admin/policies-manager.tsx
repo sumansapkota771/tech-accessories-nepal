@@ -315,13 +315,13 @@ export function PoliciesManager() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-1">
         <div>
-          <h2 className="text-xl font-bold flex items-center gap-2">
-            <FileText className="h-5 w-5 text-primary" />
-            Terms, Privacy & Returns Policy Manager
+          <h2 className="text-xl font-bold tracking-[-0.02em] flex items-center gap-2">
+            <FileText className="h-5 w-5 text-[var(--signal)]" />
+            Terms, Privacy &amp; Returns Policy Manager
           </h2>
-          <p className="text-sm text-muted-foreground">
+          <p className="mt-1 text-sm text-muted-foreground">
             Edit and maintain all consumer legal documents and storefront policies dynamically.
           </p>
         </div>
@@ -409,7 +409,7 @@ export function PoliciesManager() {
             </CardHeader>
             <CardContent className="space-y-4">
               {current.metadata.sections.map((sec, idx) => (
-                <div key={idx} className="p-4 border rounded-lg bg-card/60 space-y-3">
+                <div key={idx} className="p-4 border border-[var(--rule)] rounded-sm bg-muted/40 space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                       Section #{idx + 1}

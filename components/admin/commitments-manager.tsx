@@ -188,13 +188,13 @@ export function CommitmentsManager() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-1">
         <div>
-          <h2 className="text-xl font-bold flex items-center gap-2">
-            <ShieldCheck className="h-5 w-5 text-primary" />
+          <h2 className="text-xl font-bold tracking-[-0.02em] flex items-center gap-2">
+            <ShieldCheck className="h-5 w-5 text-[var(--signal)]" />
             Commitments / Why Choose Us Section
           </h2>
-          <p className="text-sm text-muted-foreground">
+          <p className="mt-1 text-sm text-muted-foreground">
             Manage the commitments grid and trust propositions presented across the site.
           </p>
         </div>
@@ -264,7 +264,7 @@ export function CommitmentsManager() {
         </CardHeader>
         <CardContent className="space-y-4">
           {content.metadata.items.map((item, idx) => (
-            <div key={idx} className="p-4 border rounded-lg bg-card/60 space-y-3 relative group">
+            <div key={idx} className="p-4 border border-[var(--rule)] rounded-sm bg-muted/40 space-y-3 relative group">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   Point #{idx + 1}

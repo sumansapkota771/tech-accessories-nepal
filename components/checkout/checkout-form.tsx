@@ -162,7 +162,7 @@ export function CheckoutForm({ user, items }: CheckoutFormProps) {
           />
         </div>
 
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-1.5">
             <Label htmlFor="city" className="t-label text-[var(--ink)]">City *</Label>
             <Input
@@ -304,7 +304,7 @@ export function CheckoutForm({ user, items }: CheckoutFormProps) {
       <Button
         type="submit"
         variant="signal"
-        className="w-full h-13 text-base font-semibold tracking-wide"
+        className="w-full h-12 sm:h-14 min-h-11 text-base font-semibold tracking-wide"
         size="lg"
         disabled={isLoading || !termsAccepted}
       >

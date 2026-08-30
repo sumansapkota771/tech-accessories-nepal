@@ -114,8 +114,8 @@ export function OrderDetails({ order }: OrderDetailsProps) {
   return (
     <div className="container mx-auto px-4 py-8">
       <div className="mb-8">
-        <div className="flex items-center justify-between mb-4">
-          <h1 className="text-3xl font-bold">Order #{order.id.slice(-8)}</h1>
+        <div className="flex items-center justify-between gap-3 flex-wrap mb-4">
+          <h1 className="text-3xl font-bold break-words">Order #{order.id.slice(-8)}</h1>
           <Badge className={getStatusColor(order.status)}>
             {formatStatus(order.status)}
           </Badge>
@@ -191,8 +191,8 @@ export function OrderDetails({ order }: OrderDetailsProps) {
               {order.suborders && order.suborders.length > 0
                 ? order.suborders.map((suborder) => (
                     <div key={suborder.id} className="space-y-3">
-                      <div className="flex items-center justify-between pb-1">
-                        <span className="text-sm font-medium">{suborder.vendors?.store_name || "Store"}</span>
+                      <div className="flex items-center justify-between gap-3 pb-1">
+                        <span className="text-sm font-medium min-w-0 truncate">{suborder.vendors?.store_name || "Store"}</span>
                         <Badge className={getStatusColor(suborder.status)}>
                           {formatStatus(suborder.status)}
                         </Badge>
@@ -222,13 +222,13 @@ export function OrderDetails({ order }: OrderDetailsProps) {
                                 className="w-full h-full object-cover"
                               />
                             </div>
-                            <div className="flex-1">
-                              <h3 className="font-semibold text-sm mb-1">{product.name}</h3>
+                            <div className="flex-1 min-w-0">
+                              <h3 className="font-semibold text-sm mb-1 break-words">{product.name}</h3>
                               <p className="text-sm text-muted-foreground">
                                 Qty: {item.quantity} x Rs. {item.price.toLocaleString()}
                               </p>
                             </div>
-                            <div className="text-right">
+                            <div className="text-right shrink-0">
                               <p className="font-semibold">Rs. {(item.price * item.quantity).toLocaleString()}</p>
                             </div>
                           </div>

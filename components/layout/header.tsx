@@ -21,7 +21,7 @@ import type { User as SupabaseUser } from "@supabase/supabase-js"
 
 const NAV = [
   { name: "Shop", href: "/products" },
-  { name: "Collections", href: "/categories" },
+  { name: "Categories", href: "/categories" },
   { name: "New", href: "/products?sort=newest" },
   { name: "Journal", href: "/blog" },
   { name: "About", href: "/about" },
@@ -162,10 +162,10 @@ export function Header() {
         className="sticky top-0 z-50 w-full bg-[var(--paper)]/85 backdrop-blur-xl supports-[backdrop-filter]:bg-[var(--paper)]/75 border-b border-transparent data-[scrolled=true]:border-[var(--rule)] transition-[border-color] duration-[var(--dur)] ease-[var(--ease-out)]"
       >
         <div className="shell">
-          <div className="flex h-16 items-center justify-between">
-            <div className="flex items-center w-1/4">
+          <div className="flex h-16 items-center justify-between gap-2">
+            <div className="flex items-center flex-1 md:w-1/4 md:flex-none">
               <Link href="/" className="flex items-center shrink-0" aria-label="Tech Accessories Nepal, home">
-                <img src="/logo-mark.png" alt="Tech Accessories Nepal" className="h-10 w-auto object-contain" />
+                <img src="/logo-mark.png" alt="Tech Accessories Nepal" className="h-9 sm:h-10 w-auto object-contain" />
               </Link>
             </div>
 
@@ -183,12 +183,12 @@ export function Header() {
               ))}
             </nav>
 
-            <div className="flex items-center justify-end gap-2 w-1/4">
+            <div className="flex items-center justify-end gap-1 sm:gap-2 flex-1 md:w-1/4 md:flex-none">
               <button
                 type="button"
                 onClick={() => setSearchOpen(true)}
                 aria-label="Search products"
-                className="h-10 w-10 flex items-center justify-center text-[var(--ink-2)] hover:text-[var(--ink)] transition-colors"
+                className="h-9 w-9 sm:h-10 sm:w-10 flex items-center justify-center text-[var(--ink-2)] hover:text-[var(--ink)] transition-colors"
               >
                 <Search className="h-5 w-5" strokeWidth={1.25} />
               </button>
@@ -196,11 +196,11 @@ export function Header() {
               <Link
                 href={user ? "/account/wishlist" : "/auth/login"}
                 aria-label={`Saved items${wishlistCount > 0 ? `, ${wishlistCount}` : ""}`}
-                className="h-10 w-10 flex items-center justify-center text-[var(--ink-2)] hover:text-[var(--ink)] transition-colors relative"
+                className="h-9 w-9 sm:h-10 sm:w-10 flex items-center justify-center text-[var(--ink-2)] hover:text-[var(--ink)] transition-colors relative"
               >
                 <Heart className="h-5 w-5" strokeWidth={1.25} />
                 {wishlistCount > 0 && (
-                  <span className="absolute top-2 right-2 h-1.5 w-1.5 rounded-full bg-[var(--brand-green)]" />
+                  <span className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-[var(--brand-green)]" />
                 )}
               </Link>
 
@@ -208,17 +208,18 @@ export function Header() {
                 type="button"
                 onClick={() => (user ? openCartPanel() : router.push("/auth/login?redirect=/cart"))}
                 aria-label={`Cart${cartCount > 0 ? `, ${cartCount} item${cartCount === 1 ? "" : "s"}` : ", empty"}`}
-                className="h-10 px-2 flex items-center justify-center gap-1.5 text-[var(--ink-2)] hover:text-[var(--ink)] transition-colors"
+                className="hidden md:flex h-9 sm:h-10 px-1.5 sm:px-2 items-center justify-center gap-1.5 text-[var(--ink-2)] hover:text-[var(--ink)] transition-colors"
               >
                 <ShoppingBag className="h-5 w-5" strokeWidth={1.25} />
                 {cartCount > 0 && <span className="text-[0.75rem] tabular-nums font-medium">{cartCount}</span>}
               </button>
 
+              <div className="hidden md:block">
               {user ? (
                 <DropdownMenu>
                   <DropdownMenuTrigger
                     aria-label="Account menu"
-                    className="h-10 w-10 flex items-center justify-center text-[var(--ink-2)] hover:text-[var(--ink)] transition-colors"
+                    className="h-9 w-9 sm:h-10 sm:w-10 flex items-center justify-center text-[var(--ink-2)] hover:text-[var(--ink)] transition-colors"
                   >
                     <User className="h-5 w-5" strokeWidth={1.25} />
                   </DropdownMenuTrigger>
@@ -259,10 +260,11 @@ export function Header() {
                   Sign in
                 </Link>
               )}
+              </div>
 
               <button
                 type="button"
-                className="h-10 w-10 flex items-center justify-center md:hidden text-[var(--ink-2)] hover:text-[var(--ink)] transition-colors"
+                className="h-9 w-9 sm:h-10 sm:w-10 flex items-center justify-center md:hidden text-[var(--ink-2)] hover:text-[var(--ink)] transition-colors"
                 onClick={() => setMenuOpen(true)}
                 aria-label="Open menu"
               >

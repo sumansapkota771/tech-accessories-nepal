@@ -26,11 +26,11 @@ export default async function AccountPage() {
     <div className="min-h-screen flex flex-col bg-[var(--paper)] text-[var(--ink)]">
       <Header />
       <main className="flex-1">
-        <div className="shell py-10 lg:py-14">
+        <div className="shell py-8 lg:py-14">
           {/* Page Header */}
-          <div className="mb-10 pb-8 border-b border-[var(--rule)]">
-            <p className="t-label text-[var(--signal-ink)] mb-2">Member Portal</p>
-            <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.03em] text-[var(--ink)]">
+          <div className="mb-8 lg:mb-10 pb-6 lg:pb-8 border-b border-[var(--rule)]">
+            <p className="t-label text-[var(--signal-ink)] mb-1.5">Member Portal</p>
+            <h1 className="font-display text-2xl sm:text-4xl font-bold tracking-[-0.03em] text-[var(--ink)]">
               My Account
             </h1>
           </div>

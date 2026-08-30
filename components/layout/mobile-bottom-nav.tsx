@@ -89,41 +89,53 @@ export function MobileBottomNav({ className }: BottomNavProps) {
   return (
     <div
       className={cn(
-        "md:hidden fixed bottom-0 left-0 right-0 z-50 bg-[var(--paper)]/95 backdrop-blur-lg border-t border-[var(--rule)] pb-safe-offset-1 pt-1.5 shadow-[0_-4px_20px_rgba(0,0,0,0.06)]",
+        "md:hidden fixed bottom-0 left-0 right-0 z-50 bg-[var(--paper)]/98 backdrop-blur-xl border-t border-[var(--rule)] pb-safe-offset-1 shadow-[0_-8px_32px_rgba(0,0,0,0.08)]",
         className
       )}
     >
-      <nav className="grid grid-cols-4 items-center justify-around px-2 h-14" aria-label="Mobile Navigation">
+      <nav className="grid grid-cols-4 items-center justify-around px-3 h-16" aria-label="Mobile Navigation">
         {/* 1. Home */}
         <Link
           href="/"
-          className={cn(
-            "flex flex-col items-center justify-center gap-1 py-1 px-2 rounded-xl transition-all duration-200 active:scale-95",
-            isHome
-              ? "text-[var(--signal-ink)] font-semibold"
-              : "text-[var(--ink-2)] hover:text-[var(--ink)] font-medium"
-          )}
+          className="flex flex-col items-center justify-center gap-0.5 py-2 px-2 transition-colors active:scale-95"
         >
-          <div className={cn("relative p-1 rounded-full transition-colors", isHome && "bg-[var(--signal-wash)]")}>
-            <Home className={cn("h-5 w-5", isHome && "stroke-[2.25px]")} />
-          </div>
-          <span className="text-[10px] tracking-tight leading-none">Home</span>
+          <Home
+            className={cn(
+              "h-[1.125rem] w-[1.125rem] transition-colors",
+              isHome ? "text-[var(--signal-ink)]" : "text-[var(--ink-2)]"
+            )}
+            strokeWidth={isHome ? 2.5 : 1.75}
+          />
+          <span
+            className={cn(
+              "text-[10px] tracking-tight leading-none transition-colors",
+              isHome ? "text-[var(--signal-ink)] font-semibold" : "text-[var(--ink-2)]"
+            )}
+          >
+            Home
+          </span>
         </Link>
 
         {/* 2. Categories */}
         <Link
           href="/categories"
-          className={cn(
-            "flex flex-col items-center justify-center gap-1 py-1 px-2 rounded-xl transition-all duration-200 active:scale-95",
-            isCategories
-              ? "text-[var(--signal-ink)] font-semibold"
-              : "text-[var(--ink-2)] hover:text-[var(--ink)] font-medium"
-          )}
+          className="flex flex-col items-center justify-center gap-0.5 py-2 px-2 transition-colors active:scale-95"
         >
-          <div className={cn("relative p-1 rounded-full transition-colors", isCategories && "bg-[var(--signal-wash)]")}>
-            <LayoutGrid className={cn("h-5 w-5", isCategories && "stroke-[2.25px]")} />
-          </div>
-          <span className="text-[10px] tracking-tight leading-none">Categories</span>
+          <LayoutGrid
+            className={cn(
+              "h-[1.125rem] w-[1.125rem] transition-colors",
+              isCategories ? "text-[var(--signal-ink)]" : "text-[var(--ink-2)]"
+            )}
+            strokeWidth={isCategories ? 2.5 : 1.75}
+          />
+          <span
+            className={cn(
+              "text-[10px] tracking-tight leading-none transition-colors",
+              isCategories ? "text-[var(--signal-ink)] font-semibold" : "text-[var(--ink-2)]"
+            )}
+          >
+            Browse
+          </span>
         </Link>
 
         {/* 3. Cart */}
@@ -136,38 +148,50 @@ export function MobileBottomNav({ className }: BottomNavProps) {
               router.push("/cart")
             }
           }}
-          className={cn(
-            "flex flex-col items-center justify-center gap-1 py-1 px-2 rounded-xl transition-all duration-200 active:scale-95",
-            isCart
-              ? "text-[var(--signal-ink)] font-semibold"
-              : "text-[var(--ink-2)] hover:text-[var(--ink)] font-medium"
-          )}
+          className="relative flex flex-col items-center justify-center gap-0.5 py-2 px-2 transition-colors active:scale-95"
         >
-          <div className={cn("relative p-1 rounded-full transition-colors", isCart && "bg-[var(--signal-wash)]")}>
-            <ShoppingBag className={cn("h-5 w-5", isCart && "stroke-[2.25px]")} />
-            {cartCount > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-[var(--brand-green)] text-white text-[10px] font-bold flex items-center justify-center tabular-nums shadow-sm">
-                {cartCount > 99 ? "99+" : cartCount}
-              </span>
+          <ShoppingBag
+            className={cn(
+              "h-[1.125rem] w-[1.125rem] transition-colors",
+              isCart ? "text-[var(--signal-ink)]" : "text-[var(--ink-2)]"
             )}
-          </div>
-          <span className="text-[10px] tracking-tight leading-none">Cart</span>
+            strokeWidth={isCart ? 2.5 : 1.75}
+          />
+          {cartCount > 0 && (
+            <span className="absolute top-0.5 right-[calc(50%-1.1rem)] min-w-[18px] h-[18px] px-1 rounded-full bg-[var(--brand-green)] text-white text-[10px] font-bold flex items-center justify-center tabular-nums shadow-md animate-in fade-in zoom-in duration-300">
+              {cartCount > 99 ? "99+" : cartCount}
+            </span>
+          )}
+          <span
+            className={cn(
+              "text-[10px] tracking-tight leading-none transition-colors",
+              isCart ? "text-[var(--signal-ink)] font-semibold" : "text-[var(--ink-2)]"
+            )}
+          >
+            Cart
+          </span>
         </button>
 
         {/* 4. Profile / Account */}
         <Link
           href={user ? "/account" : "/auth/login"}
-          className={cn(
-            "flex flex-col items-center justify-center gap-1 py-1 px-2 rounded-xl transition-all duration-200 active:scale-95",
-            isAccount
-              ? "text-[var(--signal-ink)] font-semibold"
-              : "text-[var(--ink-2)] hover:text-[var(--ink)] font-medium"
-          )}
+          className="flex flex-col items-center justify-center gap-0.5 py-2 px-2 transition-colors active:scale-95"
         >
-          <div className={cn("relative p-1 rounded-full transition-colors", isAccount && "bg-[var(--signal-wash)]")}>
-            <User className={cn("h-5 w-5", isAccount && "stroke-[2.25px]")} />
-          </div>
-          <span className="text-[10px] tracking-tight leading-none">{user ? "Profile" : "Account"}</span>
+          <User
+            className={cn(
+              "h-[1.125rem] w-[1.125rem] transition-colors",
+              isAccount ? "text-[var(--signal-ink)]" : "text-[var(--ink-2)]"
+            )}
+            strokeWidth={isAccount ? 2.5 : 1.75}
+          />
+          <span
+            className={cn(
+              "text-[10px] tracking-tight leading-none transition-colors",
+              isAccount ? "text-[var(--signal-ink)] font-semibold" : "text-[var(--ink-2)]"
+            )}
+          >
+            Account
+          </span>
         </Link>
       </nav>
     </div>

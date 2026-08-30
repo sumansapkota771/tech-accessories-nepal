@@ -128,13 +128,13 @@ export function ProductDetails({ product, reviews, canReview, hasExistingReview,
 
   return (
     <>
-      <div className="shell py-8 lg:py-14">
-        <div className="grid lg:grid-cols-12 gap-10 lg:gap-16 items-start">
+      <div className="shell pt-10 lg:pt-16 pb-28 md:pb-16">
+        <div className="grid lg:grid-cols-12 gap-8 lg:gap-16 items-start">
           {/* Left Column: Product Gallery */}
           <div className="lg:col-span-7 space-y-4">
             <div
               ref={imageContainerRef}
-              className="relative aspect-[4/5] sm:aspect-square w-full rounded-sm overflow-hidden bg-[var(--paper-sunk)] border border-[var(--rule)] cursor-crosshair group"
+              className="relative aspect-[4/5] sm:aspect-square w-full rounded-sm overflow-hidden bg-[var(--paper-sunk)] border border-[var(--rule)] cursor-zoom-in group"
               onMouseMove={handleMouseMove}
               onMouseEnter={() => setIsZooming(true)}
               onMouseLeave={() => setIsZooming(false)}
@@ -145,11 +145,11 @@ export function ProductDetails({ product, reviews, canReview, hasExistingReview,
                 fill
                 priority
                 sizes="(min-width: 1024px) 55vw, 100vw"
-                className="object-cover transition-transform duration-200"
+                className="object-cover transition-all duration-300"
                 style={
                   isZooming
                     ? {
-                        transform: "scale(1.8)",
+                        transform: "scale(2)",
                         transformOrigin: `${zoomPosition.x}% ${zoomPosition.y}%`,
                       }
                     : undefined
@@ -157,23 +157,28 @@ export function ProductDetails({ product, reviews, canReview, hasExistingReview,
               />
               {discountPercentage > 0 && (
                 <div className="absolute top-4 left-4 z-10">
-                  <span className="px-2.5 py-1 bg-[var(--signal)] text-white text-xs font-bold uppercase tracking-wider rounded-sm shadow-sm">
-                    -{discountPercentage}%
+                  <span className="px-2.5 py-1.5 bg-[var(--signal)] text-white text-[0.6875rem] font-bold uppercase tracking-[0.08em] rounded-sm shadow-md">
+                    -{discountPercentage}% OFF
                   </span>
+                </div>
+              )}
+              {isZooming && (
+                <div className="absolute bottom-4 right-4 hidden sm:block px-3 py-1.5 bg-[var(--paper)]/90 backdrop-blur-sm border border-[var(--rule)] rounded-sm text-[0.6875rem] text-[var(--ink-2)] font-medium">
+                  Hover to zoom
                 </div>
               )}
             </div>
 
             {images.length > 1 && (
-              <div className="flex gap-3 overflow-x-auto pb-2 pt-1">
+              <div className="flex gap-3 overflow-x-auto pb-2 pt-1 scrollbar-thin">
                 {images.map((image, index) => (
                   <button
                     key={index}
                     onClick={() => setSelectedImage(index)}
                     className={`relative w-20 h-20 rounded-sm overflow-hidden border-2 shrink-0 transition-all bg-[var(--paper-sunk)] ${
                       selectedImage === index
-                        ? "border-[var(--ink)] ring-1 ring-[var(--ink)]"
-                        : "border-[var(--rule)] opacity-70 hover:opacity-100 hover:border-[var(--rule-strong)]"
+                        ? "border-[var(--signal)] ring-2 ring-[var(--signal)]/20 scale-105"
+                        : "border-[var(--rule)] opacity-70 hover:opacity-100 hover:border-[var(--rule-strong)] hover:scale-105"
                     }`}
                   >
                     <Image
@@ -192,24 +197,24 @@ export function ProductDetails({ product, reviews, canReview, hasExistingReview,
           {/* Right Column: Sticky Product Purchase Details */}
           <div className="lg:col-span-5 space-y-6 lg:sticky lg:top-24">
             {/* Category, Brand, & Vendor */}
-            <div className="space-y-2">
-              <div className="flex items-center justify-between gap-2">
+            <div className="space-y-3">
+              <div className="flex items-center justify-between gap-3">
                 {product.categories && (
                   <Link
                     href={`/categories/${product.categories.id}`}
-                    className="t-label text-[var(--signal-ink)] hover:underline"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-[var(--paper-sunk)] border border-[var(--rule)] hover:border-[var(--signal)] text-[0.75rem] font-semibold text-[var(--signal-ink)] transition-colors"
                   >
                     {product.categories.name}
                   </Link>
                 )}
                 {product.brand && (
-                  <span className="t-meta text-[var(--ink-3)] uppercase tracking-wider font-semibold">
+                  <span className="text-[0.6875rem] text-[var(--ink-3)] uppercase tracking-[0.08em] font-bold">
                     {product.brand}
                   </span>
                 )}
               </div>
 
-              <h1 className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold tracking-[-0.03em] text-[var(--ink)] leading-tight">
+              <h1 className="font-display text-[clamp(1.75rem,4vw,2.5rem)] font-bold tracking-[-0.03em] text-[var(--ink)] leading-[1.05]">
                 {product.name}
               </h1>
 
@@ -251,18 +256,18 @@ export function ProductDetails({ product, reviews, canReview, hasExistingReview,
             </div>
 
             {/* Price Area */}
-            <div className="p-4 sm:p-5 rounded-sm bg-[var(--paper-sunk)] border border-[var(--rule)] space-y-2">
+            <div className="p-5 sm:p-6 rounded-sm bg-[var(--paper-sunk)] border border-[var(--rule)] space-y-3">
               <div className="flex items-baseline gap-3">
-                <span className="font-display text-3xl font-bold text-[var(--ink)]">
+                <span className="font-display text-[clamp(2rem,5vw,3rem)] font-bold text-[var(--ink)] tracking-tight">
                   Rs. {product.price.toLocaleString()}
                 </span>
                 {product.original_price && product.original_price > product.price && (
-                  <span className="text-base text-[var(--ink-3)] line-through">
+                  <span className="text-lg text-[var(--ink-3)] line-through">
                     Rs. {product.original_price.toLocaleString()}
                   </span>
                 )}
               </div>
-              <p className="t-meta text-[var(--ink-2)]">
+              <p className="text-[0.8125rem] text-[var(--ink-2)] leading-relaxed">
                 Inclusive of all taxes. Free express shipping on orders over Rs. 5,000.
               </p>
             </div>
@@ -325,7 +330,7 @@ export function ProductDetails({ product, reviews, canReview, hasExistingReview,
                 onClick={addToCart}
                 disabled={isLoading || product.stock_quantity === 0}
                 variant="signal"
-                className="flex-1 h-12 text-sm font-semibold tracking-wide"
+                className="flex-1 h-12 text-sm font-semibold tracking-wide shadow-sm hover:shadow-md transition-all hover:scale-[1.01] active:scale-100"
                 size="lg"
               >
                 {product.stock_quantity === 0 ? (
@@ -333,7 +338,7 @@ export function ProductDetails({ product, reviews, canReview, hasExistingReview,
                 ) : addedToCart ? (
                   <>
                     <CheckCircle className="h-4 w-4 mr-2" />
-                    Added to Your Bag
+                    Added to Cart
                   </>
                 ) : (
                   <>
@@ -345,49 +350,49 @@ export function ProductDetails({ product, reviews, canReview, hasExistingReview,
               <WishlistButton
                 productId={product.id}
                 variant="outline"
-                className="h-12 w-12 rounded-sm border-[var(--rule)] hover:border-[var(--ink)]"
+                className="h-12 w-12 rounded-sm border-[var(--rule)] hover:border-[var(--signal)] hover:bg-[var(--signal-wash)] transition-all"
               />
             </div>
 
             {/* Delivery & Trust Matrix */}
             <div className="grid grid-cols-2 gap-3 pt-3">
-              <div className="p-3.5 rounded-sm bg-[var(--paper-sunk)] border border-[var(--rule)] space-y-1">
-                <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[var(--ink)]">
-                  <Truck className="h-3.5 w-3.5 text-[var(--signal)]" />
+              <div className="p-4 rounded-sm bg-[var(--paper-sunk)] border border-[var(--rule)] space-y-1.5 hover:border-[var(--rule-strong)] transition-colors">
+                <div className="flex items-center gap-2 text-[0.6875rem] font-bold uppercase tracking-[0.08em] text-[var(--ink)]">
+                  <Truck className="h-4 w-4 text-[var(--signal)]" strokeWidth={2} />
                   <span>Delivery</span>
                 </div>
-                <p className="t-meta text-[var(--ink-2)]">
+                <p className="text-[0.75rem] text-[var(--ink-2)] leading-snug">
                   Kathmandu: 1-2 Days<br />Nationwide: 2-4 Days
                 </p>
               </div>
 
-              <div className="p-3.5 rounded-sm bg-[var(--paper-sunk)] border border-[var(--rule)] space-y-1">
-                <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[var(--ink)]">
-                  <Shield className="h-3.5 w-3.5 text-[var(--brand-green)]" />
+              <div className="p-4 rounded-sm bg-[var(--paper-sunk)] border border-[var(--rule)] space-y-1.5 hover:border-[var(--rule-strong)] transition-colors">
+                <div className="flex items-center gap-2 text-[0.6875rem] font-bold uppercase tracking-[0.08em] text-[var(--ink)]">
+                  <Shield className="h-4 w-4 text-[var(--brand-green)]" strokeWidth={2} />
                   <span>Warranty</span>
                 </div>
-                <p className="t-meta text-[var(--ink-2)]">
-                  {product.warranty || "Official 6-month distributor warranty"}
+                <p className="text-[0.75rem] text-[var(--ink-2)] leading-snug">
+                  {product.warranty || "Official 6-month warranty"}
                 </p>
               </div>
 
-              <div className="p-3.5 rounded-sm bg-[var(--paper-sunk)] border border-[var(--rule)] space-y-1">
-                <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[var(--ink)]">
-                  <RotateCcw className="h-3.5 w-3.5 text-[var(--ink)]" />
-                  <span>7-Day Return</span>
+              <div className="p-4 rounded-sm bg-[var(--paper-sunk)] border border-[var(--rule)] space-y-1.5 hover:border-[var(--rule-strong)] transition-colors">
+                <div className="flex items-center gap-2 text-[0.6875rem] font-bold uppercase tracking-[0.08em] text-[var(--ink)]">
+                  <RotateCcw className="h-4 w-4 text-[var(--ink)]" strokeWidth={2} />
+                  <span>Returns</span>
                 </div>
-                <p className="t-meta text-[var(--ink-2)]">
-                  Hassle-free replacement window
+                <p className="text-[0.75rem] text-[var(--ink-2)] leading-snug">
+                  7-Day return window
                 </p>
               </div>
 
-              <div className="p-3.5 rounded-sm bg-[var(--paper-sunk)] border border-[var(--rule)] space-y-1">
-                <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[var(--ink)]">
-                  <CheckCircle className="h-3.5 w-3.5 text-[var(--ink)]" />
-                  <span>Authenticity</span>
+              <div className="p-4 rounded-sm bg-[var(--paper-sunk)] border border-[var(--rule)] space-y-1.5 hover:border-[var(--rule-strong)] transition-colors">
+                <div className="flex items-center gap-2 text-[0.6875rem] font-bold uppercase tracking-[0.08em] text-[var(--ink)]">
+                  <CheckCircle className="h-4 w-4 text-[var(--ink)]" strokeWidth={2} />
+                  <span>Authentic</span>
                 </div>
-                <p className="t-meta text-[var(--ink-2)]">
-                  100% Certified Genuine Gear
+                <p className="text-[0.75rem] text-[var(--ink-2)] leading-snug">
+                  100% Certified genuine
                 </p>
               </div>
             </div>
@@ -395,26 +400,26 @@ export function ProductDetails({ product, reviews, canReview, hasExistingReview,
         </div>
 
         {/* Detailed Tabs: Specifications, Reviews, Shipping */}
-        <div className="mt-16 lg:mt-24 pt-12 border-t border-[var(--rule)]">
+        <div className="mt-12 lg:mt-28 pt-12 lg:pt-16 border-t border-[var(--rule)]">
           <Tabs defaultValue="specifications" className="w-full">
-            <TabsList className="flex border-b border-[var(--rule)] bg-transparent p-0 gap-8 h-auto">
+            <TabsList className="flex border-b border-[var(--rule)] bg-transparent p-0 gap-6 lg:gap-10 h-auto mb-8">
               <TabsTrigger
                 value="specifications"
-                className="pb-3 text-sm font-semibold rounded-none border-b-2 border-transparent data-[state=active]:border-[var(--ink)] data-[state=active]:bg-transparent data-[state=active]:text-[var(--ink)] text-[var(--ink-3)]"
+                className="pb-4 text-[0.875rem] font-semibold rounded-none border-b-2 border-transparent data-[state=active]:border-[var(--signal)] data-[state=active]:bg-transparent data-[state=active]:text-[var(--ink)] text-[var(--ink-3)] hover:text-[var(--ink-2)] transition-colors"
               >
-                Technical Specifications
+                Specifications
               </TabsTrigger>
               <TabsTrigger
                 value="reviews"
-                className="pb-3 text-sm font-semibold rounded-none border-b-2 border-transparent data-[state=active]:border-[var(--ink)] data-[state=active]:bg-transparent data-[state=active]:text-[var(--ink)] text-[var(--ink-3)]"
+                className="pb-4 text-[0.875rem] font-semibold rounded-none border-b-2 border-transparent data-[state=active]:border-[var(--signal)] data-[state=active]:bg-transparent data-[state=active]:text-[var(--ink)] text-[var(--ink-3)] hover:text-[var(--ink-2)] transition-colors"
               >
-                Community Reviews {reviewCount > 0 ? `(${reviewCount})` : ""}
+                Reviews {reviewCount > 0 ? `(${reviewCount})` : ""}
               </TabsTrigger>
               <TabsTrigger
                 value="shipping"
-                className="pb-3 text-sm font-semibold rounded-none border-b-2 border-transparent data-[state=active]:border-[var(--ink)] data-[state=active]:bg-transparent data-[state=active]:text-[var(--ink)] text-[var(--ink-3)]"
+                className="pb-4 text-[0.875rem] font-semibold rounded-none border-b-2 border-transparent data-[state=active]:border-[var(--signal)] data-[state=active]:bg-transparent data-[state=active]:text-[var(--ink)] text-[var(--ink-3)] hover:text-[var(--ink-2)] transition-colors"
               >
-                Delivery & Policies
+                Delivery
               </TabsTrigger>
             </TabsList>
 
@@ -494,9 +499,9 @@ export function ProductDetails({ product, reviews, canReview, hasExistingReview,
         </div>
       </div>
 
-      {/* Mobile Sticky Add-to-Cart Bar */}
+      {/* Mobile Sticky Add-to-Cart Bar — raised above the mobile bottom nav */}
       {product.stock_quantity > 0 && (
-        <div className="fixed bottom-0 left-0 right-0 z-40 bg-[var(--paper)]/95 backdrop-blur border-t border-[var(--rule)] p-4 lg:hidden safe-area-bottom">
+        <div className="fixed bottom-[4.5rem] md:bottom-0 left-0 right-0 z-40 bg-[var(--paper)]/95 backdrop-blur border-t border-[var(--rule)] p-4 lg:hidden safe-area-bottom">
           <div className="flex items-center gap-4">
             <div className="flex-1 min-w-0">
               <p className="font-display text-lg font-bold text-[var(--ink)]">Rs. {product.price.toLocaleString()}</p>
@@ -511,7 +516,7 @@ export function ProductDetails({ product, reviews, canReview, hasExistingReview,
               disabled={isLoading}
               variant="signal"
               size="lg"
-              className="h-11 px-6 font-semibold"
+              className="flex-1 sm:flex-none h-11 px-6 font-semibold"
             >
               <ShoppingCart className="h-4 w-4 mr-2" />
               {addedToCart ? "Added" : "Add to Cart"}

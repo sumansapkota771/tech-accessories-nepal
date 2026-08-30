@@ -152,7 +152,7 @@ export default async function BlogPostPage({
                 {post.title}
               </h1>
 
-              <div className="flex items-center gap-4 text-sm text-muted-foreground">
+              <div className="flex items-center gap-x-4 gap-y-2 text-sm text-muted-foreground flex-wrap">
                 {post.author && (
                   <div className="flex items-center gap-2">
                     {post.author.avatar_url && (

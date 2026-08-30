@@ -239,13 +239,13 @@ export function CtaStatsManager() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-1">
         <div>
-          <h2 className="text-xl font-bold flex items-center gap-2">
-            <Zap className="h-5 w-5 text-primary" />
-            CTA Banner & Animated Statistics
+          <h2 className="text-xl font-bold tracking-[-0.02em] flex items-center gap-2">
+            <Zap className="h-5 w-5 text-[var(--signal)]" />
+            CTA Banner &amp; Animated Statistics
           </h2>
-          <p className="text-sm text-muted-foreground">
+          <p className="mt-1 text-sm text-muted-foreground">
             Manage bottom promotional call-to-action banner and numerical platform counters.
           </p>
         </div>
@@ -267,7 +267,7 @@ export function CtaStatsManager() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Zap className="h-4 w-4 text-primary" />
+              <Zap className="h-4 w-4 text-[var(--signal)]" />
               Modern CTA Banner
             </CardTitle>
             <CardDescription>Hero call-to-action block before the footer</CardDescription>
@@ -364,7 +364,7 @@ export function CtaStatsManager() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <BarChart3 className="h-4 w-4 text-primary" />
+              <BarChart3 className="h-4 w-4 text-[var(--signal)]" />
               Animated Milestone Statistics
             </CardTitle>
             <CardDescription>Counters celebrating orders, products, and customer satisfaction</CardDescription>
@@ -391,7 +391,7 @@ export function CtaStatsManager() {
               <Label>Milestone Counters</Label>
               <div className="grid sm:grid-cols-2 gap-3">
                 {stats.metadata.statistics.map((st, idx) => (
-                  <div key={idx} className="p-3 border rounded-lg bg-card/60 space-y-2">
+                  <div key={idx} className="p-4 border border-[var(--rule)] rounded-sm bg-muted/40 space-y-3">
                     <div>
                       <Label className="text-xs">Counter Label</Label>
                       <Input

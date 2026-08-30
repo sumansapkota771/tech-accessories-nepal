@@ -27,15 +27,15 @@ export async function AccountOverview({ user }: AccountOverviewProps) {
   return (
     <div className="space-y-8">
       {/* Welcome Banner */}
-      <div className="p-6 rounded-sm border border-[var(--rule)] bg-[var(--paper-raised)] flex items-center gap-5">
-        <div className="h-14 w-14 rounded-sm bg-[var(--signal-wash)] border border-[var(--rule)] flex items-center justify-center shrink-0">
-          <User className="h-7 w-7 text-[var(--signal)]" strokeWidth={1.5} />
+      <div className="p-4 sm:p-6 rounded-sm border border-[var(--rule)] bg-[var(--paper-raised)] flex items-center gap-4 sm:gap-5">
+        <div className="h-12 w-12 sm:h-14 sm:w-14 rounded-sm bg-[var(--signal-wash)] border border-[var(--rule)] flex items-center justify-center shrink-0">
+          <User className="h-6 w-6 sm:h-7 sm:w-7 text-[var(--signal)]" strokeWidth={1.5} />
         </div>
-        <div>
-          <h2 className="font-display text-2xl font-bold text-[var(--ink)] tracking-[-0.02em]">
+        <div className="min-w-0 flex-1">
+          <h2 className="font-display text-xl sm:text-2xl font-bold text-[var(--ink)] tracking-[-0.02em] break-words">
             Welcome back, {displayName}
           </h2>
-          <p className="t-meta text-[var(--ink-3)] mt-0.5">{user.email}</p>
+          <p className="t-meta text-[var(--ink-3)] mt-0.5 truncate">{user.email}</p>
         </div>
       </div>
 
@@ -67,18 +67,19 @@ export async function AccountOverview({ user }: AccountOverviewProps) {
           <Link
             key={stat.label}
             href={stat.href}
-            className="group p-5 rounded-sm border border-[var(--rule)] bg-[var(--paper-sunk)] hover:border-[var(--rule-strong)] hover:bg-[var(--paper-raised)] transition-all"
+            className="group flex items-center gap-4 p-4 sm:p-5 rounded-sm border border-[var(--rule)] bg-[var(--paper-sunk)] hover:border-[var(--rule-strong)] hover:bg-[var(--paper-raised)] transition-all"
           >
-            <div className="flex items-start justify-between mb-3">
+            <div className="flex items-center justify-center h-11 w-11 shrink-0 rounded-sm bg-[var(--paper-raised)] border border-[var(--rule)]">
               <stat.icon
                 className="h-5 w-5 text-[var(--ink-3)] group-hover:text-[var(--signal)] transition-colors"
                 strokeWidth={1.5}
               />
-              <ArrowRight className="h-4 w-4 text-[var(--rule-strong)] group-hover:text-[var(--ink-2)] transition-all group-hover:translate-x-0.5" strokeWidth={1.5} />
             </div>
-            <p className="font-display text-3xl font-bold text-[var(--ink)] tabular-nums">{stat.value}</p>
-            <p className="t-label font-semibold text-[var(--ink)] mt-1">{stat.label}</p>
-            <p className="t-meta text-[var(--ink-3)]">{stat.desc}</p>
+            <div className="min-w-0 flex-1">
+              <p className="font-display text-2xl sm:text-3xl font-bold text-[var(--ink)] tabular-nums leading-none">{stat.value}</p>
+              <p className="t-label font-semibold text-[var(--ink)] mt-1.5">{stat.label}</p>
+            </div>
+            <ArrowRight className="h-4 w-4 text-[var(--rule-strong)] group-hover:text-[var(--ink-2)] shrink-0 transition-all group-hover:translate-x-0.5" strokeWidth={1.5} />
           </Link>
         ))}
       </div>

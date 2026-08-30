@@ -40,13 +40,13 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
     <div className="min-h-screen flex flex-col bg-[var(--paper)] text-[var(--ink)]">
       <Header />
       <main className="flex-1">
-        <div className="shell py-12 lg:py-16">
+        <div className="shell pt-8 lg:pt-16 pb-16 md:pb-16">
           <div className="mb-10 pb-8 border-b border-[var(--rule)]">
             <p className="t-label text-[var(--signal-ink)] mb-2">Catalogue Index</p>
             <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-[-0.03em] text-[var(--ink)] mb-3">
               {params.search ? `Search: "${params.search}"` : "All Accessories"}
             </h1>
-            <p className="t-body text-base lg:text-lg text-[var(--ink-2)] max-w-2xl">
+            <p className="t-body text-base lg:text-lg text-[var(--ink-2)] max-w-2xl hidden sm:block">
               {params.search
                 ? `Showing curated results for query "${params.search}" across all categories.`
                 : "Engineered hardware, certified cables, premium audio, and device accessories with nationwide delivery."}
@@ -55,8 +55,10 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
 
           <div className="grid lg:grid-cols-12 gap-8 lg:gap-12 items-start">
             {/* Filters Sidebar */}
-            <div className="lg:col-span-3 lg:sticky lg:top-24">
-              <ProductsFilters />
+            <div className="lg:col-span-3 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto lg:pr-1">
+              <Suspense fallback={null}>
+                <ProductsFilters />
+              </Suspense>
             </div>
 
             {/* Products Grid */}

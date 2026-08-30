@@ -126,7 +126,7 @@ export async function ProductsGrid({ searchParams }: ProductsGridProps) {
     <div className="space-y-6">
       {/* Results Header */}
       <div className="space-y-3 pb-4 border-b border-[var(--rule)]">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
           <p className="t-meta text-[var(--ink-2)]">
             Showing <span className="font-semibold text-[var(--ink)]">{products?.length || 0}</span> of{" "}
             <span className="font-semibold text-[var(--ink)]">{count || 0}</span> items
@@ -138,7 +138,7 @@ export async function ProductsGrid({ searchParams }: ProductsGridProps) {
 
       {/* Products Grid */}
       {productsWithRatings && productsWithRatings.length > 0 ? (
-        <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-x-4 sm:gap-x-6 gap-y-10 sm:gap-y-12">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-4 sm:gap-x-5 gap-y-10 sm:gap-y-12">
           {productsWithRatings.map((product: Product) => (
             <ProductCard key={product.id} product={product} />
           ))}

@@ -48,7 +48,7 @@ export function MobileAppQuickNav({ categories = [] }: { categories?: any[] }) {
             return (
               <Link
                 key={cat.id || i}
-                href={`/categories/${cat.id || ""}`}
+                href={`/products?category=${cat.id || ""}`}
                 className="flex-shrink-0 snap-start flex flex-col items-center gap-1.5 w-[76px] text-center group active:scale-95 transition-transform"
               >
                 <div className="w-14 h-14 rounded-2xl bg-[var(--paper)] border border-[var(--rule)] shadow-sm flex items-center justify-center relative overflow-hidden group-hover:border-[var(--signal)]/40 transition-colors">

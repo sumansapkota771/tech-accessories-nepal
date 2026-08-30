@@ -1,9 +1,6 @@
-"use client"
-
-import { motion } from "framer-motion"
 import Link from "next/link"
+import { ArrowRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { ArrowRight, Sparkles } from "lucide-react"
 
 interface ModernCTAProps {
   badge?: string
@@ -17,137 +14,90 @@ interface ModernCTAProps {
 }
 
 const DEFAULT_TRUST_POINTS = [
-  "Free Delivery over Rs. 2000",
-  "Cash on Delivery Available",
-  "Manufacturer Warranty",
+  "Free delivery over Rs. 5,000",
+  "Cash on delivery, all 77 districts",
+  "Manufacturer warranty on every order",
 ]
 
 export function ModernCTA({
-  badge = "Start Shopping Today",
-  title = "Ready to Upgrade Your Tech Experience?",
-  description = "Browse our collection of premium tech accessories, all backed by warranty and fast delivery across Nepal.",
-  primaryCtaText = "Shop Now",
-  primaryCtaUrl = "/products",
-  secondaryCtaText = "Browse Categories",
-  secondaryCtaUrl = "/categories",
-  trustPoints = DEFAULT_TRUST_POINTS,
+  title,
+  description,
+  primaryCtaText,
+  primaryCtaUrl,
+  secondaryCtaText,
+  secondaryCtaUrl,
+  trustPoints,
 }: ModernCTAProps) {
+  const resolvedTitle = title || "Ready to upgrade your setup?"
+  const resolvedDesc = description || "Browse chargers, cables, audio gear and more — shipped from Kathmandu to your door."
+  const resolvedPrimaryText = primaryCtaText || "Shop All Products"
+  const resolvedPrimaryUrl = primaryCtaUrl || "/products"
+  const resolvedSecondaryText = secondaryCtaText || "Browse Categories"
+  const resolvedSecondaryUrl = secondaryCtaUrl || "/categories"
   const points = trustPoints && trustPoints.length > 0 ? trustPoints : DEFAULT_TRUST_POINTS
 
   return (
-    <section className="py-20 lg:py-32 relative overflow-hidden">
-      {/* Animated Gradient Background */}
-      <div className="absolute inset-0 bg-gradient-to-br from-[var(--signal)] via-[var(--signal)]/90 to-[var(--brand-green)]">
-        <motion.div
-          className="absolute inset-0"
-          animate={{
-            backgroundPosition: ["0% 0%", "100% 100%"],
-          }}
-          transition={{
-            duration: 20,
-            repeat: Infinity,
-            repeatType: "reverse",
-            ease: "linear",
-          }}
-          style={{
-            backgroundImage: "url(\"data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E\")",
-            backgroundSize: "60px 60px",
-          }}
-        />
-      </div>
+    <section className="relative bg-[var(--ink)] border-t border-[var(--ink)] overflow-hidden">
+      {/* Subtle background pattern for depth */}
+      <div className="absolute inset-0 opacity-[0.03]" style={{
+        backgroundImage: 'radial-gradient(circle at 1px 1px, rgb(255 255 255 / 1) 1px, transparent 0)',
+        backgroundSize: '32px 32px'
+      }} />
 
-      <div className="shell relative z-10">
-        <div className="max-w-4xl mx-auto text-center space-y-8">
-          {/* Badge */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/20 backdrop-blur-md border border-white/30"
-          >
-            <Sparkles className="h-4 w-4 text-white" />
-            <span className="text-sm font-medium text-white">
-              {badge}
-            </span>
-          </motion.div>
+      <div className="shell py-24 lg:py-32 relative z-10">
+        <div className="grid lg:grid-cols-12 gap-12 lg:gap-20 items-center">
 
-          {/* Heading */}
-          <motion.h2
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.1 }}
-            className="font-display text-4xl sm:text-5xl lg:text-7xl font-bold tracking-[-0.04em] text-white leading-tight"
-          >
-            {title}
-          </motion.h2>
+          {/* Left — headline with enhanced typography */}
+          <div className="lg:col-span-7 space-y-6">
+            <h2 className="font-display text-[var(--paper)] text-[clamp(2rem,5vw,3.5rem)] font-bold tracking-[-0.035em] leading-[1.02]">
+              {resolvedTitle}
+            </h2>
+            <p className="text-[var(--paper)]/70 text-[clamp(1rem,1.5vw,1.1875rem)] leading-relaxed max-w-xl">
+              {resolvedDesc}
+            </p>
+          </div>
 
-          {/* Description */}
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="text-lg lg:text-xl text-white/90 max-w-2xl mx-auto leading-relaxed"
-          >
-            {description}
-          </motion.p>
-
-          {/* CTA Buttons */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.3 }}
-            className="flex flex-col sm:flex-row gap-4 justify-center pt-4"
-          >
-            <Button
-              size="lg"
-              asChild
-              className="group bg-white text-[var(--signal)] hover:bg-white/90 text-base font-semibold px-8"
-            >
-              <Link href={primaryCtaUrl} className="inline-flex items-center gap-2">
-                {primaryCtaText}
-                <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
-              </Link>
-            </Button>
-
-            {secondaryCtaText && (
+          {/* Right — actions + trust facts with refined layout */}
+          <div className="lg:col-span-5 flex flex-col gap-10">
+            <div className="flex flex-col gap-3">
               <Button
-                size="lg"
-                variant="outline"
                 asChild
-                className="bg-transparent border-2 border-white text-white hover:bg-white/10 text-base font-semibold px-8"
+                size="lg"
+                className="group relative bg-[var(--paper)] text-[var(--ink)] hover:bg-[var(--signal)] hover:text-white transition-all duration-300 font-semibold shadow-lg hover:shadow-xl hover:scale-[1.02] active:scale-100"
               >
-                <Link href={secondaryCtaUrl}>{secondaryCtaText}</Link>
+                <Link href={resolvedPrimaryUrl} className="inline-flex items-center gap-2.5 justify-center">
+                  {resolvedPrimaryText}
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1.5" strokeWidth={2} />
+                </Link>
               </Button>
-            )}
-          </motion.div>
 
-          {/* Trust Indicators */}
-          {points.length > 0 && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              whileInView={{ opacity: 1 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6, delay: 0.4 }}
-              className="flex flex-wrap justify-center gap-8 pt-8 text-white/80"
-            >
-              {points.map((pt, idx) => (
-                <div key={idx} className="flex items-center gap-2">
-                  <span className="text-2xl">✓</span>
-                  <span className="text-sm">{pt}</span>
-                </div>
+              {resolvedSecondaryText && resolvedSecondaryUrl && (
+                <Button
+                  asChild
+                  size="lg"
+                  variant="ghost"
+                  className="text-[var(--paper)]/70 hover:text-[var(--paper)] hover:bg-[var(--paper)]/10 transition-all duration-300 border border-[var(--paper)]/20 hover:border-[var(--paper)]/40"
+                >
+                  <Link href={resolvedSecondaryUrl}>{resolvedSecondaryText}</Link>
+                </Button>
+              )}
+            </div>
+
+            {/* Trust facts with visual hierarchy */}
+            <ul className="flex flex-col gap-3 border-t border-[var(--paper)]/15 pt-8">
+              {points.map((pt) => (
+                <li key={pt} className="flex items-start gap-3 text-[var(--paper)]/65 text-sm leading-relaxed">
+                  <svg className="shrink-0 mt-0.5 h-4 w-4 text-[var(--brand-green)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                  </svg>
+                  <span>{pt}</span>
+                </li>
               ))}
-            </motion.div>
-          )}
+            </ul>
+          </div>
+
         </div>
       </div>
-
-      {/* Decorative Elements */}
-      <div className="absolute -bottom-32 -left-32 w-64 h-64 bg-white/10 rounded-full blur-3xl" />
-      <div className="absolute -top-32 -right-32 w-64 h-64 bg-white/10 rounded-full blur-3xl" />
     </section>
   )
 }

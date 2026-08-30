@@ -17,7 +17,7 @@ export function ProductsSort() {
 
   return (
     <Select value={currentSort} onValueChange={handleSortChange}>
-      <SelectTrigger className="w-48">
+      <SelectTrigger className="w-full sm:w-48">
         <SelectValue placeholder="Sort by" />
       </SelectTrigger>
       <SelectContent>

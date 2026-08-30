@@ -6,6 +6,11 @@ const nextConfig = {
   typescript: {
     ignoreBuildErrors: false,
   },
+  webpack: (config, { isServer }) => {
+    // Disable persistent disk cache on Windows to prevent chunk race conditions during page data collection
+    config.cache = false
+    return config
+  },
   images: {
     dangerouslyAllowSVG: true,
     remotePatterns: [

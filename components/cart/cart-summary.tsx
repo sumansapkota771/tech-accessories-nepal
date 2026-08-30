@@ -86,10 +86,12 @@ export function CartSummary({ items }: CartSummaryProps) {
   const sellerCount = vendorGroups.size
 
   return (
-    <div className="border border-[var(--rule)] rounded-sm bg-[var(--paper-sunk)] p-5 sm:p-8 lg:sticky lg:top-24">
-      <div className="flex items-center gap-2 mb-6">
-        <ShoppingBag className="h-5 w-5 text-[var(--ink)]" />
-        <h2 className="t-label text-[var(--ink)]">Order Summary</h2>
+    <div className="border border-[var(--rule)] rounded-sm bg-[var(--paper-sunk)] p-6 sm:p-8 lg:sticky lg:top-24">
+      <div className="flex items-center gap-2.5 mb-6 pb-4 border-b border-[var(--rule)]">
+        <div className="h-8 w-8 rounded-sm bg-[var(--paper)] border border-[var(--rule)] flex items-center justify-center">
+          <ShoppingBag className="h-4 w-4 text-[var(--signal)]" />
+        </div>
+        <h2 className="text-[0.9375rem] font-bold text-[var(--ink)] tracking-[-0.01em]">Order Summary</h2>
       </div>
 
       <div className="space-y-6">
@@ -104,8 +106,8 @@ export function CartSummary({ items }: CartSummaryProps) {
         )}
 
         {/* Promo Code */}
-        <div className="space-y-2">
-          <Label htmlFor="promo-code" className="t-meta text-[var(--ink)] font-semibold uppercase tracking-wider">
+        <div className="space-y-2.5">
+          <Label htmlFor="promo-code" className="text-[0.6875rem] text-[var(--ink-2)] font-bold uppercase tracking-[0.08em]">
             Promo Code
           </Label>
           <div className="flex gap-2">
@@ -122,7 +124,7 @@ export function CartSummary({ items }: CartSummaryProps) {
                 }
               }}
               disabled={promoStatus === "success"}
-              className="border-[var(--rule)] bg-[var(--paper)] focus-visible:ring-[var(--ink)]"
+              className="h-10 border-[var(--rule)] bg-[var(--paper)] focus-visible:border-[var(--signal)] transition-colors text-sm"
             />
             {promoStatus === "success" ? (
               <Button
@@ -134,7 +136,7 @@ export function CartSummary({ items }: CartSummaryProps) {
                   setDiscount(0)
                   setPromoMessage("")
                 }}
-                className="border-[var(--rule)] hover:bg-[var(--paper)]"
+                className="h-10 w-10 border-[var(--rule)] hover:border-[var(--critical)] hover:bg-[var(--paper)] transition-colors"
               >
                 <XCircle className="h-4 w-4 text-[var(--critical)]" />
               </Button>
@@ -143,9 +145,9 @@ export function CartSummary({ items }: CartSummaryProps) {
                 variant="outline"
                 onClick={handleApplyPromo}
                 disabled={promoStatus === "loading" || !promoCode.trim()}
-                className="border-[var(--rule)] hover:bg-[var(--paper)]"
+                className="h-10 px-4 border-[var(--rule)] hover:border-[var(--signal)] hover:bg-[var(--paper)] transition-colors disabled:opacity-40"
               >
-                <Tag className="h-4 w-4 text-[var(--ink)]" />
+                Apply
               </Button>
             )}
           </div>
@@ -211,21 +213,25 @@ export function CartSummary({ items }: CartSummaryProps) {
           </p>
         )}
 
-        <div className="pt-2 space-y-4">
-          <Button onClick={handleCheckout} className="w-full h-12 font-semibold text-sm tracking-wide" size="lg" variant="signal">
+        <div className="pt-3 space-y-4">
+          <Button onClick={handleCheckout} className="w-full h-12 font-semibold text-sm tracking-wide shadow-sm hover:shadow-md transition-all hover:scale-[1.01] active:scale-100" size="lg" variant="signal">
             Proceed to Checkout
           </Button>
 
-          <div className="flex flex-col gap-2 items-center text-center">
-            <div className="flex items-center gap-4 text-[var(--ink-3)] pt-2">
-              <div className="flex items-center gap-1">
-                <CheckCircle2 className="h-3.5 w-3.5" />
-                <span className="text-[10px] font-bold uppercase tracking-wider">SSL Secure</span>
+          <div className="flex flex-col gap-3 items-center text-center pt-2">
+            <div className="flex items-center gap-4 text-[var(--ink-3)]">
+              <div className="flex items-center gap-1.5">
+                <svg className="h-3.5 w-3.5 text-[var(--brand-green)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+                <span className="text-[0.6875rem] font-bold uppercase tracking-[0.08em]">SSL Secure</span>
               </div>
-              <div className="w-1 h-1 rounded-full bg-[var(--rule)]" />
-              <div className="flex items-center gap-1">
-                <CheckCircle2 className="h-3.5 w-3.5" />
-                <span className="text-[10px] font-bold uppercase tracking-wider">7-Day Returns</span>
+              <div className="w-1 h-1 rounded-full bg-[var(--rule-strong)]" />
+              <div className="flex items-center gap-1.5">
+                <svg className="h-3.5 w-3.5 text-[var(--brand-green)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+                <span className="text-[0.6875rem] font-bold uppercase tracking-[0.08em]">7-Day Returns</span>
               </div>
             </div>
           </div>

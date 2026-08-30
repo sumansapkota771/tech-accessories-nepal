@@ -203,13 +203,13 @@ export function StandardsManager() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-1">
         <div>
-          <h2 className="text-xl font-bold flex items-center gap-2">
-            <Award className="h-5 w-5 text-primary" />
-            Quality Standards & Showcase Section
+          <h2 className="text-xl font-bold tracking-[-0.02em] flex items-center gap-2">
+            <Award className="h-5 w-5 text-[var(--signal)]" />
+            Quality Standards &amp; Showcase Section
           </h2>
-          <p className="text-sm text-muted-foreground">
+          <p className="mt-1 text-sm text-muted-foreground">
             Manage the split visual showcase section with dynamic image and feature highlights.
           </p>
         </div>
@@ -290,7 +290,7 @@ export function StandardsManager() {
               <CardDescription>Overlaid floating tags on the showcase graphic</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="grid grid-cols-2 gap-4 p-3 border rounded-lg">
+              <div className="grid grid-cols-2 gap-4 p-4 border border-[var(--rule)] rounded-sm bg-muted/40">
                 <div>
                   <Label>Top Badge Value</Label>
                   <Input
@@ -331,7 +331,7 @@ export function StandardsManager() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-4 p-3 border rounded-lg">
+              <div className="grid grid-cols-2 gap-4 p-4 border border-[var(--rule)] rounded-sm bg-muted/40">
                 <div>
                   <Label>Bottom Badge Value</Label>
                   <Input
@@ -387,7 +387,7 @@ export function StandardsManager() {
                 label="Showcase Image (Upload or Paste URL)"
                 value={content.primary_image_url}
                 onChange={(url) => setContent({ ...content, primary_image_url: url })}
-                bucket="public"
+                bucket="images"
                 folder="homepage"
               />
               <div>
@@ -426,7 +426,7 @@ export function StandardsManager() {
             </CardHeader>
             <CardContent className="space-y-3">
               {content.metadata.features.map((feat, idx) => (
-                <div key={idx} className="p-3 border rounded-lg space-y-2 bg-card/60">
+                <div key={idx} className="p-4 border border-[var(--rule)] rounded-sm space-y-3 bg-muted/40">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-semibold text-muted-foreground">
                       Feature #{idx + 1}

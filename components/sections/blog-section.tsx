@@ -1,9 +1,14 @@
 import Link from "next/link"
 import Image from "next/image"
-import { ArrowUpRight, BookOpen } from "lucide-react"
-import { ScrollReveal } from "@/components/ui/scroll-reveal"
+import { ArrowUpRight } from "lucide-react"
 import type { BlogPost } from "@/lib/types"
 import { format } from "date-fns"
+
+const CATEGORY_TAG_COLORS: Record<string, { bg: string; text: string }> = {
+  "Buying Guide": { bg: "bg-purple-500/10 text-purple-600 dark:text-purple-400 dark:bg-purple-500/20", text: "" },
+  "Hardware Insight": { bg: "bg-blue-500/10 text-blue-600 dark:text-blue-400 dark:bg-blue-500/20", text: "" },
+  "Tech Advice": { bg: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 dark:bg-emerald-500/20", text: "" },
+}
 
 export async function BlogSection() {
   let posts: BlogPost[] = []
@@ -43,36 +48,34 @@ export async function BlogSection() {
   const [featuredPost, ...otherPosts] = posts
 
   return (
-    <section className="py-20 lg:py-28 bg-[var(--paper)]">
-      <div className="shell">
-        <ScrollReveal>
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
-            <div>
-              <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[var(--signal-ink)] mb-2">
-                <BookOpen className="h-3.5 w-3.5" />
-                <span>Tech Journal &amp; Guides</span>
-              </div>
-              <h2 className="font-display text-3xl lg:text-4xl font-bold tracking-[-0.03em] text-[var(--ink)]">
-                Latest Insights &amp; Buying Advice
-              </h2>
-            </div>
-            <Link
-              href="/blog"
-              className="group inline-flex items-center gap-1.5 text-sm font-medium text-[var(--ink-2)] hover:text-[var(--ink)] transition-colors"
-            >
-              <span>Read all articles</span>
-              <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" strokeWidth={1.5} />
-            </Link>
+    <section className="border-b border-[var(--rule)] bg-[var(--paper)]">
+      <div className="shell band">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+          <div>
+            <span className="inline-block px-2.5 py-1 text-[0.6875rem] font-bold text-[var(--signal-ink)] uppercase tracking-[0.15em] bg-[var(--signal-wash)] rounded-sm border border-[var(--signal)]/20 mb-3">
+              Tech Journal
+            </span>
+            <h2 className="t-heading text-[var(--ink)]">Buying guides &amp; tech insights</h2>
           </div>
-        </ScrollReveal>
+          <Link
+            href="/blog"
+            className="group inline-flex items-center gap-1.5 t-label text-[var(--signal-ink)] hover:text-[var(--signal)] transition-colors shrink-0 font-semibold"
+          >
+            Read all articles
+            <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" strokeWidth={2} />
+          </Link>
+        </div>
 
-        {/* Editorial Layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+        {/* Editorial Layout with Thin Border Cards & Distinct Color Hierarchy */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
           {/* Main Featured Article (Left 7 Cols) */}
           {featuredPost && (
-            <ScrollReveal className="lg:col-span-7">
-              <Link href={`/blog/${featuredPost.slug}`} className="group block space-y-5">
-                <div className="relative aspect-[16/10] w-full rounded-sm overflow-hidden bg-[var(--paper-sunk)] border border-[var(--rule)]">
+            <div className="lg:col-span-7">
+              <Link
+                href={`/blog/${featuredPost.slug}`}
+                className="group block p-4 sm:p-5 bg-transparent border border-[var(--rule)] rounded-sm hover:border-[var(--signal)]/40 hover:shadow-sm transition-all duration-300 space-y-4"
+              >
+                <div className="relative aspect-[16/10] w-full rounded-sm overflow-hidden bg-transparent">
                   <Image
                     src={featuredPost.cover_image || "/placeholder.svg?height=600&width=900"}
                     alt={featuredPost.cover_alt || featuredPost.title}
@@ -80,44 +83,47 @@ export async function BlogSection() {
                     sizes="(min-width: 1024px) 58vw, 100vw"
                     className="object-cover transition-transform duration-700 ease-[var(--ease-out)] group-hover:scale-105"
                   />
-                  <div className="absolute top-4 left-4 px-3 py-1 bg-[var(--paper)]/90 backdrop-blur-sm border border-[var(--rule)] rounded-sm text-xs font-semibold uppercase tracking-wider text-[var(--ink)]">
-                    Hardware Insight
+                  <div className="absolute top-3 left-3 px-2.5 py-1 bg-blue-500/90 text-white backdrop-blur-sm rounded-sm text-[0.6875rem] font-bold uppercase tracking-wider shadow-sm">
+                    Featured Guide
                   </div>
                 </div>
 
-                <div className="space-y-3">
-                  <div className="flex items-center gap-3 t-meta text-[var(--ink-3)]">
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2 t-meta text-[var(--ink-3)] text-xs">
                     {featuredPost.published_at && (
                       <span>{format(new Date(featuredPost.published_at), "MMM d, yyyy")}</span>
                     )}
                     {featuredPost.author?.name && (
                       <>
-                        <span>·</span>
-                        <span>By {featuredPost.author.name}</span>
+                        <span>&bull;</span>
+                        <span className="font-medium text-[var(--ink-2)]">By {featuredPost.author.name}</span>
                       </>
                     )}
                   </div>
 
-                  <h3 className="font-display text-2xl lg:text-3xl font-bold tracking-[-0.02em] text-[var(--ink)] group-hover:text-[var(--signal-ink)] transition-colors leading-tight">
+                  <h3 className="font-display text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[var(--ink)] group-hover:text-[var(--signal-ink)] transition-colors leading-tight">
                     {featuredPost.title}
                   </h3>
 
                   {featuredPost.excerpt && (
-                    <p className="t-body text-[var(--ink-2)] text-base line-clamp-3 leading-relaxed">
+                    <p className="text-[var(--ink-2)] text-sm line-clamp-2 leading-relaxed">
                       {featuredPost.excerpt}
                     </p>
                   )}
                 </div>
               </Link>
-            </ScrollReveal>
+            </div>
           )}
 
           {/* Secondary Posts Rail (Right 5 Cols) */}
-          <div className="lg:col-span-5 space-y-6 divide-y divide-[var(--rule)]">
+          <div className="lg:col-span-5 space-y-4">
             {otherPosts.map((post, idx) => (
-              <ScrollReveal key={post.id} delay={(idx + 1) * 80} className={idx > 0 ? "pt-6" : ""}>
-                <Link href={`/blog/${post.slug}`} className="group grid grid-cols-12 gap-4 items-center">
-                  <div className="col-span-4 relative aspect-square rounded-sm overflow-hidden bg-[var(--paper-sunk)] border border-[var(--rule)]">
+              <div key={post.id}>
+                <Link
+                  href={`/blog/${post.slug}`}
+                  className="group grid grid-cols-12 gap-3.5 p-3.5 sm:p-4 bg-transparent border border-[var(--rule)] rounded-sm hover:border-[var(--signal)]/40 hover:shadow-sm transition-all duration-300 items-center"
+                >
+                  <div className="col-span-4 relative aspect-square rounded-sm overflow-hidden bg-transparent">
                     <Image
                       src={post.cover_image || "/placeholder.svg?height=200&width=200"}
                       alt={post.cover_alt || post.title}
@@ -128,20 +134,20 @@ export async function BlogSection() {
                   </div>
 
                   <div className="col-span-8 space-y-1.5">
-                    <span className="t-meta text-[var(--signal-ink)] font-semibold uppercase tracking-wider block">
-                      Buying Guide
+                    <span className={`text-[0.625rem] font-bold uppercase tracking-wider inline-block px-2 py-0.5 rounded-sm ${idx % 2 === 0 ? "bg-purple-500/10 text-purple-600 dark:text-purple-400" : "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"}`}>
+                      {idx % 2 === 0 ? "Buying Guide" : "Hardware Review"}
                     </span>
-                    <h4 className="font-display text-base font-bold text-[var(--ink)] group-hover:text-[var(--signal-ink)] transition-colors line-clamp-2 leading-snug">
+                    <h4 className="font-display text-sm sm:text-base font-bold text-[var(--ink)] group-hover:text-[var(--signal-ink)] transition-colors line-clamp-2 leading-snug">
                       {post.title}
                     </h4>
                     {post.published_at && (
-                      <p className="t-meta text-[var(--ink-3)]">
+                      <p className="text-[0.6875rem] text-[var(--ink-3)]">
                         {format(new Date(post.published_at), "MMM d, yyyy")}
                       </p>
                     )}
                   </div>
                 </Link>
-              </ScrollReveal>
+              </div>
             ))}
           </div>
         </div>
