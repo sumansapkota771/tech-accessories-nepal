@@ -1,6 +1,5 @@
-import { createClient } from "@/lib/supabase/server"
 import { ProductCard } from "@/components/ui/product-card"
-import { getProductRatings, attachRatings } from "@/lib/get-product-ratings"
+import { getRelatedProducts } from "@/lib/catalog"
 import type { Product } from "@/lib/types"
 
 interface RelatedProductsProps {
@@ -11,28 +10,11 @@ interface RelatedProductsProps {
 export async function RelatedProducts({ categoryId, currentProductId }: RelatedProductsProps) {
   if (!categoryId) return null
 
-  const supabase = await createClient()
+  const products = await getRelatedProducts(categoryId, currentProductId, 4)
 
-  const { data: products, error } = await supabase
-    .from("products")
-    .select(`
-      *,
-      categories (
-        id,
-        name
-      )
-    `)
-    .eq("category_id", categoryId)
-    .eq("is_active", true)
-    .neq("id", currentProductId)
-    .limit(4)
-
-  if (error || !products || products.length === 0) {
+  if (products.length === 0) {
     return null
   }
-
-  const ratings = await getProductRatings(supabase, products.map((p) => p.id))
-  const productsWithRatings = attachRatings(products, ratings)
 
   return (
     <section className="py-20 lg:py-28 border-t border-[var(--rule)] bg-[var(--paper-sunk)]">
@@ -44,7 +26,7 @@ export async function RelatedProducts({ categoryId, currentProductId }: RelatedP
           </h2>
         </div>
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-4 sm:gap-x-6 gap-y-10 sm:gap-y-12">
-          {productsWithRatings.map((product: Product) => (
+          {products.map((product: Product) => (
             <ProductCard key={product.id} product={product} />
           ))}
         </div>

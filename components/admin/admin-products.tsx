@@ -19,7 +19,7 @@ import {
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { ImageUpload } from "@/components/ui/image-upload"
+import { ImageUpload, ImageGalleryField } from "@/components/ui/image-upload"
 import { createBrowserClient } from "@/lib/supabase/client"
 import { reviewProductQC, updateProductStatus, deleteProduct } from "@/lib/actions/products"
 import { updateProductAdmin } from "@/lib/actions/admin"
@@ -429,6 +429,8 @@ function AdminProductForm({ product, categories, onSuccess }: AdminProductFormPr
     stock_quantity: product.stock_quantity,
     category_id: product.category_id,
     image_url: product.image_url || "",
+    images: product.images || [],
+    alt_text: "",
     is_active: product.is_active,
     is_featured: product.is_featured,
     brand: product.brand || "",
@@ -453,6 +455,7 @@ function AdminProductForm({ product, categories, onSuccess }: AdminProductFormPr
         stock_quantity: formData.stock_quantity,
         category_id: formData.category_id || null,
         image_url: formData.image_url || null,
+        images: formData.images.length > 0 ? formData.images : null,
         is_active: formData.is_active,
         is_featured: formData.is_featured,
         brand: formData.brand || null,
@@ -527,7 +530,23 @@ function AdminProductForm({ product, categories, onSuccess }: AdminProductFormPr
         </div>
       </div>
 
-      <ImageUpload label="Product Image" value={formData.image_url} onChange={(url) => setFormData({ ...formData, image_url: url })} folder="products" />
+      <ImageUpload
+        label="Product Image"
+        value={formData.image_url}
+        onChange={(url) => setFormData({ ...formData, image_url: url, images: url ? [url, ...formData.images] : formData.images })}
+        folder="products"
+        alt={formData.alt_text}
+        onAltChange={(alt_text) => setFormData({ ...formData, alt_text })}
+      />
+
+      <ImageGalleryField
+        label="Product Gallery"
+        value={formData.images}
+        onChange={(images) =>
+          setFormData({ ...formData, image_url: formData.image_url || images[0] || "", images })
+        }
+        folder="products"
+      />
 
       <div className="flex items-center gap-4">
         <label className="flex items-center gap-2">

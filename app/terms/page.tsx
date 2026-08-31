@@ -1,4 +1,4 @@
-import { Header } from "@/components/layout/header"
+﻿import { SiteHeader as Header } from "@/components/layout/site-header"
 import { Footer } from "@/components/layout/footer"
 import { createClient } from "@/lib/supabase/server"
 import type { Metadata } from "next"
@@ -8,7 +8,7 @@ import Link from "next/link"
 export const revalidate = 300 // 5 minutes cache
 
 export const metadata: Metadata = {
-  title: "Terms of Service — Tech Accessories Nepal",
+  title: "Terms of Service â€” Tech Accessories Nepal",
   description: "Terms governing use, orders, warranties, and transactions at Tech Accessories Nepal.",
 }
 
@@ -37,7 +37,7 @@ const DEFAULT_TERMS = {
     {
       heading: "4. Shipping & Delivery Timeline",
       content:
-        "Kathmandu Valley orders are dispatched same-day or next-day. Nationwide deliveries across all 77 districts typically arrive within 2–5 business days depending on geography.",
+        "Kathmandu Valley orders are dispatched same-day or next-day. Nationwide deliveries across all 77 districts typically arrive within 2â€“5 business days depending on geography.",
     },
     {
       heading: "5. Vendor Obligations",

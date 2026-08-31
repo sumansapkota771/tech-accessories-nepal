@@ -13,6 +13,9 @@ export interface OfferSlide {
   gradient?: string
   image_url?: string
   show_text?: boolean
+  product_id?: string
+  price?: number
+  original_price?: number
 }
 
 export interface AdSlide {
@@ -63,7 +66,7 @@ function AdCard({ ad }: { ad: AdSlide }) {
   )
 
   const cardClass =
-    "group/ads relative aspect-[4/3] w-full overflow-hidden rounded-md border border-[var(--rule)] bg-[var(--paper-sunk)] shadow-[0_1px_2px_rgba(0,0,0,0.04)] hover:border-[var(--rule-strong)] hover:shadow-[0_8px_24px_rgba(0,0,0,0.08)] transition-all duration-300"
+    "group/ads relative w-full h-full overflow-hidden rounded-md border border-[var(--rule)] bg-[var(--paper-sunk)] shadow-[0_1px_2px_rgba(0,0,0,0.04)] hover:border-[var(--rule-strong)] hover:shadow-[0_8px_24px_rgba(0,0,0,0.08)] transition-all duration-300"
 
   // Whole card navigates when a link exists.
   if (!href) {
@@ -108,8 +111,10 @@ export function OffersSplitSection({
         {/* Left: auto-sliding offers carousel (Hukut-style) */}
         <OfferSlider slides={slides} />
 
-        {/* Right: ad cards in a horizontal row, extending as the admin adds more */}
-        <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-2 flex-auto gap-3 sm:gap-5">
+        {/* Right: ad cards in a horizontal row — same height as the slider on every breakpoint.
+            Mobile: the row shares the slider's 16:9 aspect so it matches its height.
+            Desktop: md:h-full stretches the cards to the slider's height. */}
+        <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-2 aspect-[16/9] md:aspect-auto md:h-full gap-3 sm:gap-5">
           {ads.map((ad) => (
             <AdCard key={ad.id} ad={ad} />
           ))}

@@ -8,6 +8,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${siteUrl}/`, changeFrequency: "daily", priority: 1 },
     { url: `${siteUrl}/products`, changeFrequency: "daily", priority: 0.9 },
     { url: `${siteUrl}/categories`, changeFrequency: "weekly", priority: 0.7 },
+    { url: `${siteUrl}/brands`, changeFrequency: "weekly", priority: 0.6 },
+    { url: `${siteUrl}/tech-articles`, changeFrequency: "weekly", priority: 0.7 },
+    { url: `${siteUrl}/student-maker`, changeFrequency: "weekly", priority: 0.6 },
     { url: `${siteUrl}/about`, changeFrequency: "monthly", priority: 0.5 },
     { url: `${siteUrl}/sell`, changeFrequency: "monthly", priority: 0.5 },
   ]
@@ -15,11 +18,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   try {
     const supabase = await createClient()
 
-    const [{ data: products }, { data: categories }, { data: vendors }] = await Promise.all([
-      supabase.from("products").select("id, updated_at").eq("is_active", true).eq("approval_status", "approved"),
-      supabase.from("categories").select("id, updated_at").eq("is_active", true),
-      supabase.from("vendors").select("slug, updated_at").eq("status", "approved"),
-    ])
+    const [{ data: products }, { data: categories }, { data: vendors }, { data: posts }, { data: brands }] =
+      await Promise.all([
+        supabase.from("products").select("id, updated_at").eq("is_active", true).eq("approval_status", "approved"),
+        supabase.from("categories").select("id, updated_at").eq("is_active", true),
+        supabase.from("vendors").select("slug, updated_at").eq("status", "approved"),
+        supabase.from("blog_posts").select("slug, updated_at").eq("status", "published"),
+        supabase.from("brands").select("slug, updated_at").eq("is_active", true),
+      ])
 
     const productRoutes: MetadataRoute.Sitemap = (products || []).map((p) => ({
       url: `${siteUrl}/products/${p.id}`,
@@ -42,7 +48,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.6,
     }))
 
-    return [...staticRoutes, ...productRoutes, ...categoryRoutes, ...storeRoutes]
+    const articleRoutes: MetadataRoute.Sitemap = (posts || []).map((p) => ({
+      url: `${siteUrl}/tech-articles/${p.slug}`,
+      lastModified: p.updated_at,
+      changeFrequency: "weekly",
+      priority: 0.6,
+    }))
+
+    const brandRoutes: MetadataRoute.Sitemap = (brands || []).map((b) => ({
+      url: `${siteUrl}/brands/${b.slug}`,
+      lastModified: b.updated_at,
+      changeFrequency: "weekly",
+      priority: 0.5,
+    }))
+
+    return [...staticRoutes, ...productRoutes, ...categoryRoutes, ...storeRoutes, ...articleRoutes, ...brandRoutes]
   } catch {
     return staticRoutes
   }

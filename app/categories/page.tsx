@@ -1,24 +1,18 @@
-export const revalidate = 600 // 10 minutes
+﻿export const revalidate = 600 // 10 minutes
 
-import { Header } from "@/components/layout/header"
+import { SiteHeader as Header } from "@/components/layout/site-header"
 import { Footer } from "@/components/layout/footer"
 import { CategoriesGrid } from "@/components/categories/categories-grid"
-import { createClient } from "@/lib/supabase/server"
+import { getCategorySummaries } from "@/lib/catalog"
 import type { Metadata } from "next"
 
 export const metadata: Metadata = {
-  title: "Taxonomy & Categories — Tech Accessories Nepal",
+  title: "Taxonomy & Categories â€” Tech Accessories Nepal",
   description: "Browse our complete range of certified tech accessories categorized by device ecosystem and hardware function.",
 }
 
 export default async function CategoriesPage() {
-  const supabase = await createClient()
-
-  const { data: categories, error } = await supabase.from("categories").select("*").order("name")
-
-  if (error) {
-    console.error("Error fetching categories:", error)
-  }
+  const categories = await getCategorySummaries()
 
   return (
     <div className="min-h-screen flex flex-col bg-[var(--paper)] text-[var(--ink)]">
@@ -35,7 +29,7 @@ export default async function CategoriesPage() {
             </p>
           </div>
 
-          <CategoriesGrid categories={categories || []} />
+          <CategoriesGrid categories={categories} />
         </div>
       </main>
       <Footer />

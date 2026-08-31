@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation"
-import { Header } from "@/components/layout/header"
+﻿import { redirect } from "next/navigation"
+import { SiteHeader as Header } from "@/components/layout/site-header"
 import { Footer } from "@/components/layout/footer"
 import { AccountSidebar } from "@/components/account/account-sidebar"
 import { ProductCard } from "@/components/ui/product-card"

@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server"
+import { IS_MOCK } from "@/lib/data-source"
 import {
   OffersSplitSection,
   type OfferSlide,
@@ -39,6 +40,7 @@ export async function FeaturedOffers() {
   let slides: OfferSlide[] = MOCK_SLIDES
   let ads: AdSlide[] = []
 
+  if (!IS_MOCK) {
   try {
     const supabase = await createClient()
 
@@ -58,6 +60,35 @@ export async function FeaturedOffers() {
             ? offersRow.metadata.slides
             : MOCK_SLIDES
       }
+
+      // Enrich slides linked to a product with real name/price/image so product
+      // slides open the product detail page directly with accurate data.
+      const linkedIds = Array.from(
+        new Set(slides.map((s) => s.product_id).filter((id): id is string => Boolean(id)))
+      )
+      if (linkedIds.length > 0) {
+        const { data: products } = await supabase
+          .from("products")
+          .select("id, name, price, original_price, image_url, badge, is_active, is_deleted")
+          .in("id", linkedIds)
+        if (products) {
+          const byId = new Map(products.map((p) => [p.id, p]))
+          slides = slides.map((s) => {
+            if (!s.product_id) return s
+            const p = byId.get(s.product_id)
+            if (!p || p.is_active === false || p.is_deleted) return s
+            return {
+              ...s,
+              title: s.title || p.name,
+              subtitle: s.subtitle || "Genuine product with fast delivery across Nepal",
+              badge: s.badge || p.badge || "Product",
+              image_url: s.image_url || p.image_url || undefined,
+              price: p.price ?? undefined,
+              original_price: p.original_price ?? undefined,
+            }
+          })
+        }
+      }
     }
 
     // Ads -> image-only cards with custom links
@@ -76,6 +107,7 @@ export async function FeaturedOffers() {
     }
   } catch (error) {
     console.error("Error fetching offers/ads section:", error)
+  }
   }
 
   return <OffersSplitSection slides={slides} ads={ads} />

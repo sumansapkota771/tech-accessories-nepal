@@ -1,6 +1,6 @@
-import { createClient } from "@/lib/supabase/server"
 import { Star, CheckCircle, Quote } from "lucide-react"
 import Link from "next/link"
+import { getFeaturedReviews } from "@/lib/catalog"
 
 interface PublicReview {
   id: string
@@ -12,30 +12,14 @@ interface PublicReview {
 }
 
 /**
- * CustomerReviews — fetches up to 6 real published reviews from the database.
+ * CustomerReviews — shows up to 6 recent four- and five-star reviews.
  * If no reviews exist, shows a simple placeholder encouraging the first review.
  */
 export async function MarqueeTestimonials() {
   let reviews: PublicReview[] = []
 
   try {
-    const supabase = await createClient()
-    const { data } = await supabase
-      .from("reviews")
-      .select(`
-        id,
-        rating,
-        comment,
-        created_at,
-        profiles ( full_name ),
-        products ( id, name )
-      `)
-      .eq("is_published", true)
-      .gte("rating", 4)
-      .order("created_at", { ascending: false })
-      .limit(6)
-
-    reviews = (data ?? []) as unknown as PublicReview[]
+    reviews = (await getFeaturedReviews(6)) as unknown as PublicReview[]
   } catch {
     // non-fatal
   }

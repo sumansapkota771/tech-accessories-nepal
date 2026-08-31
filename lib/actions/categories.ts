@@ -191,6 +191,8 @@ export async function createCategory(
   sortOrder?: number,
   metaTitle?: string,
   metaDescription?: string,
+  isMaker?: boolean,
+  makerGroup?: string,
 ): Promise<ActionResult> {
   try {
     await requireAdmin()
@@ -228,6 +230,8 @@ export async function createCategory(
     return { success: false, error: "A category with this name already exists" }
   }
 
+  const makerGroupValue = isMaker ? (makerGroup || "maker") : null
+
   const { data, error } = await supabase
     .from("categories")
     .insert({
@@ -238,6 +242,8 @@ export async function createCategory(
       sort_order: sortOrder ?? 0,
       meta_title: metaTitle || null,
       meta_description: metaDescription || null,
+      is_maker: isMaker ?? false,
+      maker_group: makerGroupValue,
     })
     .select("id")
     .single()
@@ -250,7 +256,7 @@ export async function createCategory(
     action: "category.created",
     entityType: "category",
     entityId: data.id,
-    newValue: { name, description, slug, parent_id: parentId },
+    newValue: { name, description, slug, parent_id: parentId, is_maker: isMaker, maker_group: makerGroupValue },
   })
 
   return { success: true }

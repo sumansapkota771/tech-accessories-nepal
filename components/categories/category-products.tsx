@@ -1,6 +1,5 @@
-import { createClient } from "@/lib/supabase/server"
 import { ProductCard } from "@/components/ui/product-card"
-import { getProductRatings, attachRatings } from "@/lib/get-product-ratings"
+import { getCategoryProducts } from "@/lib/catalog"
 import type { Product } from "@/lib/types"
 
 interface CategoryProductsProps {
@@ -8,36 +7,15 @@ interface CategoryProductsProps {
 }
 
 export async function CategoryProducts({ categoryId }: CategoryProductsProps) {
-  const supabase = await createClient()
+  const products = await getCategoryProducts(categoryId)
 
-  const { data: products, error } = await supabase
-    .from("products")
-    .select(`
-      *,
-      categories (
-        id,
-        name
-      )
-    `)
-    .eq("category_id", categoryId)
-    .eq("is_active", true)
-    .order("created_at", { ascending: false })
-
-  if (error) {
-    console.error("Error fetching category products:", error)
-    return <div>Error loading products</div>
-  }
-
-  if (!products || products.length === 0) {
+  if (products.length === 0) {
     return (
       <div className="text-center py-12">
         <p className="text-muted-foreground">No products found in this category.</p>
       </div>
     )
   }
-
-  const ratings = await getProductRatings(supabase, products.map((p) => p.id))
-  const productsWithRatings = attachRatings(products, ratings)
 
   return (
     <div className="space-y-6">
@@ -48,7 +26,7 @@ export async function CategoryProducts({ categoryId }: CategoryProductsProps) {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-        {productsWithRatings.map((product: Product) => (
+        {products.map((product: Product) => (
           <ProductCard key={product.id} product={product} />
         ))}
       </div>

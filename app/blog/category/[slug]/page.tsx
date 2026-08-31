@@ -1,6 +1,6 @@
-import type { Metadata } from "next"
+﻿import type { Metadata } from "next"
 import { notFound } from "next/navigation"
-import { Header } from "@/components/layout/header"
+import { SiteHeader as Header } from "@/components/layout/site-header"
 import { Footer } from "@/components/layout/footer"
 import { BlogCard } from "@/components/blog/blog-card"
 import { createClient } from "@/lib/supabase/server"
@@ -25,7 +25,7 @@ export async function generateMetadata({
   if (!category) return { title: "Category Not Found" }
 
   return {
-    title: category.meta_title || `${category.name} — Tech Accessories Nepal Blog`,
+    title: category.meta_title || `${category.name} â€” Tech Accessories Nepal Blog`,
     description: category.meta_description || category.description || undefined,
     alternates: { canonical: getCanonicalUrl(`/blog/category/${slug}`) },
   }

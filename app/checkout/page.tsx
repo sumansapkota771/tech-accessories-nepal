@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation"
-import { Header } from "@/components/layout/header"
+﻿import { redirect } from "next/navigation"
+import { SiteHeader as Header } from "@/components/layout/site-header"
 import { Footer } from "@/components/layout/footer"
 import { CheckoutForm } from "@/components/checkout/checkout-form"
 import { CheckoutSummary } from "@/components/checkout/checkout-summary"
@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/server"
 import type { Metadata } from "next"
 
 export const metadata: Metadata = {
-  title: "Checkout — Tech Accessories Nepal",
+  title: "Checkout â€” Tech Accessories Nepal",
   description: "Complete your order. Secure checkout with cash on delivery across Nepal.",
 }
 

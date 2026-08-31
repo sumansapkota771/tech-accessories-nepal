@@ -1,29 +1,12 @@
-import { createClient } from "@/lib/supabase/server"
 import { ProductCard } from "@/components/ui/product-card"
+import { getActiveProducts } from "@/lib/catalog"
 import type { Product } from "@/lib/types"
 
 export async function FeaturedProductsGrid() {
-  const supabase = await createClient()
+  const all = await getActiveProducts()
+  const products = all.filter((p) => p.is_featured)
 
-  const { data: products, error } = await supabase
-    .from("products")
-    .select(`
-      *,
-      categories (
-        id,
-        name
-      )
-    `)
-    .eq("is_featured", true)
-    .eq("is_active", true)
-    .order("created_at", { ascending: false })
-
-  if (error) {
-    console.error("Error fetching featured products:", error)
-    return <div>Error loading featured products</div>
-  }
-
-  if (!products || products.length === 0) {
+  if (products.length === 0) {
     return (
       <div className="text-center py-12">
         <p className="text-muted-foreground">No featured products available at the moment.</p>

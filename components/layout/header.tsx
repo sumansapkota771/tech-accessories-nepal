@@ -1,7 +1,7 @@
 "use client"
 
 import type React from "react"
-import { useState, useEffect, useCallback } from "react"
+import { useState, useEffect, useCallback, useRef } from "react"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
@@ -13,21 +13,169 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet"
-import { Search, ShoppingBag, User, Menu, Heart } from "lucide-react"
+import { Search, ShoppingBag, User, Menu, Heart, ChevronDown, ArrowRight } from "lucide-react"
+import { cn } from "@/lib/utils"
 import { createClient } from "@/lib/supabase/client"
 import { CartDrawer } from "@/components/layout/cart-drawer"
 import { CART_CHANGED, WISHLIST_CHANGED, onEvent, openCartPanel } from "@/lib/cart-events"
 import type { User as SupabaseUser } from "@supabase/supabase-js"
+import type { SiteNavNode } from "@/lib/types"
 
-const NAV = [
-  { name: "Shop", href: "/products" },
-  { name: "Categories", href: "/categories" },
-  { name: "New", href: "/products?sort=newest" },
-  { name: "Journal", href: "/blog" },
-  { name: "About", href: "/about" },
+const FALLBACK_NAV: SiteNavNode[] = [
+  { id: "shop", label: "Shop", type: "link", href: "/products", badge: null, opensInNewTab: false, children: [] },
+  { id: "categories", label: "Categories", type: "link", href: "/categories", badge: null, opensInNewTab: false, children: [] },
+  { id: "new", label: "New", type: "link", href: "/products?sort=newest", badge: null, opensInNewTab: false, children: [] },
+  { id: "journal", label: "Journal", type: "link", href: "/tech-articles", badge: null, opensInNewTab: false, children: [] },
 ]
 
-export function Header() {
+function hasChildren(node: SiteNavNode) {
+  return node.children.length > 0
+}
+
+function MegaMenuPanel({ node }: { node: SiteNavNode }) {
+  if (node.type === "category_menu") {
+    return (
+      <div className="grid gap-8 md:grid-cols-3">
+        <div className="md:col-span-2">
+          <ul className="grid gap-x-8 gap-y-3 sm:grid-cols-2">
+            {node.children.map((child) => (
+              <li key={child.id}>
+                <Link href={child.href ?? `/categories`} className="group flex items-center justify-between gap-2 py-1.5 text-[0.875rem] font-medium text-[var(--ink-2)] hover:text-[var(--signal-ink)] transition-colors">
+                  {child.label}
+                  <ArrowRight className="h-3.5 w-3.5 opacity-0 -translate-x-1 transition-all group-hover:opacity-100 group-hover:translate-x-0" strokeWidth={1.5} />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="md:col-span-1 md:border-l md:border-[var(--rule)] md:pl-8 flex flex-col gap-3">
+          <p className="t-meta text-[var(--ink-3)] uppercase tracking-widest">Collections</p>
+          <Link href="/categories" className="group inline-flex items-center gap-2 text-[0.875rem] font-semibold text-[var(--signal-ink)]">
+            View all categories
+            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" strokeWidth={2} />
+          </Link>
+          <Link href="/products?deals=1" className="group inline-flex items-center gap-2 text-[0.875rem] font-semibold text-[var(--ink-2)] hover:text-[var(--signal-ink)] transition-colors">
+            Shop all products
+            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" strokeWidth={2} />
+          </Link>
+        </div>
+      </div>
+    )
+  }
+
+  if (node.type === "brand_menu") {
+    return (
+      <div className="grid gap-8 md:grid-cols-3">
+        <div className="md:col-span-2">
+          <ul className="grid gap-x-8 gap-y-3 sm:grid-cols-3">
+            {node.children.map((child) => (
+              <li key={child.id}>
+                <Link href={child.href ?? `/brands`} className="block py-1.5 text-[0.875rem] font-medium text-[var(--ink-2)] hover:text-[var(--signal-ink)] transition-colors">
+                  {child.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="md:col-span-1 md:border-l md:border-[var(--rule)] md:pl-8 flex flex-col gap-3">
+          <p className="t-meta text-[var(--ink-3)] uppercase tracking-widest">Brands</p>
+          <Link href="/brands" className="group inline-flex items-center gap-2 text-[0.875rem] font-semibold text-[var(--signal-ink)]">
+            View all brands
+            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" strokeWidth={2} />
+          </Link>
+        </div>
+      </div>
+    )
+  }
+
+  if (node.type === "group" || node.children.length > 0) {
+    const links = node.children
+    return (
+      <div className="grid gap-8 md:grid-cols-4">
+        {/* First child block projected wide, the rest as simple links */}
+        <div className="md:col-span-2">
+          {links.slice(0, 4).map((child) => (
+            <Link key={child.id} href={child.href ?? "#"} className="block py-1.5 text-[0.875rem] font-medium text-[var(--ink-2)] hover:text-[var(--signal-ink)] transition-colors">
+              {child.label}
+            </Link>
+          ))}
+        </div>
+        <div className="md:col-span-2">
+          {links.slice(4).map((child) => (
+            <Link key={child.id} href={child.href ?? "#"} className="block py-1.5 text-[0.875rem] font-medium text-[var(--ink-2)] hover:text-[var(--signal-ink)] transition-colors">
+              {child.label}
+            </Link>
+          ))}
+        </div>
+      </div>
+    )
+  }
+
+  return null
+}
+
+function MobileNavList({ nav, onNavigate }: { nav: SiteNavNode[]; onNavigate: () => void }) {
+  const [openKeys, setOpenKeys] = useState<string[]>([])
+
+  const toggle = (id: string) =>
+    setOpenKeys((keys) => (keys.includes(id) ? keys.filter((k) => k !== id) : [...keys, id]))
+
+  const renderNode = (node: SiteNavNode, depth: number) => {
+    const isOpen = openKeys.includes(node.id)
+    const withChildren = hasChildren(node)
+
+    return (
+      <div key={node.id}>
+        {withChildren ? (
+          <>
+            <button
+              type="button"
+              onClick={() => toggle(node.id)}
+              aria-expanded={isOpen}
+              className="flex w-full items-center justify-between px-6 py-4 text-left font-display text-2xl font-bold tracking-[-0.03em] hover:text-[var(--signal-ink)] transition-colors"
+            >
+              <span>{node.label}</span>
+              <ChevronDown className={cn("h-5 w-5 text-[var(--ink-3)] transition-transform", isOpen && "rotate-180")} strokeWidth={2} />
+            </button>
+            {isOpen && (
+              <div className={cn(depth > 0 && "pl-6")}>
+                <div className="border-l border-[var(--rule)] ml-6">
+                  {node.children.map((child) => renderNode(child, depth + 1))}
+                </div>
+                {node.href && (
+                  <Link
+                    href={node.href}
+                    onClick={onNavigate}
+                    className="block px-6 py-2.5 t-label text-[var(--signal-ink)]"
+                  >
+                    View all
+                  </Link>
+                )}
+              </div>
+            )}
+          </>
+        ) : (
+          <Link
+            href={node.href ?? "#"}
+            onClick={onNavigate}
+            className={cn(
+              "block px-6 py-3 transition-colors",
+              depth === 0
+                ? "font-display text-2xl font-bold tracking-[-0.03em] hover:text-[var(--signal-ink)]"
+                : "font-medium text-[var(--ink-2)] hover:text-[var(--signal-ink)]",
+            )}
+          >
+            {node.label}
+          </Link>
+        )}
+      </div>
+    )
+  }
+
+  return <>{nav.map((node) => renderNode(node, 0))}</>
+}
+
+export function Header({ nav = FALLBACK_NAV }: { nav?: SiteNavNode[] }) {
   const [user, setUser] = useState<SupabaseUser | null>(null)
   const [cartCount, setCartCount] = useState(0)
   const [wishlistCount, setWishlistCount] = useState(0)
@@ -36,6 +184,9 @@ export function Header() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
+  const [activeMenu, setActiveMenu] = useState<string | null>(null)
+  const headerRef = useRef<HTMLElement>(null)
+  const closeTimer = useRef<number | null>(null)
   const pathname = usePathname()
   const router = useRouter()
   const supabase = createClient()
@@ -93,7 +244,6 @@ export function Header() {
     }
   }, [supabase, refreshCounts])
 
-  // Any surface that mutates the cart or wishlist tells us to re-read.
   useEffect(
     () =>
       onEvent(CART_CHANGED, async () => {
@@ -115,8 +265,6 @@ export function Header() {
     [supabase, refreshCounts],
   )
 
-  // The hairline under the header only appears once the page has moved, so the
-  // header sits on the hero without drawing a line across it.
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8)
     onScroll()
@@ -127,7 +275,36 @@ export function Header() {
   useEffect(() => {
     setMenuOpen(false)
     setSearchOpen(false)
+    setActiveMenu(null)
   }, [pathname])
+
+  // Outside click + Escape close the desktop mega menu.
+  useEffect(() => {
+    if (!activeMenu) return
+    const onDown = (e: MouseEvent) => {
+      if (headerRef.current && !headerRef.current.contains(e.target as Node)) setActiveMenu(null)
+    }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setActiveMenu(null)
+    }
+    document.addEventListener("mousedown", onDown)
+    document.addEventListener("keydown", onKey)
+    return () => {
+      document.removeEventListener("mousedown", onDown)
+      document.removeEventListener("keydown", onKey)
+    }
+  }, [activeMenu])
+
+  useEffect(() => () => { if (closeTimer.current) window.clearTimeout(closeTimer.current) }, [])
+
+  const openMenu = (id: string) => {
+    if (closeTimer.current) window.clearTimeout(closeTimer.current)
+    setActiveMenu(id)
+  }
+  const scheduleClose = () => {
+    if (closeTimer.current) window.clearTimeout(closeTimer.current)
+    closeTimer.current = window.setTimeout(() => setActiveMenu(null), 160)
+  }
 
   const handleSignOut = async () => {
     await supabase.auth.signOut()
@@ -144,11 +321,14 @@ export function Header() {
     router.push(`/search?q=${encodeURIComponent(term)}`)
   }
 
-  const isActive = (href: string) => {
+  const isActive = (href: string | null) => {
+    if (!href) return false
     const base = href.split("?")[0]
     if (base === "/products") return pathname === "/products"
     return pathname === base || pathname.startsWith(`${base}/`)
   }
+
+  const activeNode = nav.find((n) => n.id === activeMenu)
 
   return (
     <>
@@ -158,6 +338,7 @@ export function Header() {
       </div>
 
       <header
+        ref={headerRef}
         data-scrolled={scrolled}
         className="sticky top-0 z-50 w-full bg-[var(--paper)]/85 backdrop-blur-xl supports-[backdrop-filter]:bg-[var(--paper)]/75 border-b border-transparent data-[scrolled=true]:border-[var(--rule)] transition-[border-color] duration-[var(--dur)] ease-[var(--ease-out)]"
       >
@@ -169,17 +350,37 @@ export function Header() {
               </Link>
             </div>
 
-            <nav className="hidden md:flex items-center justify-center gap-8 w-1/2 text-[0.875rem] font-medium" aria-label="Main">
-              {NAV.map((item) => (
-                <Link
-                  key={item.name}
-                  href={item.href}
-                  data-active={isActive(item.href)}
-                  aria-current={isActive(item.href) ? "page" : undefined}
-                  className="nav-item"
+            <nav className="hidden lg:flex items-center justify-center gap-7 xl:gap-8 w-1/2" aria-label="Main">
+              {nav.map((item) => (
+                <div
+                  key={item.id}
+                  className="relative h-16 flex items-center"
+                  onMouseEnter={() => openMenu(item.id)}
+                  onMouseLeave={scheduleClose}
                 >
-                  {item.name}
-                </Link>
+                  <Link
+                    href={item.href ?? "#"}
+                    target={item.opensInNewTab ? "_blank" : undefined}
+                    onFocus={() => openMenu(item.id)}
+                    data-active={hasChildren(item) ? activeMenu === item.id : isActive(item.href)}
+                    aria-current={isActive(item.href) ? "page" : undefined}
+                    aria-expanded={hasChildren(item) ? activeMenu === item.id : undefined}
+                    className={cn("nav-item inline-flex items-center gap-1", hasChildren(item) && "text-[0.875rem]")}
+                  >
+                    {item.label}
+                    {item.badge && (
+                      <span className="ml-0.5 inline-flex items-center px-1.5 py-px rounded-full text-[0.5625rem] font-bold uppercase tracking-wider bg-[var(--signal)] text-white">
+                        {item.badge}
+                      </span>
+                    )}
+                    {hasChildren(item) && (
+                      <ChevronDown
+                        className={cn("h-3.5 w-3.5 text-[var(--ink-3)] transition-transform", activeMenu === item.id && "rotate-180")}
+                        strokeWidth={2}
+                      />
+                    )}
+                  </Link>
+                </div>
               ))}
             </nav>
 
@@ -264,7 +465,7 @@ export function Header() {
 
               <button
                 type="button"
-                className="h-9 w-9 sm:h-10 sm:w-10 flex items-center justify-center md:hidden text-[var(--ink-2)] hover:text-[var(--ink)] transition-colors"
+                className="h-9 w-9 sm:h-10 sm:w-10 flex items-center justify-center lg:hidden text-[var(--ink-2)] hover:text-[var(--ink)] transition-colors"
                 onClick={() => setMenuOpen(true)}
                 aria-label="Open menu"
               >
@@ -273,6 +474,24 @@ export function Header() {
             </div>
           </div>
         </div>
+
+        {/* Desktop mega menu panel — spans full width under the header */}
+        {activeNode && hasChildren(activeNode) && (
+          <div
+            onMouseEnter={() => openMenu(activeNode.id)}
+            onMouseLeave={scheduleClose}
+            className="absolute left-0 right-0 top-full border-b border-[var(--rule)] bg-[var(--paper)]/95 backdrop-blur-xl supports-[backdrop-filter]:bg-[var(--paper)]/90 shadow-xl"
+          >
+            <div className="shell band-tight">
+              <div className="flex items-center justify-between gap-6 pb-4 border-b border-[var(--rule)]">
+                <p className="t-label text-[var(--ink-3)] uppercase tracking-widest">{activeNode.label}</p>
+              </div>
+              <div className="py-7">
+                <MegaMenuPanel node={activeNode} />
+              </div>
+            </div>
+          </div>
+        )}
       </header>
 
       {/* Search — a full-width sheet so the field is the only thing on screen */}
@@ -323,16 +542,7 @@ export function Header() {
             </div>
 
             <nav className="flex-1 overflow-y-auto py-2" aria-label="Mobile">
-              {NAV.map((item) => (
-                <Link
-                  key={item.name}
-                  href={item.href}
-                  onClick={() => setMenuOpen(false)}
-                  className="block px-6 py-4 font-display text-2xl font-bold tracking-[-0.03em] hover:text-[var(--signal-ink)] transition-colors"
-                >
-                  {item.name}
-                </Link>
-              ))}
+              <MobileNavList nav={nav} onNavigate={() => setMenuOpen(false)} />
               <div className="mt-4 pt-4 border-t border-[var(--rule)]">
                 {[
                   { name: "Orders", href: "/account/orders" },

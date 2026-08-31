@@ -1,10 +1,14 @@
-import { notFound } from "next/navigation"
-import { Header } from "@/components/layout/header"
+﻿import { notFound } from "next/navigation"
+import Link from "next/link"
+import { SiteHeader as Header } from "@/components/layout/site-header"
 import { Footer } from "@/components/layout/footer"
+import { Breadcrumbs } from "@/components/ui/breadcrumb"
 import { ProductDetails } from "@/components/products/product-details"
 import { RelatedProducts } from "@/components/products/related-products"
-import { createClient } from "@/lib/supabase/server"
-import { getProductSchema, JsonLdScript } from "@/lib/seo/structured-data"
+import { getCanonicalUrl } from "@/lib/seo/canonical"
+import { getGuidesForProduct, getProductById, getProductReviews } from "@/lib/catalog"
+import { getProductSchema, getBreadcrumbSchema, JsonLdScript } from "@/lib/seo/structured-data"
+import { IS_MOCK } from "@/lib/data-source"
 import type { Metadata } from "next"
 
 interface ProductPageProps {
@@ -13,12 +17,7 @@ interface ProductPageProps {
 
 export async function generateMetadata({ params }: ProductPageProps): Promise<Metadata> {
   const { id } = await params
-  const supabase = await createClient()
-  const { data: product } = await supabase
-    .from("products")
-    .select("name, description, price, image_url, brand")
-    .eq("id", id)
-    .single()
+  const product = await getProductById(id)
 
   if (!product) return { title: "Product Not Found" }
 
@@ -31,51 +30,36 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
       images: product.image_url ? [{ url: product.image_url, alt: product.name }] : [],
       type: "website",
     },
+    alternates: { canonical: getCanonicalUrl(`/products/${id}`) },
   }
 }
 
 export default async function ProductPage({ params }: ProductPageProps) {
   const { id } = await params
-  const supabase = await createClient()
+  const product = await getProductById(id)
 
-  const { data: product, error } = await supabase
-    .from("products")
-    .select(`
-      *,
-      categories (
-        id,
-        name
-      ),
-      vendors (
-        id,
-        store_name,
-        slug
-      )
-    `)
-    .eq("id", id)
-    .eq("is_active", true)
-    .eq("is_deleted", false)
-    .single()
-
-  if (error || !product) {
+  if (!product) {
     notFound()
   }
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  let user: { id: string } | null = null
+  if (!IS_MOCK) {
+    const { createClient } = await import("@/lib/supabase/server")
+    const supabase = await createClient()
+    const {
+      data: { user: authUser },
+    } = await supabase.auth.getUser()
+    user = authUser
+  }
 
-  const { data: reviews } = await supabase
-    .from("reviews")
-    .select("*, profiles ( full_name ), review_replies ( id )")
-    .eq("product_id", id)
-    .eq("is_hidden", false)
-    .order("created_at", { ascending: false })
+  const reviews = await getProductReviews(id)
 
-  const existingReview = user ? (reviews || []).find((r) => r.user_id === user.id) || null : null
+  const existingReview = user ? reviews.find((r) => r.user_id === user.id) || null : null
 
   let canReview = false
-  if (user && !existingReview) {
+  if (user && !existingReview && !IS_MOCK) {
+    const { createClient } = await import("@/lib/supabase/server")
+    const supabase = await createClient()
     const { data: purchasedItems } = await supabase
       .from("order_items")
       .select("id, orders!inner ( user_id, status ), suborders ( status )")
@@ -91,53 +75,86 @@ export default async function ProductPage({ params }: ProductPageProps) {
     )
   }
 
+  const guides = await getGuidesForProduct(product.id)
+
+  const breadcrumbItems = [
+    { label: "Home", href: "/" },
+    { label: "Products", href: "/products" },
+    ...(product.categories ? [{ label: product.categories.name, href: `/categories/${product.categories.id}` }] : []),
+    { label: product.name },
+  ]
+
   return (
     <div className="min-h-screen flex flex-col">
       <Header />
       <main className="flex-1">
         <JsonLdScript data={getProductSchema({
           ...product,
-          avg_rating: reviews && reviews.length > 0
+          avg_rating: reviews.length > 0
             ? reviews.reduce((sum: number, r: { rating: number }) => sum + r.rating, 0) / reviews.length
             : undefined,
-          review_count: reviews?.length,
+          review_count: reviews.length,
         })} />
-        {/* Breadcrumbs */}
-        <div className="container mx-auto px-4 py-4">
-          <nav className="text-sm text-muted-foreground" aria-label="Breadcrumb">
-            <ol className="flex items-center gap-1.5">
-              <li>
-                <a href="/" className="hover:text-primary transition-colors">Home</a>
-              </li>
-              <li>/</li>
-              <li>
-                <a href="/products" className="hover:text-primary transition-colors">Products</a>
-              </li>
-              {product.categories && (
-                <>
-                  <li>/</li>
-                  <li>
-                    <a href={`/categories/${product.categories.id}`} className="hover:text-primary transition-colors">
-                      {product.categories.name}
-                    </a>
-                  </li>
-                </>
-              )}
-              <li>/</li>
-              <li className="text-foreground truncate max-w-[200px]">{product.name}</li>
-            </ol>
-          </nav>
+        <JsonLdScript
+          data={getBreadcrumbSchema([
+            { name: "Home", url: "/" },
+            { name: "Products", url: "/products" },
+            ...(product.categories
+              ? [{ name: product.categories.name, url: `/categories/${product.categories.id}` }]
+              : []),
+            { name: product.name, url: `/products/${product.id}` },
+          ])}
+        />
+        <div className="shell pt-6 lg:pt-8">
+          <Breadcrumbs items={breadcrumbItems} />
         </div>
 
         <ProductDetails
           product={product}
-          reviews={reviews || []}
+          reviews={reviews}
           canReview={canReview}
           hasExistingReview={!!existingReview}
           isLoggedIn={!!user}
           currentUserId={user?.id}
         />
         <RelatedProducts categoryId={product.category_id} currentProductId={product.id} />
+
+        {guides.length > 0 && (
+          <section className="border-t border-[var(--rule)] bg-[var(--paper-sunk)]">
+            <div className="shell py-14">
+              <div className="flex items-end justify-between gap-4 mb-8">
+                <div>
+                  <p className="t-label text-[var(--signal-ink)] uppercase tracking-widest mb-1">Know before you buy</p>
+                  <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.02em]">Guides for this product</h2>
+                </div>
+                <Link
+                  href="/tech-articles"
+                  className="t-label text-[var(--ink-2)] hover:text-[var(--ink)] transition-colors shrink-0"
+                >
+                  All guides
+                </Link>
+              </div>
+              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {guides.slice(0, 3).map((guide) => (
+                  <Link
+                    key={guide.id}
+                    href={`/tech-articles/${guide.slug}`}
+                    className="group flex flex-col gap-2 border border-[var(--rule)] bg-[var(--paper)] p-5 hover:border-[var(--signal)]/50 transition-colors"
+                  >
+                    <h3 className="font-display text-lg font-bold tracking-[-0.02em] leading-snug group-hover:text-[var(--signal-ink)] transition-colors">
+                      {guide.title}
+                    </h3>
+                    {guide.excerpt && <p className="t-body text-sm text-[var(--ink-2)] line-clamp-2">{guide.excerpt}</p>}
+                    <p className="t-meta text-[var(--ink-3)] mt-auto pt-2">
+                      {guide.author_name ? `${guide.author_name} · ` : ""}
+                      {guide.reading_time} min read
+                    </p>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
       </main>
       <Footer />
     </div>

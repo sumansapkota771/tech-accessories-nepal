@@ -1,31 +1,22 @@
 import Image from "next/image"
 import Link from "next/link"
 import { ArrowUpRight } from "lucide-react"
-import { createClient } from "@/lib/supabase/server"
-import type { Category } from "@/lib/types"
+
+interface CategoryTile {
+  id: string
+  name: string
+  slug: string | null
+  description: string | null
+  image_url: string | null
+  product_count: number
+}
 
 interface CategoriesGridProps {
-  categories: Category[]
+  categories: CategoryTile[]
 }
 
 export async function CategoriesGrid({ categories }: CategoriesGridProps) {
-  const supabase = await createClient()
-
-  // Get product counts for each category
-  const categoriesWithCounts = await Promise.all(
-    categories.map(async (category) => {
-      const { count } = await supabase
-        .from("products")
-        .select("*", { count: "exact", head: true })
-        .eq("category_id", category.id)
-        .eq("is_active", true)
-
-      return {
-        ...category,
-        productCount: count || 0,
-      }
-    }),
-  )
+  const categoriesWithCounts = categories
 
   return (
     <div className="grid grid-cols-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-6 lg:gap-8">
@@ -45,9 +36,9 @@ export async function CategoriesGrid({ categories }: CategoriesGridProps) {
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-40 group-hover:opacity-60 transition-opacity" />
             <div className="absolute top-2 right-2">
-              <span className="px-2 py-0.5 rounded-sm bg-[var(--paper)]/90 backdrop-blur text-[var(--ink)] text-[0.625rem] sm:text-xs font-semibold tabular-nums shadow-sm">
-                {category.productCount}
-              </span>
+<span className="px-2 py-0.5 rounded-sm bg-[var(--paper)]/90 backdrop-blur text-[var(--ink)] text-[0.625rem] sm:text-xs font-semibold tabular-nums shadow-sm">
+                    {category.product_count}
+                  </span>
             </div>
           </div>
 

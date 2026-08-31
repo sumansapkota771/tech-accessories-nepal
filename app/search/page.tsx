@@ -1,8 +1,8 @@
-import type { Metadata } from "next"
-import { Header } from "@/components/layout/header"
+﻿import type { Metadata } from "next"
+import { SiteHeader as Header } from "@/components/layout/site-header"
 import { Footer } from "@/components/layout/footer"
 import { ProductCard } from "@/components/ui/product-card"
-import { createClient } from "@/lib/supabase/server"
+import { searchProducts, getPosts } from "@/lib/catalog"
 import { SearchInput } from "@/components/search/search-input"
 import type { Product } from "@/lib/types"
 import Link from "next/link"
@@ -18,7 +18,7 @@ export async function generateMetadata({
   const params = await searchParams
   const q = params.q || ""
   return {
-    title: q ? `Search: ${q} — Tech Accessories Nepal` : "Search — Tech Accessories Nepal",
+    title: q ? `Search: ${q} â€” Tech Accessories Nepal` : "Search â€” Tech Accessories Nepal",
     description: q ? `Search results for "${q}"` : "Search products and blog posts on Tech Accessories Nepal",
   }
 }
@@ -30,31 +30,30 @@ export default async function SearchPage({
 }) {
   const params = await searchParams
   const query = (params.q || "").trim()
-  const supabase = await createClient()
 
   let products: Product[] = []
   let posts: { id: string; title: string; slug: string; excerpt: string | null; cover_image: string | null; published_at: string | null }[] = []
 
   if (query) {
-    const { data: productData } = await supabase
-      .from("products")
-      .select("*")
-      .or(`name.ilike.%${query}%,description.ilike.%${query}%,brand.ilike.%${query}%`)
-      .eq("is_active", true)
-      .limit(20)
+    products = (await searchProducts({ search: query, limit: 20 })).products
 
-    products = productData || []
-
-    const { data: postData } = await supabase
-      .from("blog_posts")
-      .select("id, title, slug, excerpt, cover_image, published_at")
-      .eq("status", "published")
-      .lte("published_at", new Date().toISOString())
-      .or(`title.ilike.%${query}%,excerpt.ilike.%${query}%`)
-      .order("published_at", { ascending: false })
-      .limit(10)
-
-    posts = postData || []
+    const term = query.toLowerCase()
+    posts = (await getPosts())
+      .filter(
+        (p) =>
+          p.title.toLowerCase().includes(term) ||
+          (p.excerpt ?? "").toLowerCase().includes(term) ||
+          (p.content ? JSON.stringify(p.content).toLowerCase().includes(term) : false),
+      )
+      .slice(0, 10)
+      .map((p) => ({
+        id: p.id,
+        title: p.title,
+        slug: p.slug,
+        excerpt: p.excerpt,
+        cover_image: p.cover_image,
+        published_at: p.published_at,
+      }))
   }
 
   const totalResults = products.length + posts.length
@@ -80,7 +79,7 @@ export default async function SearchPage({
           <div className="container mx-auto px-4 max-w-5xl">
             {!query ? (
               <div className="max-w-md mx-auto text-center py-16">
-                <div className="text-4xl mb-4">🔍</div>
+                <div className="text-4xl mb-4">ðŸ”</div>
                 <p className="text-lg font-medium mb-2">What are you looking for?</p>
                 <p className="text-sm text-muted-foreground mb-6">
                   Search for products, brands, or blog posts

@@ -354,6 +354,8 @@ function CategoryForm({ category, categories, onSuccess }: CategoryFormProps) {
     sort_order: category?.sort_order ?? 0,
     meta_title: category?.meta_title || "",
     meta_description: category?.meta_description || "",
+    is_maker: category?.is_maker ?? false,
+    maker_group: category?.maker_group || "",
   })
   const [loading, setLoading] = useState(false)
   const { toast } = useToast()
@@ -373,6 +375,8 @@ function CategoryForm({ category, categories, onSuccess }: CategoryFormProps) {
           sort_order: formData.sort_order,
           meta_title: formData.meta_title || null,
           meta_description: formData.meta_description || null,
+          is_maker: formData.is_maker,
+          maker_group: formData.is_maker ? formData.maker_group || "maker" : null,
         })
         if (result.error) throw new Error(result.error)
         toast({ title: "Success", description: "Category updated" })
@@ -384,6 +388,8 @@ function CategoryForm({ category, categories, onSuccess }: CategoryFormProps) {
           formData.sort_order,
           formData.meta_title || undefined,
           formData.meta_description || undefined,
+          formData.is_maker,
+          formData.is_maker ? formData.maker_group || "maker" : undefined,
         )
         if (result.error) throw new Error(result.error)
         toast({ title: "Success", description: "Category created" })
@@ -444,8 +450,9 @@ function CategoryForm({ category, categories, onSuccess }: CategoryFormProps) {
           <Label htmlFor="sort_order">Display Order</Label>
           <Input id="sort_order" type="number" value={formData.sort_order} onChange={(e) => setFormData({ ...formData, sort_order: Number(e.target.value) })} />
         </div>
-        <div className="flex items-end pb-1">
-          <label className="flex items-center gap-2">
+        <div className="space-y-2">
+          <Label>Active</Label>
+          <label className="flex h-[38px] items-center gap-2">
             <input
               type="checkbox"
               checked={formData.is_active}
@@ -454,6 +461,29 @@ function CategoryForm({ category, categories, onSuccess }: CategoryFormProps) {
             <span>Active</span>
           </label>
         </div>
+      </div>
+
+      <div className="rounded-md border p-3 space-y-3 bg-muted/30">
+        <label className="flex items-center gap-2">
+          <input
+            type="checkbox"
+            checked={formData.is_maker}
+            onChange={(e) => setFormData({ ...formData, is_maker: e.target.checked })}
+          />
+          <span className="text-sm font-medium">Student &amp; Maker category</span>
+        </label>
+        {formData.is_maker && (
+          <div className="space-y-1.5">
+            <Label htmlFor="maker_group">Maker Group</Label>
+            <Input
+              id="maker_group"
+              value={formData.maker_group}
+              onChange={(e) => setFormData({ ...formData, maker_group: e.target.value })}
+              placeholder={formData.maker_group || "e.g. maker, robotics, arduino, stem"}
+            />
+            <p className="text-xs text-muted-foreground">Used to group related maker sub-categories in the Student &amp; Maker hub.</p>
+          </div>
+        )}
       </div>
 
       <div className="space-y-2">

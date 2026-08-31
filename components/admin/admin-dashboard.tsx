@@ -8,6 +8,7 @@ import {
   faBoxOpen,
   faTags,
   faStore,
+  faShop,
   faCartShopping,
   faUsers,
   faGear,
@@ -26,6 +27,7 @@ const AdminProducts = lazy(() => import("./admin-products").then((m) => ({ defau
 const AdminQualityControl = lazy(() => import("./admin-quality-control").then((m) => ({ default: m.AdminQualityControl })))
 const AdminCategories = lazy(() => import("./admin-categories").then((m) => ({ default: m.AdminCategories })))
 const AdminVendors = lazy(() => import("./admin-vendors").then((m) => ({ default: m.AdminVendors })))
+const AdminStorefrontTabs = lazy(() => import("./admin-storefront").then((m) => ({ default: m.AdminStorefront })))
 const AdminOrders = lazy(() => import("./admin-orders").then((m) => ({ default: m.AdminOrders })))
 const AdminReviews = lazy(() => import("./admin-reviews").then((m) => ({ default: m.AdminReviews })))
 const AdminFinance = lazy(() => import("./admin-finance").then((m) => ({ default: m.AdminFinance })))
@@ -53,6 +55,7 @@ const NAV_ITEMS = [
   { value: "products", label: "Products", icon: faBoxOpen },
   { value: "qc", label: "Quality Control", icon: faCheckDouble },
   { value: "categories", label: "Categories", icon: faTags },
+  { value: "storefront", label: "Storefront", icon: faShop },
   { value: "vendors", label: "Vendors", icon: faStore },
   { value: "orders", label: "Orders", icon: faCartShopping },
   { value: "reviews", label: "Reviews", icon: faStar },
@@ -73,6 +76,7 @@ const TAB_META: Record<AdminTab, { title: string; subtitle: string }> = {
   products: { title: "Products", subtitle: "Review and manage every product listing" },
   qc: { title: "Quality Control", subtitle: "Review pending products and manage QC workflow" },
   categories: { title: "Categories", subtitle: "Organize the storefront catalog" },
+  storefront: { title: "Storefront", subtitle: "Manage navigation, homepage sections, brands, and maker projects" },
   vendors: { title: "Vendors", subtitle: "Approve applications and manage sellers" },
   orders: { title: "Orders", subtitle: "Track every order across all vendors" },
   reviews: { title: "Reviews", subtitle: "Moderate customer reviews and manage reports" },
@@ -113,6 +117,7 @@ export function AdminDashboard() {
         {activeTab === "products" && <AdminProducts />}
         {activeTab === "qc" && <AdminQualityControl />}
         {activeTab === "categories" && <AdminCategories />}
+        {activeTab === "storefront" && <AdminStorefrontTabs />}
         {activeTab === "vendors" && <AdminVendors />}
         {activeTab === "orders" && <AdminOrders />}
         {activeTab === "reviews" && <AdminReviews />}

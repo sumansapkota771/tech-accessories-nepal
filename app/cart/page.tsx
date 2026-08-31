@@ -1,5 +1,5 @@
-import { Suspense } from "react"
-import { Header } from "@/components/layout/header"
+﻿import { Suspense } from "react"
+import { SiteHeader as Header } from "@/components/layout/site-header"
 import { Footer } from "@/components/layout/footer"
 import { CartContent } from "@/components/cart/cart-content"
 import { CartSkeleton } from "@/components/cart/cart-skeleton"

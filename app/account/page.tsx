@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation"
-import { Header } from "@/components/layout/header"
+﻿import { redirect } from "next/navigation"
+import { SiteHeader as Header } from "@/components/layout/site-header"
 import { Footer } from "@/components/layout/footer"
 import { AccountSidebar } from "@/components/account/account-sidebar"
 import { AccountOverview } from "@/components/account/account-overview"
@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/server"
 import type { Metadata } from "next"
 
 export const metadata: Metadata = {
-  title: "My Account — Tech Accessories Nepal",
+  title: "My Account â€” Tech Accessories Nepal",
   description: "Manage your account, track orders, and view your wishlist.",
 }
 

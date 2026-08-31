@@ -191,9 +191,127 @@ export interface Category {
   sort_order: number
   meta_title: string | null
   meta_description: string | null
+  is_maker: boolean
+  maker_group: string | null
   created_at: string
   updated_at: string
   children?: Category[]
+}
+
+export interface Brand {
+  id: string
+  name: string
+  slug: string
+  description: string | null
+  logo_url: string | null
+  meta_title: string | null
+  meta_description: string | null
+  is_active: boolean
+  sort_order: number
+  created_at: string
+  updated_at: string
+  product_count?: number
+}
+
+export type NavigationItemType =
+  | "link"
+  | "category"
+  | "brand"
+  | "category_menu"
+  | "brand_menu"
+  | "group"
+  | "divider"
+
+export interface NavigationItem {
+  id: string
+  menu_id: string
+  parent_id: string | null
+  label: string
+  type: NavigationItemType
+  category_id: string | null
+  brand_id: string | null
+  url: string | null
+  badge: string | null
+  opens_in_new_tab: boolean
+  is_active: boolean
+  sort_order: number
+  created_at: string
+  updated_at: string
+  children?: NavigationItem[]
+}
+
+export interface NavigationMenu {
+  id: string
+  key: string
+  name: string
+  description: string | null
+  is_active: boolean
+  created_at: string
+}
+
+export interface SiteNavNode {
+  id: string
+  label: string
+  type: NavigationItemType
+  href: string | null
+  badge: string | null
+  opensInNewTab: boolean
+  children: SiteNavNode[]
+}
+
+export type HomepageSectionType =
+  | "hero"
+  | "category_discovery"
+  | "best_sellers"
+  | "trending"
+  | "popular_category"
+  | "popular_brand"
+  | "deals"
+  | "new_arrivals"
+  | "student_maker"
+  | "articles"
+  | "testimonials"
+  | "trust"
+  | "cta"
+
+export interface HomepageSection {
+  id: string
+  section_key: string
+  section_type: string
+  title: string | null
+  eyebrow: string | null
+  description: string | null
+  source: "auto" | "manual" | "hybrid"
+  category_id: string | null
+  brand_id: string | null
+  product_ids: string[] | null
+  excluded_product_ids: string[] | null
+  product_count: number
+  layout: string | null
+  cta_text: string | null
+  cta_url: string | null
+  show_title: boolean
+  is_active: boolean
+  display_order: number
+}
+
+export interface MakerProject {
+  id: string
+  title: string
+  slug: string
+  subtitle: string | null
+  description: string | null
+  hero_image: string | null
+  difficulty: "Beginner" | "Intermediate" | "Advanced"
+  steps: { heading: string; body: string }[] | null
+  component_product_ids: string[] | null
+  skill_tags: string[] | null
+  meta_title: string | null
+  meta_description: string | null
+  is_active: boolean
+  sort_order: number
+  created_at: string
+  updated_at: string
 }
 
 export interface CategoryRequest {
@@ -486,6 +604,12 @@ export interface BlogPost {
   focus_keyword: string | null
   reading_time: number
   view_count: number
+  featured: boolean
+  canonical_url: string | null
+  og_image: string | null
+  tags: string[] | null
+  related_products: string[] | null
+  related_categories: string[] | null
   created_at: string
   updated_at: string
   author?: BlogAuthor

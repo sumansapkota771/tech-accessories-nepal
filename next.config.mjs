@@ -6,6 +6,20 @@ const nextConfig = {
   typescript: {
     ignoreBuildErrors: false,
   },
+  async redirects() {
+    return [
+      {
+        source: "/blog/:path*",
+        destination: "/tech-articles/:path*",
+        permanent: true,
+      },
+      {
+        source: "/blog",
+        destination: "/tech-articles",
+        permanent: true,
+      },
+    ]
+  },
   webpack: (config, { isServer }) => {
     // Disable persistent disk cache on Windows to prevent chunk race conditions during page data collection
     config.cache = false

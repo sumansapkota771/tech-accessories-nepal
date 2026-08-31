@@ -52,6 +52,8 @@ export function OfferSlider({
         {slides.map((slide, i) => {
           const hasImage = Boolean(slide.image_url)
           const showText = hasImage ? slide.show_text !== false : true
+          // Product slides open the product detail page directly.
+          const slideHref = slide.product_id ? `/products/${slide.product_id}` : slide.cta_url
           return (
             <div
               key={slide.id}
@@ -88,6 +90,18 @@ export function OfferSlider({
                         {slide.subtitle}
                       </p>
                     )}
+                    {slide.price != null && (
+                      <div className="flex items-baseline gap-2 mt-0.5">
+                        <span className="font-display text-lg sm:text-xl font-bold text-white">
+                          Rs. {slide.price.toLocaleString()}
+                        </span>
+                        {slide.original_price != null && slide.original_price > slide.price && (
+                          <span className="text-xs sm:text-sm text-white/60 line-through">
+                            Rs. {slide.original_price.toLocaleString()}
+                          </span>
+                        )}
+                      </div>
+                    )}
                     {slide.cta_text && (
                       <span className="group/cta inline-flex items-center gap-1.5 mt-1 px-4 py-2 rounded-sm bg-white text-[var(--ink)] text-xs font-bold hover:brightness-95 transition-[filter] w-fit">
                         {slide.cta_text}
@@ -98,11 +112,11 @@ export function OfferSlider({
                       </span>
                     )}
                   </div>
-                  {/* Whole slide navigates to the CTA destination */}
-                  {slide.cta_url && (
+                  {/* Whole slide navigates: product slides go straight to the product page */}
+                  {slideHref && (
                     <Link
-                      href={slide.cta_url}
-                      aria-label={slide.title}
+                      href={slideHref}
+                      aria-label={`Open ${slide.title}`}
                       className="absolute inset-0 z-[15]"
                     />
                   )}

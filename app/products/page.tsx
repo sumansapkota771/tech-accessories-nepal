@@ -1,11 +1,12 @@
-import { Suspense } from "react"
+﻿import { Suspense } from "react"
 
 export const revalidate = 600 // 10 minutes
-import { Header } from "@/components/layout/header"
+import { SiteHeader as Header } from "@/components/layout/site-header"
 import { Footer } from "@/components/layout/footer"
 import { ProductsGrid } from "@/components/products/products-grid"
 import { ProductsFilters } from "@/components/products/products-filters"
 import { ProductsSkeleton } from "@/components/products/products-skeleton"
+import { getCategorySummaries } from "@/lib/catalog"
 import type { Metadata } from "next"
 
 interface ProductsPageProps {
@@ -24,8 +25,8 @@ interface ProductsPageProps {
 export async function generateMetadata({ searchParams }: ProductsPageProps): Promise<Metadata> {
   const params = await searchParams
   const title = params.search
-    ? `Search: "${params.search}" — Tech Accessories Nepal`
-    : "All Products & Curated Hardware — Tech Accessories Nepal"
+    ? `Search: "${params.search}" â€” Tech Accessories Nepal`
+    : "All Products & Curated Hardware â€” Tech Accessories Nepal"
   const description = params.search
     ? `Browse search results for "${params.search}" across our authenticated tech catalogue.`
     : "Discover our complete collection of certified cables, chargers, audio, mounts, and accessories."
@@ -35,6 +36,11 @@ export async function generateMetadata({ searchParams }: ProductsPageProps): Pro
 
 export default async function ProductsPage({ searchParams }: ProductsPageProps) {
   const params = await searchParams
+  const categories = await getCategorySummaries()
+  const filterCategories = categories
+    .filter((c) => c.product_count > 0)
+    .map((c) => ({ id: c.id, name: c.name }))
+    .sort((a, b) => a.name.localeCompare(b.name))
 
   return (
     <div className="min-h-screen flex flex-col bg-[var(--paper)] text-[var(--ink)]">
@@ -57,7 +63,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
             {/* Filters Sidebar */}
             <div className="lg:col-span-3 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto lg:pr-1">
               <Suspense fallback={null}>
-                <ProductsFilters />
+                <ProductsFilters categories={filterCategories} />
               </Suspense>
             </div>
 

@@ -1,6 +1,6 @@
-export const revalidate = 600 // 10 minutes
+﻿export const revalidate = 600 // 10 minutes
 
-import { Header } from "@/components/layout/header"
+import { SiteHeader as Header } from "@/components/layout/site-header"
 import { Footer } from "@/components/layout/footer"
 import { Shield, Truck, Headphones, CreditCard, RotateCcw, MapPin, Phone, Mail } from "lucide-react"
 import type { Metadata } from "next"

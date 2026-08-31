@@ -8,8 +8,26 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { ImageUpload } from "@/components/ui/image-upload"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import { useToast } from "@/hooks/use-toast"
-import { Save, Plus, Trash2, ChevronsUpDown, Eye, EyeOff, BadgePercent, RotateCcw } from "lucide-react"
+import {
+  Save,
+  Plus,
+  Trash2,
+  ChevronsUpDown,
+  Eye,
+  EyeOff,
+  BadgePercent,
+  RotateCcw,
+  Package,
+  Unlink,
+} from "lucide-react"
 
 interface OfferSlide {
   id: string
@@ -21,6 +39,9 @@ interface OfferSlide {
   gradient?: string
   image_url?: string
   show_text?: boolean
+  product_id?: string
+  price?: number
+  original_price?: number
 }
 
 interface OffersState {
@@ -87,12 +108,29 @@ export function OffersManager() {
   const [offers, setOffers] = useState<OffersState>(MOCK_OFFERS)
   const [isLoading, setIsLoading] = useState(true)
   const [isSaving, setIsSaving] = useState(false)
+  const [products, setProducts] = useState<{ id: string; name: string }[]>([])
   const { toast } = useToast()
   const supabase = createBrowserClient()
 
   useEffect(() => {
     loadData()
+    loadProducts()
   }, [])
+
+  const loadProducts = async () => {
+    try {
+      const { data, error } = await supabase
+        .from("products")
+        .select("id, name")
+        .eq("is_deleted", false)
+        .eq("is_active", true)
+        .order("name")
+        .limit(500)
+      if (!error && data) setProducts(data)
+    } catch (err) {
+      console.error("Error loading products:", err)
+    }
+  }
 
   const loadData = async () => {
     setIsLoading(true)
@@ -452,6 +490,47 @@ export function OffersManager() {
                 )}
               </div>
 
+              <div>
+                <Label className="text-xs">Link to Product</Label>
+                <p className="text-[0.65rem] text-muted-foreground mb-2">
+                  Optional. When set, the whole slide opens that product&apos;s detail page
+                  directly and the title/price/image are pulled from the live product data.
+                </p>
+                <div className="flex gap-2">
+                  <Select
+                    value={slide.product_id || "none"}
+                    onValueChange={(val) => {
+                      updateSlide(slide.id, "product_id", val === "none" ? undefined : val)
+                      updateSlide(slide.id, "price", undefined)
+                      updateSlide(slide.id, "original_price", undefined)
+                    }}
+                  >
+                    <SelectTrigger className="w-full text-xs" size="sm">
+                      <SelectValue placeholder="Select a product…" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {slide.product_id && (
+                        <SelectItem value="none">None — use CTA link below</SelectItem>
+                      )}
+                      {products.map((p) => (
+                        <SelectItem key={p.id} value={p.id} className="text-xs">
+                          {p.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                {slide.product_id && (
+                  <button
+                    type="button"
+                    onClick={() => updateSlide(slide.id, "product_id", undefined)}
+                    className="inline-flex items-center gap-1 mt-2 text-xs font-semibold text-destructive hover:underline"
+                  >
+                    <Unlink className="h-3.5 w-3.5" /> Remove product link
+                  </button>
+                )}
+              </div>
+
               <div className="grid sm:grid-cols-2 gap-3">
                 <div>
                   <Label className="text-xs">CTA Text</Label>
@@ -470,6 +549,13 @@ export function OffersManager() {
                   />
                 </div>
               </div>
+              {slide.product_id && (
+                <p className="text-[0.65rem] flex items-center gap-1 text-[var(--signal)]">
+                  <Package className="h-3.5 w-3.5" />
+                  Slide links to /products/{slide.product_id} — CTA link is ignored while a
+                  product is linked.
+                </p>
+              )}
 
               <div>
                 <Label className="text-xs">Background Color / Gradient (CSS)</Label>

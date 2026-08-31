@@ -1,4 +1,4 @@
-import { Header } from "@/components/layout/header"
+﻿import { SiteHeader as Header } from "@/components/layout/site-header"
 import { Footer } from "@/components/layout/footer"
 import { FeaturedProductsGrid } from "@/components/featured/featured-products-grid"
 import type { Metadata } from "next"

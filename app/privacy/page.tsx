@@ -1,4 +1,4 @@
-import { Header } from "@/components/layout/header"
+﻿import { SiteHeader as Header } from "@/components/layout/site-header"
 import { Footer } from "@/components/layout/footer"
 import { createClient } from "@/lib/supabase/server"
 import type { Metadata } from "next"
@@ -8,7 +8,7 @@ import Link from "next/link"
 export const revalidate = 300 // 5 minutes cache
 
 export const metadata: Metadata = {
-  title: "Privacy Policy — Tech Accessories Nepal",
+  title: "Privacy Policy â€” Tech Accessories Nepal",
   description: "Learn how Tech Accessories Nepal protects, collects, and handles your personal data.",
 }
 

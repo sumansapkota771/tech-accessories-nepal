@@ -8,13 +8,14 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Checkbox } from "@/components/ui/checkbox"
 import { RotateCcw } from "lucide-react"
-import { createClient } from "@/lib/supabase/client"
-import type { Category } from "@/lib/types"
 
-export function ProductsFilters() {
+interface ProductsFiltersProps {
+  categories: { id: string; name: string }[]
+}
+
+export function ProductsFilters({ categories }: ProductsFiltersProps) {
   const router = useRouter()
   const searchParams = useSearchParams()
-  const [categories, setCategories] = useState<Category[]>([])
   const [minPrice, setMinPrice] = useState(searchParams.get("min_price") || "")
   const [maxPrice, setMaxPrice] = useState(searchParams.get("max_price") || "")
   const [selectedCategories, setSelectedCategories] = useState<string[]>(
@@ -27,16 +28,7 @@ export function ProductsFilters() {
 
   useEffect(() => {
     setMounted(true)
-    fetchCategories()
   }, [])
-
-  const fetchCategories = async () => {
-    const supabase = createClient()
-    const { data, error } = await supabase.from("categories").select("*").order("name")
-    if (!error && data) {
-      setCategories(data)
-    }
-  }
 
   const updateFilters = useCallback(() => {
     const params = new URLSearchParams(searchParams.toString())

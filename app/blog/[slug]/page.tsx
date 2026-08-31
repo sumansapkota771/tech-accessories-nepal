@@ -1,8 +1,8 @@
-import type { Metadata } from "next"
+﻿import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import Link from "next/link"
 import Image from "next/image"
-import { Header } from "@/components/layout/header"
+import { SiteHeader as Header } from "@/components/layout/site-header"
 import { Footer } from "@/components/layout/footer"
 import { ArticleRenderer } from "@/components/blog/article-renderer"
 import { createClient } from "@/lib/supabase/server"
@@ -30,7 +30,7 @@ export async function generateMetadata({
   if (!post) return { title: "Post Not Found" }
 
   return {
-    title: post.meta_title || `${post.title} — Tech Accessories Nepal`,
+    title: post.meta_title || `${post.title} â€” Tech Accessories Nepal`,
     description: post.meta_description || post.excerpt || undefined,
     openGraph: {
       title: post.meta_title || post.title,

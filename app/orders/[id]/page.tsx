@@ -1,5 +1,5 @@
-import { notFound, redirect } from "next/navigation"
-import { Header } from "@/components/layout/header"
+﻿import { notFound, redirect } from "next/navigation"
+import { SiteHeader as Header } from "@/components/layout/site-header"
 import { Footer } from "@/components/layout/footer"
 import { OrderDetails } from "@/components/orders/order-details"
 import { createClient } from "@/lib/supabase/server"

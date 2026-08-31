@@ -1,7 +1,7 @@
-import type { Metadata } from "next"
+﻿import type { Metadata } from "next"
 import Link from "next/link"
 import Image from "next/image"
-import { Header } from "@/components/layout/header"
+import { SiteHeader as Header } from "@/components/layout/site-header"
 import { Footer } from "@/components/layout/footer"
 import { BlogCard } from "@/components/blog/blog-card"
 import { BlogSidebar } from "@/components/blog/blog-sidebar"
@@ -15,7 +15,7 @@ export const revalidate = 300
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"
 
 export const metadata: Metadata = {
-  title: "Blog — Tech Accessories Nepal",
+  title: "Blog â€” Tech Accessories Nepal",
   description: "Expert guides, product reviews, and tech insights for Nepal. Tips on laptops, phones, accessories, and more.",
   alternates: { canonical: getCanonicalUrl("/blog") },
 }

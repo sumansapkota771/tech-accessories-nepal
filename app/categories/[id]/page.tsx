@@ -1,10 +1,13 @@
-import { notFound } from "next/navigation"
+﻿import { notFound } from "next/navigation"
 import Image from "next/image"
 import Link from "next/link"
-import { Header } from "@/components/layout/header"
+import { SiteHeader as Header } from "@/components/layout/site-header"
 import { Footer } from "@/components/layout/footer"
+import { Breadcrumbs } from "@/components/ui/breadcrumb"
 import { CategoryProducts } from "@/components/categories/category-products"
-import { createClient } from "@/lib/supabase/server"
+import { getCategoryById } from "@/lib/catalog"
+import { getCanonicalUrl } from "@/lib/seo/canonical"
+import { getBreadcrumbSchema, JsonLdScript } from "@/lib/seo/structured-data"
 import type { Metadata } from "next"
 
 interface CategoryPageProps {
@@ -13,24 +16,22 @@ interface CategoryPageProps {
 
 export async function generateMetadata({ params }: CategoryPageProps): Promise<Metadata> {
   const { id } = await params
-  const supabase = await createClient()
-  const { data: category } = await supabase.from("categories").select("name, description").eq("id", id).single()
+  const category = await getCategoryById(id)
 
   if (!category) return { title: "Category Not Found" }
 
   return {
-    title: `${category.name} — Tech Accessories Nepal`,
+    title: `${category.name} â€” Tech Accessories Nepal`,
     description: category.description?.slice(0, 160) || `Browse authentic ${category.name} products at Tech Accessories Nepal.`,
+    alternates: { canonical: getCanonicalUrl(`/categories/${id}`) },
   }
 }
 
 export default async function CategoryPage({ params }: CategoryPageProps) {
   const { id } = await params
-  const supabase = await createClient()
+  const category = await getCategoryById(id)
 
-  const { data: category, error } = await supabase.from("categories").select("*").eq("id", id).single()
-
-  if (error || !category) {
+  if (!category) {
     notFound()
   }
 
@@ -38,15 +39,24 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
     <div className="min-h-screen flex flex-col bg-[var(--paper)] text-[var(--ink)]">
       <Header />
       <main className="flex-1">
+        <JsonLdScript
+          data={getBreadcrumbSchema([
+            { name: "Home", url: "/" },
+            { name: "Categories", url: "/categories" },
+            { name: category.name, url: `/categories/${category.id}` },
+          ])}
+        />
         <div className="shell py-12 lg:py-16">
           {/* Breadcrumbs */}
-          <nav className="t-meta text-[var(--ink-3)] mb-8 flex items-center gap-2" aria-label="Breadcrumb">
-            <Link href="/" className="hover:text-[var(--ink)] transition-colors">Home</Link>
-            <span>/</span>
-            <Link href="/categories" className="hover:text-[var(--ink)] transition-colors">Categories</Link>
-            <span>/</span>
-            <span className="text-[var(--ink)] font-semibold">{category.name}</span>
-          </nav>
+          <div className="mb-8">
+            <Breadcrumbs
+              items={[
+                { label: "Home", href: "/" },
+                { label: "Categories", href: "/categories" },
+                { label: category.name },
+              ]}
+            />
+          </div>
 
           {/* Category Editorial Header */}
           <div className="mb-12 pb-8 border-b border-[var(--rule)]">
