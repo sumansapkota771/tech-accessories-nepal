@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { SITE_URL } from "@/lib/site-config"
 
 export interface BreadcrumbItem {
   label: string
@@ -15,7 +16,7 @@ export function Breadcrumbs({ items }: { items: BreadcrumbItem[] }) {
       "@type": "ListItem",
       position: index + 1,
       name: item.label,
-      ...(item.href ? { item: `${process.env.NEXT_PUBLIC_SITE_URL || "https://techaccessories.com.np"}${item.href}` } : {}),
+      ...(item.href ? { item: `${SITE_URL}${item.href}` } : {}),
     })),
   }
 

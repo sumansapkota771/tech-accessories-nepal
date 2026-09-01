@@ -82,7 +82,7 @@ export function AdminUsers() {
         vendorMap.set(v.user_id, { id: v.id, store_name: v.store_name, status: v.status })
       }
 
-      const merged = (profiles || []).map((p) => ({
+      const merged = (profiles || []).map((p: any) => ({
         ...p,
         vendors: vendorMap.get(p.id) || null,
       }))

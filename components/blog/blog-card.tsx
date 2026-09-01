@@ -3,6 +3,8 @@ import Image from "next/image"
 import type { BlogPost } from "@/lib/types"
 import { formatDistanceToNow } from "date-fns"
 
+const ARTICLES_BASE = "/tech-articles"
+
 interface BlogCardProps {
   post: BlogPost & {
     author?: { name: string; slug: string; avatar_url?: string } | null
@@ -17,7 +19,7 @@ export function BlogCard({ post, featured }: BlogCardProps) {
 
   if (featured) {
     return (
-      <Link href={`/blog/${post.slug}`} className="group block">
+      <Link href={`${ARTICLES_BASE}/${post.slug}`} className="group block">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-0 border border-border/50 rounded-xl overflow-hidden bg-card hover:border-border transition-colors">
           {post.cover_image && (
             <div className="relative aspect-[16/10] md:aspect-auto md:h-full overflow-hidden">
@@ -53,7 +55,7 @@ export function BlogCard({ post, featured }: BlogCardProps) {
   }
 
   return (
-    <Link href={`/blog/${post.slug}`} className="group block">
+    <Link href={`${ARTICLES_BASE}/${post.slug}`} className="group block">
       <div className="border border-border/50 rounded-xl overflow-hidden bg-card hover:border-border transition-colors h-full flex flex-col">
         {post.cover_image && (
           <div className="relative aspect-[16/10] overflow-hidden">

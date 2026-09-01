@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils"
-import { Check, X, Clock, PackageCheck, Truck, Home, CheckCircle2 } from "lucide-react"
+import { Check, X, Clock, PackageCheck, Truck, Home, CheckCircle2, RotateCcw, Banknote } from "lucide-react"
 
 // Master order steps
 const MASTER_STEPS = [
@@ -33,6 +33,24 @@ export function OrderStatusStepper({ status, isSuborder = false, className }: Or
       <div className={cn("flex items-center gap-2 text-sm text-destructive", className)}>
         <X className="h-4 w-4" />
         <span className="font-medium">Cancelled</span>
+      </div>
+    )
+  }
+
+  if (status === "returned") {
+    return (
+      <div className={cn("flex items-center gap-2 text-sm text-orange-600", className)}>
+        <RotateCcw className="h-4 w-4" />
+        <span className="font-medium">Returned</span>
+      </div>
+    )
+  }
+
+  if (status === "refunded") {
+    return (
+      <div className={cn("flex items-center gap-2 text-sm text-gray-600", className)}>
+        <Banknote className="h-4 w-4" />
+        <span className="font-medium">Refunded</span>
       </div>
     )
   }

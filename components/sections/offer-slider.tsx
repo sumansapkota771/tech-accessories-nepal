@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { Icon } from "@iconify/react"
 import { cn } from "@/lib/utils"
+import { formatNPR } from "@/lib/currency"
 import type { OfferSlide } from "@/components/sections/offers-split-section"
 
 interface OfferSliderProps {
@@ -93,11 +94,11 @@ export function OfferSlider({
                     {slide.price != null && (
                       <div className="flex items-baseline gap-2 mt-0.5">
                         <span className="font-display text-lg sm:text-xl font-bold text-white">
-                          Rs. {slide.price.toLocaleString()}
+                          {formatNPR(slide.price)}
                         </span>
                         {slide.original_price != null && slide.original_price > slide.price && (
                           <span className="text-xs sm:text-sm text-white/60 line-through">
-                            Rs. {slide.original_price.toLocaleString()}
+                            {formatNPR(slide.original_price)}
                           </span>
                         )}
                       </div>

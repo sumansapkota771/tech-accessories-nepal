@@ -1,6 +1,7 @@
 import { Star, CheckCircle, Quote } from "lucide-react"
 import Link from "next/link"
 import { getFeaturedReviews } from "@/lib/catalog"
+import { getTestimonialsContent } from "@/lib/site-content"
 
 interface PublicReview {
   id: string
@@ -24,22 +25,30 @@ export async function MarqueeTestimonials() {
     // non-fatal
   }
 
+  const band = await getTestimonialsContent()
+  if (!band.is_active) return null
+
+  const showLink = band.show_link && reviews.length > 0
+
   return (
     <section className="border-b border-[var(--rule)] bg-[var(--paper-sunk)]">
       <div className="shell band-tight">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
           <div>
             <span className="inline-block px-2.5 py-1 text-[0.6875rem] font-bold text-[var(--signal-ink)] uppercase tracking-[0.15em] bg-[var(--signal-wash)] rounded-sm border border-[var(--signal)]/20 mb-3">
-              Customer Feedback
+              {band.eyebrow}
             </span>
-            <h2 className="t-heading text-[var(--ink)]">Verified customer reviews</h2>
+            <h2 className="t-heading text-[var(--ink)]">{band.heading}</h2>
+            {band.description && (
+              <p className="text-[0.875rem] text-[var(--ink-2)] mt-2 max-w-xl leading-relaxed">{band.description}</p>
+            )}
           </div>
-          {reviews.length > 0 && (
+          {showLink && (
             <Link
-              href="/products"
+              href={band.link_url || "/products"}
               className="t-label text-[var(--signal-ink)] hover:text-[var(--signal)] transition-colors shrink-0 font-semibold"
             >
-              Shop &amp; leave a review &rarr;
+              {band.link_label}
             </Link>
           )}
         </div>

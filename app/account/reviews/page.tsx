@@ -4,7 +4,7 @@ import { useState, useEffect } from "react"
 import Link from "next/link"
 import { createClient } from "@/lib/supabase/client"
 import { Header } from "@/components/layout/header"
-import { Footer } from "@/components/layout/footer"
+import { FooterStatic } from "@/components/layout/footer-static"
 import { AccountSidebar } from "@/components/account/account-sidebar"
 import { Button } from "@/components/ui/button"
 import { Star, MessageSquare } from "lucide-react"
@@ -179,7 +179,7 @@ export default function AccountReviewsPage() {
           </div>
         </div>
       </main>
-      <Footer />
+      <FooterStatic />
     </div>
   )
 }

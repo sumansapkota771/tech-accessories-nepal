@@ -12,6 +12,7 @@ import { advanceSuborderStatus } from "@/lib/actions/orders"
 import { getValidSuborderTransitions } from "@/lib/order-transitions"
 import { getStatusColor, formatStatus } from "@/lib/order-utils"
 import { createBrowserClient } from "@/lib/supabase/client"
+import { formatNPR } from "@/lib/currency"
 import { useToast } from "@/hooks/use-toast"
 import { format } from "date-fns"
 import { Truck, Clock, Package, CheckCircle2, AlertCircle } from "lucide-react"
@@ -237,7 +238,7 @@ export function VendorOrders({ vendorId }: VendorOrdersProps) {
                               />
                               <span className="flex-1">{item.products?.name}</span>
                               <span className="text-muted-foreground">
-                                {item.quantity} x Rs. {item.price.toLocaleString()}
+                                {item.quantity} x {formatNPR(item.price)}
                               </span>
                             </div>
                           ))}
@@ -249,17 +250,17 @@ export function VendorOrders({ vendorId }: VendorOrdersProps) {
                           </span>
                           <div className="text-right">
                             <span className="font-medium">
-                              Subtotal: Rs. {suborder.subtotal.toLocaleString()}
+                              Subtotal: {formatNPR(suborder.subtotal)}
                             </span>
                             <span className="text-muted-foreground ml-2">
-                              (You receive: Rs. {(suborder.subtotal - suborder.commission_amount).toLocaleString()})
+                              (You receive: {formatNPR(suborder.subtotal - suborder.commission_amount)})
                             </span>
                           </div>
                         </div>
 
                         {suborder.delivery_charge > 0 && (
                           <p className="text-xs text-muted-foreground">
-                            Delivery charge: Rs. {suborder.delivery_charge.toLocaleString()}
+                            Delivery charge: {formatNPR(suborder.delivery_charge)}
                           </p>
                         )}
                         {suborder.estimated_delivery_time && (

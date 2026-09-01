@@ -54,7 +54,7 @@ export function AdminCategories() {
       if (categoriesError) throw categoriesError
 
       const categoriesWithCounts = await Promise.all(
-        (categoriesData || []).map(async (category) => {
+        (categoriesData || []).map(async (category: { id: string }) => {
           const { count } = await supabase
             .from("products")
             .select("*", { count: "exact", head: true })

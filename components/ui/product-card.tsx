@@ -40,16 +40,30 @@ export function ProductCard({ product, className }: ProductCardProps) {
       return false
     }
 
-    const { error } = await supabase.from("cart_items").upsert(
-      {
+    const { data: existingItem, error: fetchError } = await supabase
+      .from("cart_items")
+      .select("id, quantity")
+      .eq("user_id", user.id)
+      .eq("product_id", product.id)
+      .maybeSingle()
+
+    if (fetchError) throw fetchError
+
+    if (existingItem) {
+      const { error } = await supabase
+        .from("cart_items")
+        .update({ quantity: existingItem.quantity + 1 })
+        .eq("id", existingItem.id)
+      if (error) throw error
+    } else {
+      const { error } = await supabase.from("cart_items").insert({
         user_id: user.id,
         product_id: product.id,
         quantity: 1,
-      },
-      { onConflict: "user_id,product_id" }
-    )
+      })
+      if (error) throw error
+    }
 
-    if (error) throw error
     return true
   }
 

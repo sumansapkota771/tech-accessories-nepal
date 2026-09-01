@@ -1,12 +1,11 @@
 import { Product } from "../types"
-
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"
+import { SITE_URL, SITE_NAME } from "../site-config"
 
 export function getOrganizationSchema() {
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
-    name: "Tech Accessories Nepal",
+    name: SITE_NAME,
     url: SITE_URL,
     logo: `${SITE_URL}/logo-mark.png`,
     sameAs: [],
@@ -27,7 +26,7 @@ export function getWebSiteSchema() {
   return {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    name: "Tech Accessories Nepal",
+    name: SITE_NAME,
     url: SITE_URL,
     potentialAction: {
       "@type": "SearchAction",
@@ -111,7 +110,7 @@ export function getArticleSchema(post: {
     },
     publisher: {
       "@type": "Organization",
-      name: "Tech Accessories Nepal",
+      name: SITE_NAME,
       logo: {
         "@type": "ImageObject",
         url: `${SITE_URL}/logo-mark.png`,
@@ -128,7 +127,7 @@ export function getLocalBusinessSchema() {
   return {
     "@context": "https://schema.org",
     "@type": "LocalBusiness",
-    name: "Tech Accessories Nepal",
+    name: SITE_NAME,
     url: SITE_URL,
     logo: `${SITE_URL}/logo-mark.png`,
     address: {

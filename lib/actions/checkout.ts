@@ -23,6 +23,7 @@ interface CartProduct {
 
 interface VendorInfo {
   id: string
+  user_id: string | null
   commission_rate: number
   delivery_charge: number
   free_delivery_threshold: number | null
@@ -75,13 +76,14 @@ export async function placeOrder(
   paymentMethod: string,
   deliveryMethod: string = "standard",
   orderNotes: string = "",
+  acceptTerms: boolean = false,
 ): Promise<PlaceOrderResult> {
   const parsed = placeOrderSchema.safeParse({
     shippingAddress,
     paymentMethod,
     deliveryMethod,
     notes: orderNotes,
-    termsAccepted: true,
+    termsAccepted: acceptTerms,
   })
   if (!parsed.success) {
     return { success: false, error: parsed.error.errors[0]?.message || "Invalid input" }
@@ -178,7 +180,7 @@ export async function placeOrder(
   const { data: vendorDetails } = vendorIds.length
     ? await supabase
         .from("vendors")
-        .select("id, commission_rate, delivery_charge, free_delivery_threshold, estimated_delivery_time")
+        .select("id, user_id, commission_rate, delivery_charge, free_delivery_threshold, estimated_delivery_time")
         .in("id", vendorIds)
     : { data: [] }
 
@@ -187,6 +189,7 @@ export async function placeOrder(
       v.id,
       {
         id: v.id,
+        user_id: v.user_id,
         commission_rate: v.commission_rate,
         delivery_charge: v.delivery_charge,
         free_delivery_threshold: v.free_delivery_threshold,
@@ -281,6 +284,20 @@ export async function placeOrder(
       })
     }
     return { success: false, error: "Failed to create order." }
+  }
+
+  // Record the initial payment attempt for online (non-COD) providers. This
+  // gives reconciliation + idempotency for gateway callbacks. COD is left
+  // implicit (paid on delivery).
+  if (paymentMethod === "esewa" || paymentMethod === "khalti" || paymentMethod === "stripe") {
+    const idempotencyKey = `pay:${paymentMethod}:${order.id}:init`
+    await supabase.rpc("record_payment", {
+      p_order_id: order.id,
+      p_user_id: user.id,
+      p_provider: paymentMethod,
+      p_amount: totalAmount,
+      p_idempotency_key: idempotencyKey,
+    })
   }
 
   // Create suborders (seller orders)
@@ -394,8 +411,9 @@ export async function placeOrder(
   // Notify vendors
   for (const [vendorId, items] of vendorGroups) {
     const vendor = vendorMap.get(vendorId)
+    const recipientId = vendor?.user_id || vendorId
     await supabase.from("notifications").insert({
-      user_id: vendorId,
+      user_id: recipientId,
       title: "New order received",
       message: `You have a new order with ${items.length} item(s). Please review and accept.`,
       type: "order",

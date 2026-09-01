@@ -23,6 +23,7 @@ import { ImageUpload } from "@/components/ui/image-upload"
 import { createBrowserClient } from "@/lib/supabase/client"
 import { createProduct, updateProduct, submitProductForQC } from "@/lib/actions/products"
 import type { Product, Category, ProductStatus } from "@/lib/types"
+import { formatNPR } from "@/lib/currency"
 import { Plus, Edit, Trash2, Search, Send, FileText } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 
@@ -239,7 +240,7 @@ export function VendorProducts({ vendorId }: VendorProductsProps) {
                   <TableCell>
                     <Badge variant="secondary">{product.categories?.name || "Uncategorized"}</Badge>
                   </TableCell>
-                  <TableCell>Rs. {product.price.toLocaleString()}</TableCell>
+                  <TableCell>{formatNPR(product.price)}</TableCell>
                   <TableCell>
                     <Badge
                       variant={product.stock_quantity <= product.low_stock_threshold ? "destructive" : "default"}

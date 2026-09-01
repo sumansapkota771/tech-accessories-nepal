@@ -9,6 +9,7 @@ import Link from "next/link"
 import { ShoppingCart, Star, Truck, Shield, RotateCcw, Store, CheckCircle, ArrowRight } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
 import { useToast } from "@/hooks/use-toast"
+import { formatNPR } from "@/lib/currency"
 import { ProductReviews } from "@/components/products/product-reviews"
 import { WishlistButton } from "@/components/ui/wishlist-button"
 import { notifyCartChanged } from "@/lib/cart-events"
@@ -259,11 +260,11 @@ export function ProductDetails({ product, reviews, canReview, hasExistingReview,
             <div className="p-5 sm:p-6 rounded-sm bg-[var(--paper-sunk)] border border-[var(--rule)] space-y-3">
               <div className="flex items-baseline gap-3">
                 <span className="font-display text-[clamp(2rem,5vw,3rem)] font-bold text-[var(--ink)] tracking-tight">
-                  Rs. {product.price.toLocaleString()}
+                  {formatNPR(product.price)}
                 </span>
                 {product.original_price && product.original_price > product.price && (
                   <span className="text-lg text-[var(--ink-3)] line-through">
-                    Rs. {product.original_price.toLocaleString()}
+                    {formatNPR(product.original_price)}
                   </span>
                 )}
               </div>
@@ -504,10 +505,10 @@ export function ProductDetails({ product, reviews, canReview, hasExistingReview,
         <div className="fixed bottom-[4.5rem] md:bottom-0 left-0 right-0 z-40 bg-[var(--paper)]/95 backdrop-blur border-t border-[var(--rule)] p-4 lg:hidden safe-area-bottom">
           <div className="flex items-center gap-4">
             <div className="flex-1 min-w-0">
-              <p className="font-display text-lg font-bold text-[var(--ink)]">Rs. {product.price.toLocaleString()}</p>
+              <p className="font-display text-lg font-bold text-[var(--ink)]">{formatNPR(product.price)}</p>
               {product.original_price && product.original_price > product.price && (
                 <p className="text-xs text-[var(--ink-3)] line-through">
-                  Rs. {product.original_price.toLocaleString()}
+                  {formatNPR(product.original_price)}
                 </p>
               )}
             </div>

@@ -18,6 +18,7 @@ import {
 import { createBrowserClient } from "@/lib/supabase/client"
 import { reviewProductQC } from "@/lib/actions/products"
 import type { Product, ProductStatus } from "@/lib/types"
+import { formatNPR } from "@/lib/currency"
 import { Check, X, MessageSquare, Clock, AlertTriangle } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 
@@ -189,7 +190,7 @@ export function AdminQualityControl() {
                     </Badge>
                   </div>
                   <div className="text-sm text-muted-foreground">
-                    {product.vendors?.store_name || "Unknown vendor"} · Rs. {product.price.toLocaleString()} · {product.stock_quantity} in stock
+                    {product.vendors?.store_name || "Unknown vendor"} · {formatNPR(product.price)} · {product.stock_quantity} in stock
                   </div>
                   {product.brand && (
                     <div className="text-xs text-muted-foreground mt-0.5">Brand: {product.brand}</div>
@@ -234,7 +235,7 @@ export function AdminQualityControl() {
                   />
                   <div className="text-sm">
                     <div className="font-medium">{reviewDialogProduct.name}</div>
-                    <div>Rs. {reviewDialogProduct.price.toLocaleString()}</div>
+                    <div>{formatNPR(reviewDialogProduct.price)}</div>
                     <div className="text-muted-foreground">{reviewDialogProduct.stock_quantity} in stock</div>
                     {reviewDialogProduct.brand && <div className="text-muted-foreground">Brand: {reviewDialogProduct.brand}</div>}
                     {reviewDialogProduct.sku && <div className="text-muted-foreground">SKU: {reviewDialogProduct.sku}</div>}

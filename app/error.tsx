@@ -3,7 +3,7 @@
 import { useEffect } from "react"
 import Link from "next/link"
 import { Header } from "@/components/layout/header"
-import { Footer } from "@/components/layout/footer"
+import { FooterStatic } from "@/components/layout/footer-static"
 import { Button } from "@/components/ui/button"
 
 export default function GlobalError({
@@ -33,7 +33,7 @@ export default function GlobalError({
           </Button>
         </div>
       </main>
-      <Footer />
+      <FooterStatic />
     </div>
   )
 }

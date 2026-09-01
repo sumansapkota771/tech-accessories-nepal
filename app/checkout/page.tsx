@@ -1,13 +1,13 @@
 ﻿import { redirect } from "next/navigation"
 import { SiteHeader as Header } from "@/components/layout/site-header"
 import { Footer } from "@/components/layout/footer"
-import { CheckoutForm } from "@/components/checkout/checkout-form"
-import { CheckoutSummary } from "@/components/checkout/checkout-summary"
+import { CheckoutView } from "@/components/checkout/checkout-view"
 import { createClient } from "@/lib/supabase/server"
+import { getAvailablePaymentProviders } from "@/lib/actions/payments"
 import type { Metadata } from "next"
 
 export const metadata: Metadata = {
-  title: "Checkout â€” Tech Accessories Nepal",
+  title: "Checkout — Tech Accessories Nepal",
   description: "Complete your order. Secure checkout with cash on delivery across Nepal.",
 }
 
@@ -30,13 +30,16 @@ export default async function CheckoutPage() {
         id,
         name,
         price,
+        original_price,
         image_url,
         stock_quantity,
         is_active,
         vendor_id,
         vendors (
           id,
-          store_name
+          store_name,
+          delivery_charge,
+          free_delivery_threshold
         )
       )
     `)
@@ -53,6 +56,8 @@ export default async function CheckoutPage() {
     redirect("/cart")
   }
 
+  const providers = await getAvailablePaymentProviders()
+
   return (
     <div className="min-h-screen flex flex-col bg-[var(--paper)] text-[var(--ink)]">
       <Header />
@@ -66,16 +71,8 @@ export default async function CheckoutPage() {
             </h1>
           </div>
 
-          <div className="grid lg:grid-cols-12 gap-10 lg:gap-16 items-start">
-            {/* Left: Checkout Form */}
-            <div className="lg:col-span-7">
-              <CheckoutForm user={user} items={activeCartItems} />
-            </div>
-
-            {/* Right: Order Summary */}
-            <div className="lg:col-span-5 lg:sticky lg:top-24">
-              <CheckoutSummary items={activeCartItems} />
-            </div>
+          <div>
+            <CheckoutView user={user} items={activeCartItems} providers={providers} />
           </div>
         </div>
       </main>

@@ -13,8 +13,7 @@ import { IS_MOCK } from "@/lib/data-source"
 import type { BlogBlock, BlogPost } from "@/lib/types"
 import { formatDistanceToNow } from "date-fns"
 import Link from "next/link"
-
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"
+import { SITE_URL } from "@/lib/site-config"
 
 interface TechArticleProps {
   params: Promise<{ slug: string }>

@@ -130,8 +130,36 @@ export async function updateProduct(
     return { success: false, error: "Unauthorized" }
   }
 
-  const updateData: Record<string, unknown> = { ...data }
-  delete updateData.product_status // Status managed by separate actions
+  // Whitelist of columns a vendor may edit on their own product. This prevents
+  // vendors from setting privileged columns (status, approval, featured flags,
+  // vendor id, soft-delete, audit fields) on their product.
+  const VENDOR_EDITABLE_COLUMNS = [
+    "name",
+    "description",
+    "price",
+    "original_price",
+    "category_id",
+    "image_url",
+    "images",
+    "stock_quantity",
+    "specifications",
+    "brand",
+    "sku",
+    "condition",
+    "warranty",
+    "video_url",
+    "delivery_info",
+    "low_stock_threshold",
+    "variants",
+  ] as const
+
+  const updateData: Record<string, unknown> = {}
+  for (const key of VENDOR_EDITABLE_COLUMNS) {
+    if (data[key] !== undefined) updateData[key] = data[key]
+  }
+  if (Object.keys(updateData).length === 0) {
+    return { success: false, error: "No editable fields provided" }
+  }
 
   const { error } = await supabase
     .from("products")

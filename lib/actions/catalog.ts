@@ -3,6 +3,7 @@
 import { requireAdmin } from "@/lib/auth"
 import { createAuditLog } from "@/lib/audit"
 import { createServerClient } from "@/lib/supabase/server"
+import { type HomepageSectionType, HOMEPAGE_SECTION_TYPES } from "@/lib/site-content"
 
 interface ActionResult {
   success: boolean
@@ -203,6 +204,153 @@ export async function reorderHomepageSections(orderedSectionKeys: string[]): Pro
   return { success: true }
 }
 
+export async function createHomepageSection(
+  sectionType: HomepageSectionType,
+  data?: {
+    title?: string | null
+    eyebrow?: string | null
+    description?: string | null
+    is_active?: boolean
+  },
+): Promise<ActionResult> {
+  try {
+    await requireAdmin()
+  } catch {
+    return { success: false, error: "Unauthorized" }
+  }
+
+  if (!HOMEPAGE_SECTION_TYPES.includes(sectionType)) {
+    return { success: false, error: "Unsupported section type" }
+  }
+
+  const supabase = await createServerClient()
+
+  const { data: maxRow } = await supabase
+    .from("homepage_sections")
+    .select("display_order")
+    .order("display_order", { ascending: false })
+    .limit(1)
+
+  const nextOrder = (maxRow?.[0]?.display_order ?? -1) + 1
+
+  const { data: section, error } = await supabase
+    .from("homepage_sections")
+    .insert({
+      section_key: `${sectionType}-${Date.now().toString(36)}`,
+      section_type: sectionType,
+      title: data?.title ?? null,
+      eyebrow: data?.eyebrow ?? null,
+      description: data?.description ?? null,
+      is_active: data?.is_active ?? true,
+      display_order: nextOrder,
+    })
+    .select("*")
+    .single()
+
+  if (error) return { success: false, error: "Failed to create homepage section" }
+
+  await createAuditLog({
+    action: "content.homepage_section_created" as never,
+    entityType: "homepage_section" as never,
+    entityId: section.section_key,
+    newValue: section,
+  })
+
+  return { success: true, id: section.section_key }
+}
+
+export async function duplicateHomepageSection(sectionKey: string): Promise<ActionResult> {
+  try {
+    await requireAdmin()
+  } catch {
+    return { success: false, error: "Unauthorized" }
+  }
+
+  const supabase = await createServerClient()
+
+  const { data: source, error: fetchError } = await supabase
+    .from("homepage_sections")
+    .select("*")
+    .eq("section_key", sectionKey)
+    .single()
+
+  if (fetchError || !source) return { success: false, error: "Section not found" }
+
+  const { data: maxRow } = await supabase
+    .from("homepage_sections")
+    .select("display_order")
+    .order("display_order", { ascending: false })
+    .limit(1)
+
+  const nextOrder = (maxRow?.[0]?.display_order ?? -1) + 1
+
+  const { data: copy, error } = await supabase
+    .from("homepage_sections")
+    .insert({
+      section_key: `${source.section_type}-${Date.now().toString(36)}`,
+      section_type: source.section_type,
+      title: source.title,
+      eyebrow: source.eyebrow,
+      description: source.description,
+      source: source.source,
+      category_id: source.category_id,
+      brand_id: source.brand_id,
+      product_ids: source.product_ids,
+      excluded_product_ids: source.excluded_product_ids,
+      product_count: source.product_count,
+      layout: source.layout,
+      cta_text: source.cta_text,
+      cta_url: source.cta_url,
+      show_title: source.show_title,
+      is_active: source.is_active,
+      display_order: nextOrder,
+    })
+    .select("*")
+    .single()
+
+  if (error) return { success: false, error: "Failed to duplicate homepage section" }
+
+  await createAuditLog({
+    action: "content.homepage_section_created" as never,
+    entityType: "homepage_section" as never,
+    entityId: copy.section_key,
+    metadata: { duplicatedFrom: sectionKey },
+  })
+
+  return { success: true, id: copy.section_key }
+}
+
+export async function deleteHomepageSection(sectionKey: string): Promise<ActionResult> {
+  try {
+    await requireAdmin()
+  } catch {
+    return { success: false, error: "Unauthorized" }
+  }
+
+  const supabase = await createServerClient()
+
+  const { data: existing } = await supabase
+    .from("homepage_sections")
+    .select("section_type")
+    .eq("section_key", sectionKey)
+    .single()
+
+  if (!existing) return { success: false, error: "Section not found" }
+
+  const { error } = await supabase.from("homepage_sections").delete().eq("section_key", sectionKey)
+
+  if (error) return { success: false, error: "Failed to delete homepage section" }
+
+  await createAuditLog({
+    action: "content.homepage_section_deleted" as never,
+    entityType: "homepage_section" as never,
+    entityId: sectionKey,
+    metadata: { sectionType: existing.section_type },
+  })
+
+  return { success: true }
+}
+
 // ============================================================
 // Brands
 // ============================================================
@@ -382,9 +530,24 @@ export async function updateMakerProject(
 
   const supabase = await createServerClient()
 
+  // Whitelist of updatable columns — arbitrary/malicious fields are dropped.
+  const ALLOWED_COLUMNS = [
+    "title",
+    "subtitle",
+    "description",
+    "hero_image",
+    "difficulty",
+    "steps",
+    "component_product_ids",
+    "skill_tags",
+    "meta_title",
+    "meta_description",
+    "is_active",
+    "sort_order",
+  ] as const
   const clean: Record<string, unknown> = {}
-  for (const [key, value] of Object.entries(data)) {
-    if (value !== undefined) clean[key] = value
+  for (const key of ALLOWED_COLUMNS) {
+    if (data[key] !== undefined) clean[key] = data[key]
   }
   if (Object.keys(clean).length === 0) return { success: true }
 

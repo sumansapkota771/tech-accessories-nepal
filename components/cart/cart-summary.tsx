@@ -10,6 +10,7 @@ import { ShoppingBag, Tag, CheckCircle2, XCircle, Truck, Store } from "lucide-re
 import { useRouter } from "next/navigation"
 import { useToast } from "@/hooks/use-toast"
 import type { CartItem } from "@/lib/types"
+import { formatNPR } from "@/lib/currency"
 
 interface CartSummaryProps {
   items: CartItem[]
@@ -173,12 +174,12 @@ export function CartSummary({ items }: CartSummaryProps) {
         <div className="space-y-3">
           <div className="flex justify-between t-meta text-[var(--ink-2)]">
             <span>Subtotal ({items.length} items)</span>
-            <span className="text-[var(--ink)] font-medium">Rs. {subtotal.toLocaleString()}</span>
+            <span className="text-[var(--ink)] font-medium">{formatNPR(subtotal)}</span>
           </div>
           {discountAmount > 0 && (
             <div className="flex justify-between t-meta text-[var(--brand-green)]">
               <span>Promo discount</span>
-              <span className="font-semibold">- Rs. {discountAmount.toLocaleString()}</span>
+              <span className="font-semibold">- {formatNPR(discountAmount)}</span>
             </div>
           )}
           <div className="flex justify-between t-meta text-[var(--ink-2)]">
@@ -190,13 +191,13 @@ export function CartSummary({ items }: CartSummaryProps) {
               {estimatedShipping === 0 ? (
                 <span className="text-[var(--brand-green)] font-semibold uppercase tracking-wider text-[10px]">Free</span>
               ) : (
-                <span className="text-[var(--ink)] font-medium">Rs. {estimatedShipping.toLocaleString()}</span>
+                <span className="text-[var(--ink)] font-medium">{formatNPR(estimatedShipping)}</span>
               )}
             </span>
           </div>
           <div className="flex justify-between t-meta text-[var(--ink-2)]">
             <span>Tax (VAT 13%)</span>
-            <span className="text-[var(--ink)] font-medium">Rs. {tax.toLocaleString()}</span>
+            <span className="text-[var(--ink)] font-medium">{formatNPR(tax)}</span>
           </div>
         </div>
 
@@ -204,7 +205,7 @@ export function CartSummary({ items }: CartSummaryProps) {
 
         <div className="flex justify-between items-baseline pt-1">
           <span className="font-semibold text-[var(--ink)]">Total</span>
-          <span className="font-display text-2xl font-bold text-[var(--ink)]">Rs. {total.toLocaleString()}</span>
+          <span className="font-display text-2xl font-bold text-[var(--ink)]">{formatNPR(total)}</span>
         </div>
 
         {estimatedShipping > 0 && (

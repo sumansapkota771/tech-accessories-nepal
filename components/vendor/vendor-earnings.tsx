@@ -39,6 +39,7 @@ import {
 } from "@/components/ui/select"
 import { createBrowserClient } from "@/lib/supabase/client"
 import { requestPayout } from "@/lib/actions/payouts"
+import { formatNPR } from "@/lib/currency"
 import { useToast } from "@/hooks/use-toast"
 import type { SellerWallet, Payout, FinancialLedgerEntry } from "@/lib/types"
 import { Wallet, ArrowUpRight, ArrowDownRight, Loader2, HandCoins, Search } from "lucide-react"
@@ -49,7 +50,7 @@ interface VendorEarningsProps {
 }
 
 function formatRs(amount: number) {
-  return `Rs. ${amount.toLocaleString("en-NP")}`
+  return formatNPR(amount)
 }
 
 function payoutBadge(status: Payout["status"]) {

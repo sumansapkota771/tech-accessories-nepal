@@ -4,6 +4,7 @@ import { requireAuth, requireAdmin } from "@/lib/auth"
 import { createAuditLog } from "@/lib/audit"
 import { createServerClient } from "@/lib/supabase/server"
 import { payoutRequestSchema } from "@/lib/validation"
+import { formatNPR } from "@/lib/currency"
 
 interface ActionResult {
   success: boolean
@@ -88,7 +89,7 @@ export async function requestPayout(
     const notifications = admins.map((admin) => ({
       user_id: admin.id,
       title: "New payout request",
-      message: `A vendor has requested a payout of Rs. ${amount.toLocaleString()}`,
+      message: `A vendor has requested a payout of ${formatNPR(amount)}`,
       type: "payment" as const,
       link: "/admin",
     }))
@@ -120,8 +121,21 @@ export async function reviewPayout(
     return { success: false, error: "Payout not found" }
   }
 
-  if (payout.status !== "pending" && payout.status !== "processing" && payout.status !== "approved") {
-    return { success: false, error: "This payout has already been processed" }
+  // Explicit state machine to prevent double-processing / illegal transitions.
+  const VALID_TRANSITIONS: Record<string, string[]> = {
+    pending: ["approved", "failed", "cancelled"],
+    approved: ["completed", "failed"],
+    processing: ["completed", "failed"],
+    completed: [],
+    failed: [],
+    cancelled: [],
+  }
+  const allowed = VALID_TRANSITIONS[payout.status] || []
+  if (!allowed.includes(status)) {
+    if (payout.status === "completed" || payout.status === "failed" || payout.status === "cancelled") {
+      return { success: false, error: "This payout has already been processed" }
+    }
+    return { success: false, error: `Cannot move payout from "${payout.status}" to "${status}"` }
   }
 
   const {
@@ -191,8 +205,8 @@ export async function reviewPayout(
       title: status === "completed" ? "Payout processed" : "Payout request denied",
       message:
         status === "completed"
-          ? `Your payout of Rs. ${payout.amount.toLocaleString()} has been processed.`
-          : `Your payout request of Rs. ${payout.amount.toLocaleString()} was ${status}.`,
+          ? `Your payout of ${formatNPR(payout.amount)} has been processed.`
+          : `Your payout request of ${formatNPR(payout.amount)} was ${status}.`,
       type: "payment",
       link: "/vendor",
     })

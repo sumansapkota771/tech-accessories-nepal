@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useMemo, useState } from "react"
-import { RefreshCw, Plus, Pencil, Trash2, ArrowUp, ArrowDown, Eye, EyeOff } from "lucide-react"
+import { RefreshCw, Plus, Pencil, Trash2, ArrowUp, ArrowDown, Eye, EyeOff, Copy } from "lucide-react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -25,6 +25,9 @@ import {
   deleteNavigationItem,
   updateHomepageSection,
   reorderHomepageSections,
+  createHomepageSection,
+  duplicateHomepageSection,
+  deleteHomepageSection,
   createBrand,
   updateBrand,
   createMakerProject,
@@ -37,16 +40,20 @@ const NAV_TYPES = ["link", "category", "brand", "collection", "divider", "group"
 const SECTION_TYPES = [
   { value: "hero", label: "Hero" },
   { value: "category_discovery", label: "Category discovery" },
-  { value: "product_grid", label: "Product grid" },
-  { value: "trust", label: "Trust strip" },
-  { value: "testimonials", label: "Testimonials" },
-  { value: "student_maker", label: "Student & Maker" },
-  { value: "articles", label: "Articles" },
-  { value: "cta", label: "CTA" },
+  { value: "best_sellers", label: "Best sellers" },
+  { value: "trending", label: "Trending" },
   { value: "popular_category", label: "Popular category" },
   { value: "popular_brand", label: "Popular brand" },
+  { value: "deals", label: "Deals" },
   { value: "new_arrivals", label: "New arrivals" },
+  { value: "student_maker", label: "Student & Maker" },
+  { value: "articles", label: "Articles" },
+  { value: "testimonials", label: "Testimonials" },
+  { value: "trust", label: "Trust strip" },
+  { value: "cta", label: "CTA" },
+  { value: "stats", label: "Statistics" },
 ]
+const LAYOUTS = ["grid", "list", "banner", "carousel"]
 const SOURCES = ["auto", "manual", "hybrid"]
 
 export function AdminStorefront() {
@@ -316,15 +323,25 @@ function NavItemDialog({
 function HomepageManager() {
   const [sections, setSections] = useState<HomepageSection[]>([])
   const [products, setProducts] = useState<{ id: string; name: string }[]>([])
+  const [categories, setCategories] = useState<{ id: string; name: string }[]>([])
+  const [brands, setBrands] = useState<Brand[]>([])
   const [loading, setLoading] = useState(true)
   const [editing, setEditing] = useState<HomepageSection | null>(null)
+  const [creating, setCreating] = useState(false)
   const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null)
 
   const load = useCallback(async () => {
     setLoading(true)
-    const [sectionsRes, productsRes] = await Promise.all([getAdminHomepageSections(), getAdminProductOptions()])
+    const [sectionsRes, productsRes, categoriesRes, brandsRes] = await Promise.all([
+      getAdminHomepageSections(),
+      getAdminProductOptions(),
+      getAdminCategoryOptions(),
+      getAdminBrands(),
+    ])
     if (sectionsRes.success) setSections(sectionsRes.sections as unknown as HomepageSection[])
     if (productsRes.success) setProducts(productsRes.products as unknown as { id: string; name: string }[])
+    if (categoriesRes.success) setCategories(categoriesRes.categories as unknown as { id: string; name: string }[])
+    if (brandsRes.success) setBrands(brandsRes.brands as unknown as Brand[])
     setLoading(false)
   }, [])
 
@@ -336,6 +353,27 @@ function HomepageManager() {
     const res = await updateHomepageSection(sectionKey, data)
     setNotice({ ok: res.success, text: res.success ? "Section updated" : res.error || "Failed" })
     setEditing(null)
+    load()
+  }
+
+  const create = async (data: { section_type: string; title?: string }) => {
+    const type = data.section_type as Parameters<typeof createHomepageSection>[0]
+    const res = await createHomepageSection(type, { title: data.title || null })
+    setNotice({ ok: res.success, text: res.success ? "Section created" : res.error || "Failed" })
+    setCreating(false)
+    load()
+  }
+
+  const duplicate = async (sectionKey: string) => {
+    const res = await duplicateHomepageSection(sectionKey)
+    setNotice({ ok: res.success, text: res.success ? "Section duplicated" : res.error || "Failed" })
+    load()
+  }
+
+  const remove = async (section: HomepageSection) => {
+    if (!window.confirm(`Delete the "${section.title || section.section_key}" section?`)) return
+    const res = await deleteHomepageSection(section.section_key)
+    setNotice({ ok: res.success, text: res.success ? "Section deleted" : res.error || "Failed" })
     load()
   }
 
@@ -360,12 +398,17 @@ function HomepageManager() {
       <CardHeader className="flex-row items-start justify-between space-y-0">
         <div>
           <CardTitle>Homepage</CardTitle>
-          <CardDescription>Reorder and edit the sections rendered on the landing page. Product grids read from the catalog unless pinned manually.</CardDescription>
+          <CardDescription>Reorder, duplicate, edit or delete the sections rendered on the landing page. Product grids read from the catalog unless pinned manually.</CardDescription>
         </div>
-        <Button variant="outline" size="sm" onClick={load}>
-          <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
-          Refresh
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button variant="outline" size="sm" onClick={load}>
+            <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
+            Refresh
+          </Button>
+          <Button size="sm" onClick={() => setCreating(true)}>
+            <Plus className="h-3.5 w-3.5" /> Add section
+          </Button>
+        </div>
       </CardHeader>
       <CardContent>
         {notice && (
@@ -409,11 +452,17 @@ function HomepageManager() {
                 </TableCell>
                 <TableCell className="text-right">
                   <div className="flex justify-end gap-1">
-                    <Button variant="ghost" size="sm" onClick={() => setEditing(section)}>
+                    <Button variant="ghost" size="sm" onClick={() => setEditing(section)} title="Edit">
                       <Pencil className="h-3.5 w-3.5" />
+                    </Button>
+                    <Button variant="ghost" size="sm" onClick={() => duplicate(section.section_key)} title="Duplicate">
+                      <Copy className="h-3.5 w-3.5" />
                     </Button>
                     <Button variant="ghost" size="sm" onClick={() => toggle(section)}>
                       {section.is_active ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                    </Button>
+                    <Button variant="ghost" size="sm" className="text-red-600" onClick={() => remove(section)}>
+                      <Trash2 className="h-3.5 w-3.5" />
                     </Button>
                   </div>
                 </TableCell>
@@ -428,10 +477,19 @@ function HomepageManager() {
         </Table>
       </CardContent>
 
+      {creating && (
+        <NewSectionDialog
+          onClose={() => setCreating(false)}
+          onSave={create}
+        />
+      )}
+
       {editing && (
         <HomepageSectionDialog
           section={editing}
           products={products}
+          categories={categories}
+          brands={brands}
           onClose={() => setEditing(null)}
           onSave={(data) => save(editing.section_key, data)}
         />
@@ -440,21 +498,81 @@ function HomepageManager() {
   )
 }
 
+function NewSectionDialog({
+  onClose,
+  onSave,
+}: {
+  onClose: () => void
+  onSave: (data: { section_type: string; title?: string }) => void
+}) {
+  const [sectionType, setSectionType] = useState("best_sellers")
+  const [title, setTitle] = useState("")
+  const [open, setOpen] = useState(true)
+  const selected = SECTION_TYPES.find((s) => s.value === sectionType)
+
+  return (
+    <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Add homepage section</DialogTitle>
+          <DialogDescription>Pick a section type. Use the sample section libraries below to preview the frontend component you want.</DialogDescription>
+        </DialogHeader>
+        <div className="grid gap-4 py-2">
+          <div className="space-y-1.5">
+            <Label>Section type</Label>
+            <Select value={sectionType} onValueChange={setSectionType}>
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>
+                {SECTION_TYPES.map((s) => (
+                  <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {selected && (
+              <p className="text-xs text-muted-foreground">Adding a <code>{selected.value}</code> section.</p>
+            )}
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="new-title">Title (optional)</Label>
+            <Input id="new-title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Section heading" />
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose}>Cancel</Button>
+          <Button onClick={() => onSave({ section_type: sectionType, title: title || undefined })}>
+            Add section
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
 function HomepageSectionDialog({
   section,
   products,
+  categories,
+  brands,
   onClose,
   onSave,
 }: {
   section: HomepageSection
   products: { id: string; name: string }[]
+  categories: { id: string; name: string }[]
+  brands: Brand[]
   onClose: () => void
   onSave: (data: Parameters<typeof updateHomepageSection>[1]) => void
 }) {
   const [title, setTitle] = useState(section.title ?? "")
   const [eyebrow, setEyebrow] = useState(section.eyebrow ?? "")
   const [description, setDescription] = useState(section.description ?? "")
+  const [ctaText, setCtaText] = useState(section.cta_text ?? "")
+  const [ctaUrl, setCtaUrl] = useState(section.cta_url ?? "")
   const [source, setSource] = useState<string>(section.source)
+  const [layout, setLayout] = useState<string>(section.layout ?? "grid")
+  const [showTitle, setShowTitle] = useState(section.show_title)
+  const [categoryId, setCategoryId] = useState(section.category_id ?? "")
+  const [brandId, setBrandId] = useState(section.brand_id ?? "")
   const [productCount, setProductCount] = useState(String(section.product_count ?? 4))
   const [open, setOpen] = useState(true)
 
@@ -486,21 +604,80 @@ function HomepageSectionDialog({
             <Label htmlFor="desc">Description</Label>
             <Textarea id="desc" value={description} onChange={(e) => setDescription(e.target.value)} rows={2} />
           </div>
-          <div className="space-y-1.5">
-            <Label>Products source</Label>
-            <Select value={source} onValueChange={setSource}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
-              <SelectContent>
-                {SOURCES.map((s) => (
-                  <SelectItem key={s} value={s}>{s}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <p className="text-xs text-muted-foreground">
-              {source === "auto" && "Latest active products fill the section automatically."}
-              {source === "manual" && "Only pinned products below are shown."}
-              {source === "hybrid" && "Pinned products first, then automatic fill to reach the count."}
-            </p>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <Label htmlFor="cta-text">CTA text</Label>
+              <Input id="cta-text" value={ctaText} onChange={(e) => setCtaText(e.target.value)} placeholder="View all" />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="cta-url">CTA link</Label>
+              <Input id="cta-url" value={ctaUrl} onChange={(e) => setCtaUrl(e.target.value)} placeholder="/products" />
+            </div>
+          </div>
+          {section.section_type === "popular_category" && (
+            <div className="space-y-1.5">
+              <Label>Category</Label>
+              <Select value={categoryId} onValueChange={setCategoryId}>
+                <SelectTrigger><SelectValue placeholder="Pick a category" /></SelectTrigger>
+                <SelectContent>
+                  {categories.map((c) => (
+                    <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          )}
+          {section.section_type === "popular_brand" && (
+            <div className="space-y-1.5">
+              <Label>Brand</Label>
+              <Select value={brandId} onValueChange={setBrandId}>
+                <SelectTrigger><SelectValue placeholder="Pick a brand" /></SelectTrigger>
+                <SelectContent>
+                  {brands.map((b) => (
+                    <SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          )}
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <Label>Layout</Label>
+              <Select value={layout} onValueChange={setLayout}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  {LAYOUTS.map((l) => (
+                    <SelectItem key={l} value={l}>{l}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1.5">
+              <Label>Products source</Label>
+              <Select value={source} onValueChange={setSource}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  {SOURCES.map((s) => (
+                    <SelectItem key={s} value={s}>{s}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          <p className="text-xs text-muted-foreground -mt-2">
+            {source === "auto" && "Latest active products fill the section automatically."}
+            {source === "manual" && "Only pinned products below are shown."}
+            {source === "hybrid" && "Pinned products first, then automatic fill to reach the count."}
+          </p>
+          <div className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              id="show-title"
+              checked={showTitle}
+              onChange={(e) => setShowTitle(e.target.checked)}
+              className="h-4 w-4 accent-[var(--signal)]"
+            />
+            <Label htmlFor="show-title">Show section heading</Label>
           </div>
           {products.length > 0 && (source === "manual" || source === "hybrid") && (
             <div className="space-y-1.5">
@@ -537,7 +714,13 @@ function HomepageSectionDialog({
                 title: title || null,
                 eyebrow: eyebrow || null,
                 description: description || null,
+                cta_text: ctaText || null,
+                cta_url: ctaUrl || null,
                 source,
+                layout,
+                show_title: showTitle,
+                category_id: categoryId || null,
+                brand_id: brandId || null,
                 product_count: Number(productCount) || 4,
                 product_ids: (section.product_ids ?? []) as string[],
               })

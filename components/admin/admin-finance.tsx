@@ -16,6 +16,7 @@ import { createBrowserClient } from "@/lib/supabase/client"
 import { reviewPayout } from "@/lib/actions/payouts"
 import { useToast } from "@/hooks/use-toast"
 import type { FinancialLedgerEntry, Payout, Vendor } from "@/lib/types"
+import { formatNPR } from "@/lib/currency"
 import {
   DollarSign,
   TrendingUp,
@@ -189,7 +190,7 @@ export function AdminFinance() {
               </div>
               <div>
                 <p className="text-xs text-muted-foreground">Total Sales</p>
-                <p className="text-lg font-semibold">Rs. {summary.totalSales.toLocaleString()}</p>
+                <p className="text-lg font-semibold">{formatNPR(summary.totalSales)}</p>
               </div>
             </div>
           </CardContent>
@@ -202,7 +203,7 @@ export function AdminFinance() {
               </div>
               <div>
                 <p className="text-xs text-muted-foreground">Commissions Earned</p>
-                <p className="text-lg font-semibold">Rs. {summary.totalCommissions.toLocaleString()}</p>
+                <p className="text-lg font-semibold">{formatNPR(summary.totalCommissions)}</p>
               </div>
             </div>
           </CardContent>
@@ -215,7 +216,7 @@ export function AdminFinance() {
               </div>
               <div>
                 <p className="text-xs text-muted-foreground">Total Payouts</p>
-                <p className="text-lg font-semibold">Rs. {summary.totalPayouts.toLocaleString()}</p>
+                <p className="text-lg font-semibold">{formatNPR(summary.totalPayouts)}</p>
               </div>
             </div>
           </CardContent>
@@ -229,7 +230,7 @@ export function AdminFinance() {
               <div>
                 <p className="text-xs text-muted-foreground">Pending Payouts</p>
                 <p className="text-lg font-semibold">
-                  Rs. {summary.pendingPayouts.toLocaleString()}
+                  {formatNPR(summary.pendingPayouts)}
                   <span className="text-xs text-muted-foreground ml-1">
                     ({summary.pendingPayoutCount})
                   </span>
@@ -264,7 +265,7 @@ export function AdminFinance() {
                       {payout.vendors?.store_name || "Vendor"}
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      Rs. {payout.amount.toLocaleString()} &middot; {payout.payment_method || "N/A"} &middot;{" "}
+                      {formatNPR(payout.amount)} &middot; {payout.payment_method || "N/A"} &middot;{" "}
                       {format(new Date(payout.created_at), "MMM dd, yyyy")}
                     </p>
                     {payout.notes && (
@@ -324,12 +325,12 @@ export function AdminFinance() {
                     <div className="min-w-0">
                       <p className="text-sm font-medium truncate">{v.store_name}</p>
                       <p className="text-xs text-muted-foreground">
-                        Earned: Rs. {(wallet?.total_earned || 0).toLocaleString()} &middot; Withdrawn: Rs.{" "}
-                        {(wallet?.total_withdrawn || 0).toLocaleString()}
+                        Earned: {formatNPR(wallet?.total_earned || 0)} &middot; Withdrawn:{" "}
+                        {formatNPR(wallet?.total_withdrawn || 0)}
                       </p>
                     </div>
                     <p className="text-sm font-semibold shrink-0">
-                      Rs. {(wallet?.balance || 0).toLocaleString()}
+                      {formatNPR(wallet?.balance || 0)}
                     </p>
                   </div>
                 )
@@ -419,7 +420,7 @@ export function AdminFinance() {
                       entry.amount >= 0 ? "text-green-600" : "text-red-600"
                     }`}
                   >
-                    {entry.amount >= 0 ? "+" : ""}Rs. {Math.abs(entry.amount).toLocaleString()}
+                    {entry.amount >= 0 ? "+" : ""}{formatNPR(Math.abs(entry.amount))}
                   </p>
                 </div>
               ))

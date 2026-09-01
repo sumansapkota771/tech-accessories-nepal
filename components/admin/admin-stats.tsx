@@ -115,9 +115,21 @@ export function AdminStats() {
       ])
 
       const suborders = subordersResult.data || []
-      const revenue = suborders.reduce((sum, s) => sum + (Number(s.subtotal) || 0), 0)
-      const platformFees = suborders.reduce((sum, s) => sum + (Number(s.commission_amount) || 0), 0)
-      const gmv = revenue + platformFees + suborders.reduce((sum, s) => sum + (Number(s.delivery_charge) || 0), 0)
+      const revenue = suborders.reduce(
+        (sum: number, s: { subtotal: number }) => sum + (Number(s.subtotal) || 0),
+        0,
+      )
+      const platformFees = suborders.reduce(
+        (sum: number, s: { commission_amount: number }) => sum + (Number(s.commission_amount) || 0),
+        0,
+      )
+      const gmv =
+        revenue +
+        platformFees +
+        suborders.reduce(
+          (sum: number, s: { delivery_charge: number }) => sum + (Number(s.delivery_charge) || 0),
+          0,
+        )
 
       setStats({
         totalBuyers: buyersResult.count || 0,

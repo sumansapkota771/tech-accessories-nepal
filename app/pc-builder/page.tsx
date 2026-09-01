@@ -5,6 +5,7 @@ import { Breadcrumbs } from "@/components/ui/breadcrumb"
 import { PcBuilder, type PcBuilderSlot } from "@/components/pc-builder/pc-builder"
 import { getActiveProducts, getCategorySummaries } from "@/lib/catalog"
 import { getBreadcrumbSchema, JsonLdScript } from "@/lib/seo/structured-data"
+import { formatNPR } from "@/lib/currency"
 import { Boxes, Check, Megaphone, SlidersHorizontal, Truck } from "lucide-react"
 
 export const metadata: Metadata = {
@@ -87,7 +88,7 @@ export default async function PcBuilderPage() {
                   <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[var(--signal-wash)] text-[var(--signal-ink)]">
                     <SlidersHorizontal className="h-4 w-4" />
                   </span>
-                  From Rs. {total.toLocaleString("en-IN")}
+                  From {formatNPR(total)}
                 </span>
               </div>
             </div>

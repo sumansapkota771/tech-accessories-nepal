@@ -18,7 +18,7 @@ import { cn } from "@/lib/utils"
 import { createClient } from "@/lib/supabase/client"
 import { CartDrawer } from "@/components/layout/cart-drawer"
 import { CART_CHANGED, WISHLIST_CHANGED, onEvent, openCartPanel } from "@/lib/cart-events"
-import type { User as SupabaseUser } from "@supabase/supabase-js"
+import type { User as SupabaseUser, Session, AuthChangeEvent } from "@supabase/supabase-js"
 import type { SiteNavNode } from "@/lib/types"
 
 const FALLBACK_NAV: SiteNavNode[] = [
@@ -35,12 +35,12 @@ function hasChildren(node: SiteNavNode) {
 function MegaMenuPanel({ node }: { node: SiteNavNode }) {
   if (node.type === "category_menu") {
     return (
-      <div className="grid gap-8 md:grid-cols-3">
+      <div className="grid gap-6 md:grid-cols-3">
         <div className="md:col-span-2">
-          <ul className="grid gap-x-8 gap-y-3 sm:grid-cols-2">
+          <ul className="grid gap-x-8 gap-y-1.5 sm:grid-cols-2">
             {node.children.map((child) => (
               <li key={child.id}>
-                <Link href={child.href ?? `/categories`} className="group flex items-center justify-between gap-2 py-1.5 text-[0.875rem] font-medium text-[var(--ink-2)] hover:text-[var(--signal-ink)] transition-colors">
+                <Link href={child.href ?? `/categories`} className="group flex items-center justify-between gap-2 py-1 text-[0.875rem] font-medium text-[var(--ink-2)] hover:text-[var(--signal-ink)] transition-colors">
                   {child.label}
                   <ArrowRight className="h-3.5 w-3.5 opacity-0 -translate-x-1 transition-all group-hover:opacity-100 group-hover:translate-x-0" strokeWidth={1.5} />
                 </Link>
@@ -65,12 +65,12 @@ function MegaMenuPanel({ node }: { node: SiteNavNode }) {
 
   if (node.type === "brand_menu") {
     return (
-      <div className="grid gap-8 md:grid-cols-3">
+      <div className="grid gap-6 md:grid-cols-3">
         <div className="md:col-span-2">
-          <ul className="grid gap-x-8 gap-y-3 sm:grid-cols-3">
+          <ul className="grid gap-x-8 gap-y-1.5 sm:grid-cols-3">
             {node.children.map((child) => (
               <li key={child.id}>
-                <Link href={child.href ?? `/brands`} className="block py-1.5 text-[0.875rem] font-medium text-[var(--ink-2)] hover:text-[var(--signal-ink)] transition-colors">
+                <Link href={child.href ?? `/brands`} className="block py-1 text-[0.875rem] font-medium text-[var(--ink-2)] hover:text-[var(--signal-ink)] transition-colors">
                   {child.label}
                 </Link>
               </li>
@@ -91,18 +91,18 @@ function MegaMenuPanel({ node }: { node: SiteNavNode }) {
   if (node.type === "group" || node.children.length > 0) {
     const links = node.children
     return (
-      <div className="grid gap-8 md:grid-cols-4">
+      <div className="grid gap-6 md:grid-cols-4">
         {/* First child block projected wide, the rest as simple links */}
         <div className="md:col-span-2">
           {links.slice(0, 4).map((child) => (
-            <Link key={child.id} href={child.href ?? "#"} className="block py-1.5 text-[0.875rem] font-medium text-[var(--ink-2)] hover:text-[var(--signal-ink)] transition-colors">
+            <Link key={child.id} href={child.href ?? "#"} className="block py-1 text-[0.875rem] font-medium text-[var(--ink-2)] hover:text-[var(--signal-ink)] transition-colors">
               {child.label}
             </Link>
           ))}
         </div>
         <div className="md:col-span-2">
           {links.slice(4).map((child) => (
-            <Link key={child.id} href={child.href ?? "#"} className="block py-1.5 text-[0.875rem] font-medium text-[var(--ink-2)] hover:text-[var(--signal-ink)] transition-colors">
+            <Link key={child.id} href={child.href ?? "#"} className="block py-1 text-[0.875rem] font-medium text-[var(--ink-2)] hover:text-[var(--signal-ink)] transition-colors">
               {child.label}
             </Link>
           ))}
@@ -175,7 +175,18 @@ function MobileNavList({ nav, onNavigate }: { nav: SiteNavNode[]; onNavigate: ()
   return <>{nav.map((node) => renderNode(node, 0))}</>
 }
 
-export function Header({ nav = FALLBACK_NAV }: { nav?: SiteNavNode[] }) {
+const DEFAULT_ANNOUNCEMENT = {
+  text: "Free delivery over Rs. 5,000 · Cash on delivery nationwide",
+  url: null as string | null,
+}
+
+export function Header({
+  nav = FALLBACK_NAV,
+  announcement = DEFAULT_ANNOUNCEMENT,
+}: {
+  nav?: SiteNavNode[]
+  announcement?: { text?: string | null; url?: string | null } | null
+}) {
   const [user, setUser] = useState<SupabaseUser | null>(null)
   const [cartCount, setCartCount] = useState(0)
   const [wishlistCount, setWishlistCount] = useState(0)
@@ -197,7 +208,9 @@ export function Header({ nav = FALLBACK_NAV }: { nav?: SiteNavNode[] }) {
         supabase.from("cart_items").select("quantity").eq("user_id", userId),
         supabase.from("wishlists").select("*", { count: "exact", head: true }).eq("user_id", userId),
       ])
-      setCartCount((cart || []).reduce((sum, item) => sum + item.quantity, 0))
+      setCartCount(
+        (cart || []).reduce((sum: number, item: { quantity: number }) => sum + item.quantity, 0),
+      )
       setWishlistCount(wishes || 0)
     },
     [supabase],
@@ -219,7 +232,7 @@ export function Header({ nav = FALLBACK_NAV }: { nav?: SiteNavNode[] }) {
           .select("role")
           .eq("id", session.user.id)
           .single()
-          .then(({ data }) => active && setRole(data?.role ?? null))
+          .then(({ data }: { data: { role: string } | null }) => active && setRole(data?.role ?? null))
       }
     }
 
@@ -227,7 +240,7 @@ export function Header({ nav = FALLBACK_NAV }: { nav?: SiteNavNode[] }) {
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
+    } = supabase.auth.onAuthStateChange((_event: AuthChangeEvent, session: Session | null) => {
       setUser(session?.user ?? null)
       if (session?.user) {
         refreshCounts(session.user.id)
@@ -332,10 +345,21 @@ export function Header({ nav = FALLBACK_NAV }: { nav?: SiteNavNode[] }) {
 
   return (
     <>
-      {/* Factual, not urgent: these two terms are always true of the store. */}
-      <div className="bg-[var(--ink)] text-[var(--paper)] text-center py-2 text-[0.6875rem] tracking-[0.02em]">
-        Free delivery over Rs. 5,000 · Cash on delivery nationwide
-      </div>
+      {/* Announcement bar — content managed from the admin panel */}
+      {announcement?.text ? (
+        announcement.url ? (
+          <Link
+            href={announcement.url}
+            className="block bg-[var(--ink)] text-[var(--paper)] text-center py-1.5 text-[0.6875rem] tracking-[0.02em] hover:opacity-90 transition-opacity"
+          >
+            {announcement.text}
+          </Link>
+        ) : (
+          <div className="bg-[var(--ink)] text-[var(--paper)] text-center py-1.5 text-[0.6875rem] tracking-[0.02em]">
+            {announcement.text}
+          </div>
+        )
+      ) : null}
 
       <header
         ref={headerRef}
@@ -343,18 +367,18 @@ export function Header({ nav = FALLBACK_NAV }: { nav?: SiteNavNode[] }) {
         className="sticky top-0 z-50 w-full bg-[var(--paper)]/85 backdrop-blur-xl supports-[backdrop-filter]:bg-[var(--paper)]/75 border-b border-transparent data-[scrolled=true]:border-[var(--rule)] transition-[border-color] duration-[var(--dur)] ease-[var(--ease-out)]"
       >
         <div className="shell">
-          <div className="flex h-16 items-center justify-between gap-2">
+          <div className="flex h-14 items-center justify-between gap-2">
             <div className="flex items-center flex-1 md:w-1/4 md:flex-none">
               <Link href="/" className="flex items-center shrink-0" aria-label="Tech Accessories Nepal, home">
                 <img src="/logo-mark.png" alt="Tech Accessories Nepal" className="h-9 sm:h-10 w-auto object-contain" />
               </Link>
             </div>
 
-            <nav className="hidden lg:flex items-center justify-center gap-7 xl:gap-8 w-1/2" aria-label="Main">
+            <nav className="hidden lg:flex items-center justify-center gap-9 xl:gap-11 w-1/2" aria-label="Main">
               {nav.map((item) => (
                 <div
                   key={item.id}
-                  className="relative h-16 flex items-center"
+                  className="relative h-14 flex items-center"
                   onMouseEnter={() => openMenu(item.id)}
                   onMouseLeave={scheduleClose}
                 >
@@ -365,7 +389,7 @@ export function Header({ nav = FALLBACK_NAV }: { nav?: SiteNavNode[] }) {
                     data-active={hasChildren(item) ? activeMenu === item.id : isActive(item.href)}
                     aria-current={isActive(item.href) ? "page" : undefined}
                     aria-expanded={hasChildren(item) ? activeMenu === item.id : undefined}
-                    className={cn("nav-item inline-flex items-center gap-1", hasChildren(item) && "text-[0.875rem]")}
+                    className={cn("nav-item inline-flex items-center gap-1 whitespace-nowrap", hasChildren(item) && "text-[0.875rem]")}
                   >
                     {item.label}
                     {item.badge && (
@@ -480,7 +504,7 @@ export function Header({ nav = FALLBACK_NAV }: { nav?: SiteNavNode[] }) {
           <div
             onMouseEnter={() => openMenu(activeNode.id)}
             onMouseLeave={scheduleClose}
-            className="absolute left-0 right-0 top-full border-b border-[var(--rule)] bg-[var(--paper)]/95 backdrop-blur-xl supports-[backdrop-filter]:bg-[var(--paper)]/90 shadow-xl"
+            className="absolute left-0 right-0 top-full border-b border-[var(--rule)] bg-[var(--paper)] backdrop-blur-xl supports-[backdrop-filter]:bg-[var(--paper)] shadow-xl"
           >
             <div className="shell band-tight">
               <div className="flex items-center justify-between gap-6 pb-4 border-b border-[var(--rule)]">

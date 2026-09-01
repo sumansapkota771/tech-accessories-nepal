@@ -1,31 +1,11 @@
 import Link from "next/link"
 import { Mail, Phone, MapPin } from "lucide-react"
 import { NewsletterForm } from "@/components/layout/newsletter-form"
+import { getFooterContent } from "@/lib/site-content"
 
-const SHOP_LINKS = [
-  { label: "All Products", href: "/products" },
-  { label: "Featured", href: "/featured" },
-  { label: "Categories", href: "/categories" },
-  { label: "New Arrivals", href: "/products?sort=newest" },
-  { label: "Deals", href: "/products?sort=discount" },
-]
+export async function Footer() {
+  const content = await getFooterContent()
 
-const ACCOUNT_LINKS = [
-  { label: "My Orders", href: "/account/orders" },
-  { label: "Wishlist", href: "/account/wishlist" },
-  { label: "My Account", href: "/account" },
-  { label: "Become a Seller", href: "/sell" },
-]
-
-const COMPANY_LINKS = [
-  { label: "About Us", href: "/about" },
-  { label: "Journal", href: "/blog" },
-  { label: "Privacy Policy", href: "/privacy" },
-  { label: "Terms of Service", href: "/terms" },
-  { label: "Returns & Exchanges", href: "/returns" },
-]
-
-export function Footer() {
   return (
     <footer className="border-t border-[var(--rule)] bg-[var(--paper-sunk)]">
       <div className="shell">
@@ -42,8 +22,7 @@ export function Footer() {
               />
             </Link>
             <p className="text-[0.875rem] text-[var(--ink-2)] leading-relaxed max-w-sm">
-              Premium tech accessories from verified distributors. Delivered across Nepal
-              with authentic manufacturer warranty.
+              {content.brand_blurb}
             </p>
 
             {/* Contact with refined styling */}
@@ -51,75 +30,43 @@ export function Footer() {
               <li className="flex items-start gap-3 group">
                 <Phone className="h-4 w-4 text-[var(--ink-3)] group-hover:text-[var(--signal-ink)] mt-0.5 shrink-0 transition-colors" />
                 <div>
-                  <a href="tel:+97714567890" className="text-[0.875rem] font-semibold text-[var(--ink)] hover:text-[var(--signal-ink)] transition-colors">
-                    +977-1-4567890
+                  <a href={`tel:${content.contact.phone.replace(/\s/g, "")}`} className="text-[0.875rem] font-semibold text-[var(--ink)] hover:text-[var(--signal-ink)] transition-colors">
+                    {content.contact.phone}
                   </a>
-                  <span className="block text-[0.75rem] text-[var(--ink-3)] mt-0.5">Sun–Fri, 10 AM–6 PM NPT</span>
+                  <span className="block text-[0.75rem] text-[var(--ink-3)] mt-0.5">{content.contact.phone_hours}</span>
                 </div>
               </li>
               <li className="flex items-center gap-3 group">
                 <Mail className="h-4 w-4 text-[var(--ink-3)] group-hover:text-[var(--signal-ink)] shrink-0 transition-colors" />
-                <a href="mailto:support@techaccessoriesnepal.com" className="text-[0.75rem] text-[var(--ink-2)] hover:text-[var(--signal-ink)] transition-colors">
-                  support@techaccessoriesnepal.com
+                <a href={`mailto:${content.contact.email}`} className="text-[0.75rem] text-[var(--ink-2)] hover:text-[var(--signal-ink)] transition-colors">
+                  {content.contact.email}
                 </a>
               </li>
               <li className="flex items-center gap-3 group">
                 <MapPin className="h-4 w-4 text-[var(--ink-3)] group-hover:text-[var(--signal-ink)] shrink-0 transition-colors" />
-                <span className="text-[0.75rem] text-[var(--ink-2)]">Kathmandu, Nepal</span>
+                <span className="text-[0.75rem] text-[var(--ink-2)]">{content.contact.address}</span>
               </li>
             </ul>
           </div>
 
-          {/* Shop col */}
-          <div className="lg:col-span-2 space-y-4">
-            <h3 className="t-label text-[var(--ink)]">Shop</h3>
-            <ul className="flex flex-col gap-2.5">
-              {SHOP_LINKS.map((link) => (
-                <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    className="t-meta hover:text-[var(--ink)] transition-colors"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Account col */}
-          <div className="lg:col-span-2 space-y-4">
-            <h3 className="t-label text-[var(--ink)]">Account</h3>
-            <ul className="flex flex-col gap-2.5">
-              {ACCOUNT_LINKS.map((link) => (
-                <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    className="t-meta hover:text-[var(--ink)] transition-colors"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Company col */}
-          <div className="lg:col-span-2 space-y-4">
-            <h3 className="t-label text-[var(--ink)]">Company</h3>
-            <ul className="flex flex-col gap-2.5">
-              {COMPANY_LINKS.map((link) => (
-                <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    className="t-meta hover:text-[var(--ink)] transition-colors"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
+          {/* Link columns */}
+          {content.columns.map((col) => (
+            <div key={col.title} className="lg:col-span-2 space-y-4">
+              <h3 className="t-label text-[var(--ink)]">{col.title}</h3>
+              <ul className="flex flex-col gap-2.5">
+                {col.links.map((link) => (
+                  <li key={link.href}>
+                    <Link
+                      href={link.href}
+                      className="t-meta hover:text-[var(--ink)] transition-colors"
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
 
           {/* Newsletter col */}
           <div className="col-span-2 lg:col-span-2 space-y-4">
@@ -138,7 +85,7 @@ export function Footer() {
 
           {/* Payment methods — text chips, no icons needed */}
           <div className="flex items-center gap-3 order-1 sm:order-2 flex-wrap justify-center sm:justify-end">
-            {["COD", "eSewa", "Khalti", "Bank Transfer"].map((method) => (
+            {content.payment_methods.map((method) => (
               <span
                 key={method}
                 className="px-2 py-0.5 border border-[var(--rule)] text-[0.6875rem] font-medium text-[var(--ink-3)] uppercase tracking-wide"

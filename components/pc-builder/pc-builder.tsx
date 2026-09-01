@@ -19,6 +19,7 @@ import { createClient } from "@/lib/supabase/client"
 import { useToast } from "@/hooks/use-toast"
 import { notifyCartChanged } from "@/lib/cart-events"
 import { cn } from "@/lib/utils"
+import { formatNPR } from "@/lib/currency"
 
 export interface PcBuilderProduct {
   id: string
@@ -51,7 +52,7 @@ const SLOT_ICONS: Record<string, typeof Cpu> = {
   mouse: Mouse,
 }
 
-const inr = (n: number) => `Rs. ${n.toLocaleString("en-IN")}`
+const inr = (n: number) => formatNPR(n)
 
 export function PcBuilder({ slots }: PcBuilderProps) {
   const defaults = useMemo(() => {

@@ -19,7 +19,7 @@ export function BlogSidebar({ categories, currentSlug }: BlogSidebarProps) {
         <h3 className="font-semibold text-sm mb-4">Categories</h3>
         <nav className="space-y-1">
           <Link
-            href="/blog"
+            href="/tech-articles"
             className={cn(
               "block px-3 py-2 text-sm rounded-lg transition-colors",
               !currentSlug
@@ -32,7 +32,7 @@ export function BlogSidebar({ categories, currentSlug }: BlogSidebarProps) {
           {categories.map((cat) => (
             <Link
               key={cat.id}
-              href={`/blog/category/${cat.slug}`}
+              href={`/tech-articles/category/${cat.slug}`}
               className={cn(
                 "block px-3 py-2 text-sm rounded-lg transition-colors",
                 currentSlug === cat.slug

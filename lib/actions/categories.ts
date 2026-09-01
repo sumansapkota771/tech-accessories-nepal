@@ -274,9 +274,27 @@ export async function updateCategory(
 
   const supabase = await createServerClient()
 
+  // Whitelist of updatable columns — arbitrary/malicious fields are dropped.
+  const ALLOWED_COLUMNS = [
+    "name",
+    "description",
+    "image_url",
+    "is_active",
+    "parent_id",
+    "sort_order",
+    "meta_title",
+    "meta_description",
+    "is_maker",
+    "maker_group",
+  ] as const
+  const clean: Record<string, unknown> = {}
+  for (const key of ALLOWED_COLUMNS) {
+    if (data[key] !== undefined) clean[key] = data[key]
+  }
+
   // If name changed, regenerate slug
-  if (data.name && typeof data.name === "string") {
-    data.slug = data.name
+  if (typeof clean.name === "string" && clean.name) {
+    clean.slug = clean.name
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/(^-|-$)/g, "")
@@ -284,7 +302,7 @@ export async function updateCategory(
 
   const { error } = await supabase
     .from("categories")
-    .update(data)
+    .update(clean)
     .eq("id", categoryId)
 
   if (error) {
@@ -295,7 +313,7 @@ export async function updateCategory(
     action: "category.updated",
     entityType: "category",
     entityId: categoryId,
-    newValue: data,
+    newValue: clean,
   })
 
   return { success: true }

@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Minus, Plus, X } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
 import { CART_CHANGED, CART_OPEN, notifyCartChanged, onEvent } from "@/lib/cart-events"
+import { formatNPR } from "@/lib/currency"
 
 interface DrawerLine {
   id: string
@@ -52,12 +53,12 @@ export function CartDrawer() {
       .order("created_at", { ascending: false })
 
     const rows = (data || [])
-      .map((row) => ({
+      .map((row: { id: string; quantity: number; products: unknown }) => ({
         id: row.id as string,
         quantity: row.quantity as number,
         product: row.products as unknown as DrawerLine["product"],
       }))
-      .filter((row) => row.product)
+      .filter((row: { product: unknown }) => row.product)
 
     setLines(rows)
     setLoading(false)
@@ -199,7 +200,7 @@ export function CartDrawer() {
                             <Plus className="h-3.5 w-3.5" strokeWidth={1.5} />
                           </button>
                         </div>
-                        <span className="t-price">Rs. {(line.product.price * line.quantity).toLocaleString()}</span>
+                        <span className="t-price">{formatNPR(line.product.price * line.quantity)}</span>
                       </div>
                     </div>
                   </li>
@@ -210,7 +211,7 @@ export function CartDrawer() {
             <footer className="border-t border-[var(--rule)] px-6 py-5 space-y-4">
               <div className="flex items-baseline justify-between">
                 <span className="t-label">Subtotal</span>
-                <span className="t-price text-base">Rs. {subtotal.toLocaleString()}</span>
+                <span className="t-price text-base">{formatNPR(subtotal)}</span>
               </div>
 
               <p className="t-meta">

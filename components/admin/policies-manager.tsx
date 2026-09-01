@@ -164,7 +164,7 @@ export function PoliciesManager() {
 
       if (data && data.length > 0) {
         const nextPolicies = { ...DEFAULT_POLICIES }
-        data.forEach((row) => {
+        data.forEach((row: any) => {
           if (row.section_type in nextPolicies) {
             nextPolicies[row.section_type] = {
               id: row.id,

@@ -11,6 +11,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Checkbox } from "@/components/ui/checkbox"
 import { CreditCard, Truck, MapPin, Clock, Store } from "lucide-react"
 import { placeOrder } from "@/lib/actions/checkout"
+import { initiatePayment, type AvailableProvider } from "@/lib/actions/payments"
 import { useToast } from "@/hooks/use-toast"
 import { useRouter } from "next/navigation"
 import type { User } from "@supabase/supabase-js"
@@ -19,12 +20,14 @@ import type { CartItem } from "@/lib/types"
 interface CheckoutFormProps {
   user: User
   items: CartItem[]
+  deliveryMethod: "standard" | "express" | "self_pickup"
+  onDeliveryMethodChange: (method: "standard" | "express" | "self_pickup") => void
+  providers: AvailableProvider[]
 }
 
-export function CheckoutForm({ user, items }: CheckoutFormProps) {
+export function CheckoutForm({ user, items, deliveryMethod, onDeliveryMethodChange, providers }: CheckoutFormProps) {
   const [isLoading, setIsLoading] = useState(false)
   const [paymentMethod, setPaymentMethod] = useState("cod")
-  const [deliveryMethod, setDeliveryMethod] = useState("standard")
   const [termsAccepted, setTermsAccepted] = useState(false)
   const { toast } = useToast()
   const router = useRouter()
@@ -78,10 +81,40 @@ export function CheckoutForm({ user, items }: CheckoutFormProps) {
     setIsLoading(true)
 
     try {
-      const result = await placeOrder(formData, paymentMethod, deliveryMethod, formData.notes)
+      const result = await placeOrder(formData, paymentMethod, deliveryMethod, formData.notes, termsAccepted)
 
       if (!result.success || !result.orderId) {
         throw new Error(result.error || "Failed to place order")
+      }
+
+      // Online payment: redirect to the gateway after the order exists.
+      if (paymentMethod !== "cod") {
+        const initiated = await initiatePayment(result.orderId, paymentMethod)
+        if (!initiated.success) {
+          throw new Error(initiated.error || "Failed to initiate payment")
+        }
+        if (initiated.esewaForm) {
+          // eSewa requires a signed form POST to the gateway.
+          const form = document.createElement("form")
+          form.method = "POST"
+          form.action = initiated.esewaForm.endpoint
+          form.target = "_self"
+          for (const [k, v] of Object.entries(initiated.esewaForm.fields)) {
+            const input = document.createElement("input")
+            input.type = "hidden"
+            input.name = k
+            input.value = v
+            form.appendChild(input)
+          }
+          document.body.appendChild(form)
+          form.submit()
+          return
+        }
+        if (initiated.redirectUrl) {
+          window.location.href = initiated.redirectUrl
+          return
+        }
+        throw new Error("Unable to reach the payment gateway")
       }
 
       toast({
@@ -208,7 +241,11 @@ export function CheckoutForm({ user, items }: CheckoutFormProps) {
           <h2 className="t-label text-[var(--ink)] font-bold uppercase tracking-wider">Delivery Method</h2>
         </div>
 
-        <RadioGroup value={deliveryMethod} onValueChange={setDeliveryMethod} className="space-y-2.5">
+        <RadioGroup
+          value={deliveryMethod}
+          onValueChange={(v) => onDeliveryMethodChange(v as "standard" | "express" | "self_pickup")}
+          className="space-y-2.5"
+        >
           {[
             {
               value: "standard",
@@ -257,30 +294,38 @@ export function CheckoutForm({ user, items }: CheckoutFormProps) {
         </div>
 
         <RadioGroup value={paymentMethod} onValueChange={setPaymentMethod} className="space-y-2.5">
-          <label
-            htmlFor="payment-cod"
-            className={`flex items-center gap-4 p-4 rounded-sm border cursor-pointer transition-all ${
-              paymentMethod === "cod"
-                ? "border-[var(--ink)] bg-[var(--paper-raised)]"
-                : "border-[var(--rule)] hover:border-[var(--rule-strong)] bg-[var(--paper-sunk)]"
-            }`}
-          >
-            <RadioGroupItem value="cod" id="payment-cod" />
-            <MapPin className="h-4 w-4 text-[var(--ink-3)] shrink-0" strokeWidth={1.5} />
-            <div className="flex-1">
-              <p className="t-label text-[var(--ink)] font-semibold">Cash on Delivery</p>
-              <p className="t-meta text-[var(--ink-2)] mt-0.5">Pay when your order arrives</p>
-            </div>
-          </label>
+          {providers.map((provider) => (
+            <label
+              key={provider.value}
+              htmlFor={`payment-${provider.value}`}
+              className={`flex items-center gap-4 p-4 rounded-sm border cursor-pointer transition-all ${
+                paymentMethod === provider.value
+                  ? "border-[var(--ink)] bg-[var(--paper-raised)]"
+                  : "border-[var(--rule)] hover:border-[var(--rule-strong)] bg-[var(--paper-sunk)]"
+              }`}
+            >
+              <RadioGroupItem value={provider.value} id={`payment-${provider.value}`} />
+              {provider.value === "cod" ? (
+                <MapPin className="h-4 w-4 text-[var(--ink-3)] shrink-0" strokeWidth={1.5} />
+              ) : (
+                <CreditCard className="h-4 w-4 text-[var(--ink-3)] shrink-0" strokeWidth={1.5} />
+              )}
+              <div className="flex-1">
+                <p className="t-label text-[var(--ink)] font-semibold">{provider.label}</p>
+                <p className="t-meta text-[var(--ink-2)] mt-0.5">
+                  {provider.value === "cod"
+                    ? "Pay when your order arrives"
+                    : `Pay securely via ${provider.label}`}
+                </p>
+              </div>
+            </label>
+          ))}
 
-          <div className="flex items-center gap-4 p-4 rounded-sm border border-[var(--rule)] bg-[var(--paper-sunk)] opacity-50">
-            <RadioGroupItem value="online" id="payment-online" disabled />
-            <CreditCard className="h-4 w-4 text-[var(--ink-3)] shrink-0" strokeWidth={1.5} />
-            <div className="flex-1">
-              <p className="t-label text-[var(--ink)] font-semibold">Online Payment</p>
-              <p className="t-meta text-[var(--ink-3)] mt-0.5">Coming soon — eSewa, Khalti, Bank Transfer</p>
-            </div>
-          </div>
+          {providers.length === 1 && (
+            <p className="t-meta text-[var(--ink-3)] px-1 pt-1">
+              Online payment (eSewa, Khalti) will be available once the merchant account is activated.
+            </p>
+          )}
         </RadioGroup>
       </div>
 
@@ -294,7 +339,7 @@ export function CheckoutForm({ user, items }: CheckoutFormProps) {
         />
         <Label htmlFor="terms" className="t-body text-sm text-[var(--ink-2)] cursor-pointer leading-relaxed">
           I agree to the{" "}
-          <a href="/about" className="text-[var(--signal-ink)] underline" target="_blank" rel="noopener noreferrer">
+          <a href="/terms" className="text-[var(--signal-ink)] underline" target="_blank" rel="noopener noreferrer">
             terms and conditions
           </a>{" "}
           and confirm my shipping information is correct. I understand each seller may have different delivery timelines.

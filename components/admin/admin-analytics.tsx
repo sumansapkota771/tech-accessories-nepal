@@ -5,6 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart"
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, LabelList, XAxis, YAxis } from "recharts"
 import { createBrowserClient } from "@/lib/supabase/client"
+import { formatNPR } from "@/lib/currency"
 
 const revenueConfig: ChartConfig = {
   revenue: { label: "Revenue (Rs.)", color: "var(--chart-1)" },
@@ -151,7 +152,7 @@ export function AdminAnalytics() {
       <Card className="md:col-span-2">
         <CardHeader>
           <CardTitle>Revenue, last 30 days</CardTitle>
-          <CardDescription>Rs. {totalRevenue30d.toLocaleString()} total across all orders</CardDescription>
+          <CardDescription>{formatNPR(totalRevenue30d)} total across all orders</CardDescription>
         </CardHeader>
         <CardContent>
           <ChartContainer config={revenueConfig} className="h-64 w-full">
@@ -172,7 +173,7 @@ export function AdminAnalytics() {
                 tickFormatter={(value) => `${Math.round(value / 1000)}k`}
               />
               <ChartTooltip
-                content={<ChartTooltipContent formatter={(value) => `Rs. ${Number(value).toLocaleString()}`} />}
+                content={<ChartTooltipContent formatter={(value) => formatNPR(Number(value))} />}
               />
               <Area
                 dataKey="revenue"
@@ -229,7 +230,7 @@ export function AdminAnalytics() {
                   tick={{ fontSize: 12 }}
                 />
                 <ChartTooltip
-                  content={<ChartTooltipContent hideLabel formatter={(value) => `Rs. ${Number(value).toLocaleString()}`} />}
+                  content={<ChartTooltipContent hideLabel formatter={(value) => formatNPR(Number(value))} />}
                 />
                 <Bar dataKey="amount" fill="var(--color-amount)" radius={[0, 4, 4, 0]} maxBarSize={24}>
                   <LabelList
@@ -237,7 +238,7 @@ export function AdminAnalytics() {
                     position="right"
                     className="fill-foreground"
                     fontSize={12}
-                    formatter={(value: number) => `Rs. ${value.toLocaleString()}`}
+                    formatter={(value: number) => formatNPR(value)}
                   />
                 </Bar>
               </BarChart>
@@ -268,7 +269,7 @@ export function AdminAnalytics() {
                   tick={{ fontSize: 12 }}
                 />
                 <ChartTooltip
-                  content={<ChartTooltipContent hideLabel formatter={(value) => `Rs. ${Number(value).toLocaleString()}`} />}
+                  content={<ChartTooltipContent hideLabel formatter={(value) => formatNPR(Number(value))} />}
                 />
                 <Bar dataKey="amount" fill="var(--color-amount)" radius={[0, 4, 4, 0]} maxBarSize={24}>
                   <LabelList
@@ -276,7 +277,7 @@ export function AdminAnalytics() {
                     position="right"
                     className="fill-foreground"
                     fontSize={12}
-                    formatter={(value: number) => `Rs. ${value.toLocaleString()}`}
+                    formatter={(value: number) => formatNPR(value)}
                   />
                 </Bar>
               </BarChart>

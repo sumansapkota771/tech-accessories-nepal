@@ -113,7 +113,7 @@ export default async function SearchPage({
                       {posts.map((post) => (
                         <Link
                           key={post.id}
-                          href={`/blog/${post.slug}`}
+                          href={`/tech-articles/${post.slug}`}
                           className="flex gap-4 p-4 border border-border/50 rounded-xl hover:border-border transition-colors bg-card"
                         >
                           {post.cover_image && (

@@ -24,6 +24,7 @@ import { createBrowserClient } from "@/lib/supabase/client"
 import { reviewProductQC, updateProductStatus, deleteProduct } from "@/lib/actions/products"
 import { updateProductAdmin } from "@/lib/actions/admin"
 import type { Product, Category, ProductStatus } from "@/lib/types"
+import { formatNPR } from "@/lib/currency"
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
 import { faPlus, faPen, faTrash, faMagnifyingGlass, faCheck, faXmark, faEye } from "@fortawesome/free-solid-svg-icons"
 import { useToast } from "@/hooks/use-toast"
@@ -250,7 +251,7 @@ export function AdminProducts() {
                   <TableCell>
                     <Badge variant="secondary">{product.categories?.name || "—"}</Badge>
                   </TableCell>
-                  <TableCell>Rs. {product.price.toLocaleString()}</TableCell>
+                  <TableCell>{formatNPR(product.price)}</TableCell>
                   <TableCell>
                     <Badge
                       variant={product.stock_quantity <= product.low_stock_threshold ? "destructive" : "default"}
@@ -360,7 +361,7 @@ export function AdminProducts() {
                   <div>
                     <div className="font-medium">{qcDialogProduct.name}</div>
                     <div className="text-sm text-muted-foreground">
-                      Rs. {qcDialogProduct.price.toLocaleString()} · {qcDialogProduct.stock_quantity} in stock
+                      {formatNPR(qcDialogProduct.price)} · {qcDialogProduct.stock_quantity} in stock
                     </div>
                   </div>
                 </div>

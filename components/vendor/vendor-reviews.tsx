@@ -68,7 +68,7 @@ export function VendorReviews({ vendorId }: VendorReviewsProps) {
         return
       }
 
-      const productIds = products.map((p) => p.id)
+      const productIds = products.map((p: { id: string }) => p.id)
 
       const { data: reviewsData, error: reviewsError } = await supabase
         .from("reviews")
@@ -78,10 +78,17 @@ export function VendorReviews({ vendorId }: VendorReviewsProps) {
 
       if (reviewsError) throw reviewsError
 
-      const productMap = new Map(products.map((p) => [p.id, p.name]))
+      const productMap = new Map(products.map((p: { id: string; name: string }) => [p.id, p.name]))
 
-      const enriched: ReviewWithReplies[] = (reviewsData || []).map((r) => {
-        const { products: _origProducts, ...rest } = r as Record<string, unknown> & { products?: unknown; review_replies?: ReviewReply[]; profiles?: { full_name: string | null; email: string } | null }
+      const enriched: ReviewWithReplies[] = (reviewsData || []).map(
+        (
+          r: Record<string, unknown> & {
+            product_id: string
+            profiles?: { full_name: string | null; email: string } | null
+            review_replies?: ReviewReply[]
+          },
+        ) => {
+          const { products: _origProducts, ...rest } = r
         return {
           ...rest,
           products: { name: productMap.get(r.product_id) || "Product" },

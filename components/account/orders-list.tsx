@@ -7,6 +7,7 @@ import { Eye, RotateCcw, X } from "lucide-react"
 import { cancelOrder } from "@/lib/actions/orders"
 import { getStatusColor, formatStatus } from "@/lib/order-utils"
 import type { Order, OrderItem } from "@/lib/types"
+import { formatNPR } from "@/lib/currency"
 import { useToast } from "@/hooks/use-toast"
 import { useState } from "react"
 import { useRouter } from "next/navigation"
@@ -122,7 +123,7 @@ export function OrdersList({ orders }: OrdersListProps) {
 
               <div className="sm:text-right">
                 <p className="font-display text-lg font-bold text-[var(--ink)]">
-                  Rs. {order.total_amount.toLocaleString()}
+                  {formatNPR(order.total_amount)}
                 </p>
                 <p className="t-meta text-[var(--ink-3)]">
                   {order.order_items.length} item{order.order_items.length !== 1 ? "s" : ""}

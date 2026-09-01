@@ -1772,6 +1772,211 @@ CREATE TABLE IF NOT EXISTS public.commission_rules (
 -- PART 15 — HELPER FUNCTIONS + RPCs used by the application
 -- ============================================================================
 
+-- ============================================================================
+-- PART 14.18 — PHASE 1 MISSING TABLES (brands, navigation, maker_projects,
+--              homepage_sections) + schema reconciliation
+-- ============================================================================
+
+CREATE TABLE IF NOT EXISTS public.brands (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  name TEXT NOT NULL UNIQUE,
+  slug TEXT NOT NULL UNIQUE,
+  description TEXT,
+  logo_url TEXT,
+  meta_title TEXT,
+  meta_description TEXT,
+  is_active BOOLEAN NOT NULL DEFAULT TRUE,
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+  updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS public.navigation_menus (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  key TEXT NOT NULL UNIQUE,
+  name TEXT NOT NULL,
+  description TEXT,
+  is_active BOOLEAN NOT NULL DEFAULT TRUE,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+  updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS public.navigation_items (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  menu_id UUID NOT NULL REFERENCES public.navigation_menus(id) ON DELETE CASCADE,
+  parent_id UUID REFERENCES public.navigation_items(id) ON DELETE CASCADE,
+  label TEXT NOT NULL,
+  type TEXT NOT NULL DEFAULT 'link'
+    CHECK (type IN ('link', 'category', 'brand', 'category_menu', 'brand_menu', 'group', 'divider')),
+  category_id UUID REFERENCES public.categories(id) ON DELETE SET NULL,
+  brand_id UUID REFERENCES public.brands(id) ON DELETE SET NULL,
+  url TEXT,
+  badge TEXT,
+  opens_in_new_tab BOOLEAN NOT NULL DEFAULT FALSE,
+  is_active BOOLEAN NOT NULL DEFAULT TRUE,
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+  updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS public.maker_projects (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  title TEXT NOT NULL,
+  slug TEXT NOT NULL UNIQUE,
+  subtitle TEXT,
+  description TEXT,
+  hero_image TEXT,
+  difficulty TEXT NOT NULL DEFAULT 'Beginner'
+    CHECK (difficulty IN ('Beginner', 'Intermediate', 'Advanced')),
+  steps JSONB DEFAULT '[]'::jsonb,
+  component_product_ids TEXT[] DEFAULT '{}',
+  skill_tags TEXT[] DEFAULT '{}',
+  meta_title TEXT,
+  meta_description TEXT,
+  is_active BOOLEAN NOT NULL DEFAULT TRUE,
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+  updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS public.homepage_sections (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  section_key TEXT NOT NULL UNIQUE,
+  section_type TEXT NOT NULL,
+  title TEXT,
+  eyebrow TEXT,
+  description TEXT,
+  source TEXT NOT NULL DEFAULT 'auto'
+    CHECK (source IN ('auto', 'manual', 'hybrid')),
+  category_id UUID REFERENCES public.categories(id) ON DELETE SET NULL,
+  brand_id UUID REFERENCES public.brands(id) ON DELETE SET NULL,
+  product_ids TEXT[],
+  excluded_product_ids TEXT[],
+  product_count INTEGER NOT NULL DEFAULT 8,
+  layout TEXT,
+  cta_text TEXT,
+  cta_url TEXT,
+  show_title BOOLEAN NOT NULL DEFAULT TRUE,
+  is_active BOOLEAN NOT NULL DEFAULT TRUE,
+  display_order INTEGER NOT NULL DEFAULT 0,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+  updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+ALTER TABLE public.categories ADD COLUMN IF NOT EXISTS slug TEXT;
+ALTER TABLE public.categories ADD COLUMN IF NOT EXISTS is_maker BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE public.categories ADD COLUMN IF NOT EXISTS maker_group TEXT;
+
+ALTER TABLE public.blog_posts
+  ADD COLUMN IF NOT EXISTS featured BOOLEAN NOT NULL DEFAULT FALSE,
+  ADD COLUMN IF NOT EXISTS canonical_url TEXT,
+  ADD COLUMN IF NOT EXISTS og_image TEXT,
+  ADD COLUMN IF NOT EXISTS tags TEXT[],
+  ADD COLUMN IF NOT EXISTS related_products TEXT[],
+  ADD COLUMN IF NOT EXISTS related_categories TEXT[];
+
+ALTER TABLE public.homepage_content
+  DROP CONSTRAINT IF EXISTS homepage_content_section_type_check;
+
+ALTER TABLE public.homepage_content
+  ADD CONSTRAINT homepage_content_section_type_check
+  CHECK (section_type IN (
+    'hero', 'stats', 'cta', 'features',
+    'offers', 'standards', 'commitments',
+    'ads', 'privacy', 'terms', 'returns',
+    'promo_bar', 'trust_strip', 'testimonials', 'footer',
+    'category_discovery', 'best_sellers', 'trending',
+    'popular_category', 'popular_brand', 'deals',
+    'new_arrivals', 'student_maker', 'articles', 'trust'
+  ));
+
+INSERT INTO public.homepage_sections (section_key, section_type, title, source, is_active, display_order) VALUES
+  ('hero',                    'hero',              NULL,                 'auto', TRUE,  0),
+  ('category_discovery',      'category_discovery','Shop by Category',   'auto', TRUE,  1),
+  ('best_sellers',            'best_sellers',      'Best Sellers',       'auto', TRUE,  2),
+  ('trending',                'trending',          'Trending Now',       'auto', TRUE,  3),
+  ('popular_category',        'popular_category',  'Popular Categories', 'auto', TRUE,  4),
+  ('popular_brand',           'popular_brand',     'Popular Brands',     'auto', TRUE,  5),
+  ('deals',                   'deals',             'Deals & Offers',     'auto', TRUE,  6),
+  ('new_arrivals',            'new_arrivals',      'New Arrivals',       'auto', TRUE,  7),
+  ('student_maker',           'student_maker',     'Student Maker Zone', 'auto', TRUE,  8),
+  ('articles',                'articles',          'Tech Guides & News', 'auto', TRUE,  9),
+  ('testimonials',            'testimonials',      NULL,                 'auto', TRUE,  10),
+  ('trust',                   'trust',             NULL,                 'auto', TRUE,  11),
+  ('cta',                     'cta',               NULL,                 'auto', TRUE,  12)
+ON CONFLICT (section_key) DO NOTHING;
+
+INSERT INTO public.navigation_menus (key, name, description, is_active)
+VALUES ('main', 'Main Navigation', 'Primary storefront navigation', TRUE)
+ON CONFLICT (key) DO NOTHING;
+
+ALTER TABLE public.brands            ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.navigation_menus   ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.navigation_items   ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.maker_projects     ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.homepage_sections  ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "brands_public_read" ON public.brands;
+CREATE POLICY "brands_public_read" ON public.brands
+  FOR SELECT TO anon, authenticated USING (is_active = true);
+
+DROP POLICY IF EXISTS "brands_admin_all" ON public.brands;
+CREATE POLICY "brands_admin_all" ON public.brands
+  FOR ALL TO authenticated
+  USING (public.check_admin_role(auth.uid()))
+  WITH CHECK (public.check_admin_role(auth.uid()));
+
+DROP POLICY IF EXISTS "navigation_public_read" ON public.navigation_menus;
+CREATE POLICY "navigation_public_read" ON public.navigation_menus
+  FOR SELECT TO anon, authenticated USING (true);
+
+DROP POLICY IF EXISTS "navigation_admin_all" ON public.navigation_menus;
+CREATE POLICY "navigation_admin_all" ON public.navigation_menus
+  FOR ALL TO authenticated
+  USING (public.check_admin_role(auth.uid()))
+  WITH CHECK (public.check_admin_role(auth.uid()));
+
+DROP POLICY IF EXISTS "nav_items_public_read" ON public.navigation_items;
+CREATE POLICY "nav_items_public_read" ON public.navigation_items
+  FOR SELECT TO anon, authenticated USING (true);
+
+DROP POLICY IF EXISTS "nav_items_admin_all" ON public.navigation_items;
+CREATE POLICY "nav_items_admin_all" ON public.navigation_items
+  FOR ALL TO authenticated
+  USING (public.check_admin_role(auth.uid()))
+  WITH CHECK (public.check_admin_role(auth.uid()));
+
+DROP POLICY IF EXISTS "maker_projects_public_read" ON public.maker_projects;
+CREATE POLICY "maker_projects_public_read" ON public.maker_projects
+  FOR SELECT TO anon, authenticated USING (is_active = true);
+
+DROP POLICY IF EXISTS "maker_projects_admin_all" ON public.maker_projects;
+CREATE POLICY "maker_projects_admin_all" ON public.maker_projects
+  FOR ALL TO authenticated
+  USING (public.check_admin_role(auth.uid()))
+  WITH CHECK (public.check_admin_role(auth.uid()));
+
+DROP POLICY IF EXISTS "homepage_sections_public_read" ON public.homepage_sections;
+CREATE POLICY "homepage_sections_public_read" ON public.homepage_sections
+  FOR SELECT TO anon, authenticated USING (is_active = true);
+
+DROP POLICY IF EXISTS "homepage_sections_admin_all" ON public.homepage_sections;
+CREATE POLICY "homepage_sections_admin_all" ON public.homepage_sections
+  FOR ALL TO authenticated
+  USING (public.check_admin_role(auth.uid()))
+  WITH CHECK (public.check_admin_role(auth.uid()));
+
+CREATE INDEX IF NOT EXISTS idx_brands_slug ON public.brands(slug);
+CREATE INDEX IF NOT EXISTS idx_nav_items_menu ON public.navigation_items(menu_id);
+CREATE INDEX IF NOT EXISTS idx_nav_items_parent ON public.navigation_items(parent_id);
+CREATE INDEX IF NOT EXISTS idx_homepage_sections_type ON public.homepage_sections(section_type);
+CREATE INDEX IF NOT EXISTS idx_homepage_sections_display ON public.homepage_sections(display_order);
+
+GRANT SELECT ON public.brands, public.navigation_menus, public.navigation_items,
+  public.maker_projects, public.homepage_sections TO anon, authenticated;
+GRANT ALL ON public.brands, public.navigation_menus, public.navigation_items,
+  public.maker_projects, public.homepage_sections TO authenticated;
+
 -- 15.1 create_audit_log — SECURITY DEFINER so any authenticated actor can log
 -- without direct table grants; derives actor identity from auth.
 CREATE OR REPLACE FUNCTION public.create_audit_log(

@@ -103,7 +103,7 @@ export function CtaStatsManager() {
       if (error) throw error
 
       if (data) {
-        data.forEach((row) => {
+        data.forEach((row: any) => {
           if (row.section_type === "cta") {
             setCta({
               id: row.id,

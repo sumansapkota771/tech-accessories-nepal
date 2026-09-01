@@ -1,11 +1,10 @@
-export function TrustStrip() {
-  const items = [
-    { label: "Cash on Delivery", detail: "All 77 districts", icon: "💳" },
-    { label: "eSewa & Khalti", detail: "Instant checkout", icon: "⚡" },
-    { label: "7-Day Returns", detail: "No questions asked", icon: "↩️" },
-    { label: "Authentic Products", detail: "Verified distributors", icon: "✓" },
-    { label: "Nepal Support", detail: "Sun–Fri, 10 AM–6 PM", icon: "📞" },
-  ]
+import { getTrustStripContent } from "@/lib/site-content"
+
+export async function TrustStrip() {
+  const content = await getTrustStripContent()
+  const items = content.items
+
+  if (!content.is_active || items.length === 0) return null
 
   return (
     <section className="border-y border-[var(--rule)] bg-[var(--paper-sunk)]">
@@ -15,7 +14,7 @@ export function TrustStrip() {
             <div key={i} className="flex flex-col gap-1.5 group">
               <div className="flex items-center gap-2 mb-0.5">
                 <span className="text-lg leading-none opacity-60 group-hover:opacity-100 transition-opacity" aria-hidden="true">
-                  {item.icon}
+                  {item.emoji}
                 </span>
                 <dt className="text-[0.875rem] font-bold text-[var(--ink)] tracking-[-0.01em] group-hover:text-[var(--signal-ink)] transition-colors">
                   {item.label}

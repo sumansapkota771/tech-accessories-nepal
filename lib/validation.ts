@@ -1,5 +1,16 @@
 import { z } from "zod"
 
+// Sanitize free-text user input: strip control characters, normalize line
+// endings and collapse runs of blank lines. React escapes text on render, so
+// this targets cleanliness/spam rather than XSS.
+function cleanUserText(value: string): string {
+  return value
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "")
+    .replace(/\r\n?/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim()
+}
+
 // ============================================================
 // Auth schemas
 // ============================================================
@@ -151,7 +162,7 @@ export const shippingAddressSchema = z.object({
 
 export const placeOrderSchema = z.object({
   shippingAddress: shippingAddressSchema,
-  paymentMethod: z.enum(["cod"], {
+  paymentMethod: z.enum(["cod", "esewa", "khalti", "stripe"], {
     errorMap: () => ({ message: "This payment method is not available yet" }),
   }),
   deliveryMethod: z.enum(["standard", "express", "self_pickup"]).default("standard"),
@@ -168,13 +179,13 @@ export const placeOrderSchema = z.object({
 export const reviewSchema = z.object({
   product_id: z.string().uuid("Invalid product"),
   rating: z.number().int().min(1, "Rating is required").max(5),
-  comment: z.string().max(2000).optional(),
+  comment: z.string().max(2000).transform(cleanUserText).optional(),
   images: z.array(z.string().url()).max(5).optional(),
 })
 
 export const reviewUpdateSchema = z.object({
   rating: z.number().int().min(1).max(5).optional(),
-  comment: z.string().max(2000).optional(),
+  comment: z.string().max(2000).transform(cleanUserText).optional(),
   images: z.array(z.string().url()).max(5).optional(),
 })
 

@@ -12,6 +12,7 @@ import { getStatusColor, formatStatus } from "@/lib/order-utils"
 import type { Order, OrderItem, OrderEvent } from "@/lib/types"
 import { useToast } from "@/hooks/use-toast"
 import { useRouter } from "next/navigation"
+import { formatNPR } from "@/lib/currency"
 
 interface OrderDetailsProps {
   order: Order & {
@@ -225,11 +226,11 @@ export function OrderDetails({ order }: OrderDetailsProps) {
                             <div className="flex-1 min-w-0">
                               <h3 className="font-semibold text-sm mb-1 break-words">{product.name}</h3>
                               <p className="text-sm text-muted-foreground">
-                                Qty: {item.quantity} x Rs. {item.price.toLocaleString()}
+                                Qty: {item.quantity} x {formatNPR(item.price)}
                               </p>
                             </div>
                             <div className="text-right shrink-0">
-                              <p className="font-semibold">Rs. {(item.price * item.quantity).toLocaleString()}</p>
+                              <p className="font-semibold">{formatNPR(item.price * item.quantity)}</p>
                             </div>
                           </div>
                         )
@@ -253,11 +254,11 @@ export function OrderDetails({ order }: OrderDetailsProps) {
                     <div className="flex-1">
                       <h3 className="font-semibold text-sm mb-1">{product.name}</h3>
                       <p className="text-sm text-muted-foreground">
-                        Qty: {item.quantity} x Rs. {item.price.toLocaleString()}
+                        Qty: {item.quantity} x {formatNPR(item.price)}
                       </p>
                     </div>
                     <div className="text-right">
-                      <p className="font-semibold">Rs. {(item.price * item.quantity).toLocaleString()}</p>
+                      <p className="font-semibold">{formatNPR(item.price * item.quantity)}</p>
                     </div>
                   </div>
                 )
@@ -317,7 +318,7 @@ export function OrderDetails({ order }: OrderDetailsProps) {
             <CardContent className="space-y-2">
               <div className="flex justify-between text-sm">
                 <span>Subtotal</span>
-                <span>Rs. {(order.subtotal || 0).toLocaleString()}</span>
+                <span>{formatNPR(order.subtotal || 0)}</span>
               </div>
               <div className="flex justify-between text-sm">
                 <span>Shipping</span>
@@ -325,18 +326,18 @@ export function OrderDetails({ order }: OrderDetailsProps) {
               </div>
               <div className="flex justify-between text-sm">
                 <span>Tax (VAT 13%)</span>
-                <span>Rs. {(order.tax_amount || 0).toLocaleString()}</span>
+                <span>{formatNPR(order.tax_amount || 0)}</span>
               </div>
               {(order.discount_amount || 0) > 0 && (
                 <div className="flex justify-between text-sm text-green-600">
                   <span>Discount</span>
-                  <span>- Rs. {order.discount_amount.toLocaleString()}</span>
+                  <span>- {formatNPR(order.discount_amount)}</span>
                 </div>
               )}
               <Separator />
               <div className="flex justify-between font-semibold">
                 <span>Total</span>
-                <span>Rs. {order.total_amount.toLocaleString()}</span>
+                <span>{formatNPR(order.total_amount)}</span>
               </div>
             </CardContent>
           </Card>

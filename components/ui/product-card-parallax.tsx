@@ -12,6 +12,7 @@ import { createClient } from "@/lib/supabase/client"
 import { useToast } from "@/hooks/use-toast"
 import { cn } from "@/lib/utils"
 import type { Product } from "@/lib/types"
+import { formatNPR } from "@/lib/currency"
 
 interface ProductCardParallaxProps {
   product: Product
@@ -257,10 +258,10 @@ export function ProductCardParallax({ product, className }: ProductCardParallaxP
         </div>
 
         <div className="flex items-center gap-2 mt-1.5">
-          <span className="t-price">Rs. {product.price.toLocaleString()}</span>
+          <span className="t-price">{formatNPR(product.price)}</span>
           {product.original_price && product.original_price > product.price && (
             <span className="text-[0.75rem] text-[var(--ink-3)] line-through decoration-[var(--rule)]">
-              Rs. {product.original_price.toLocaleString()}
+              {formatNPR(product.original_price)}
             </span>
           )}
         </div>

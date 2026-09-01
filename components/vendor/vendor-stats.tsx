@@ -4,6 +4,7 @@ import { useEffect, useState } from "react"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { StatCard } from "@/components/dashboard/stat-card"
 import { createBrowserClient } from "@/lib/supabase/client"
+import { formatNPR } from "@/lib/currency"
 import { Package, ShoppingCart, DollarSign, Clock } from "lucide-react"
 
 interface VendorStatsProps {
@@ -36,8 +37,13 @@ export function VendorStats({ vendorId }: VendorStatsProps) {
           .eq("vendor_id", vendorId)
 
         const netRevenue =
-          suborders?.reduce((sum, s) => sum + (s.subtotal - s.commission_amount), 0) || 0
-        const pendingOrders = suborders?.filter((s) => s.status === "pending").length || 0
+          suborders?.reduce(
+            (sum: number, s: { subtotal: number; commission_amount: number }) =>
+              sum + (s.subtotal - s.commission_amount),
+            0,
+          ) || 0
+        const pendingOrders =
+          suborders?.filter((s: { status: string }) => s.status === "pending").length || 0
 
         setStats({
           totalProducts: productsCount || 0,
@@ -78,7 +84,7 @@ export function VendorStats({ vendorId }: VendorStatsProps) {
   const heroCards = [
     {
       title: "Net Revenue",
-      value: `Rs. ${stats.netRevenue.toLocaleString()}`,
+      value: formatNPR(stats.netRevenue),
       description: "Your earnings after commission",
       icon: DollarSign,
       gradient: "primary" as const,

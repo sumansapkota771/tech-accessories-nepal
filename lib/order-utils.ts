@@ -16,6 +16,10 @@ export function getStatusColor(status: string) {
     case "delivered":
     case "completed":
       return "bg-green-100 text-green-800"
+    case "returned":
+      return "bg-orange-100 text-orange-800"
+    case "refunded":
+      return "bg-gray-300 text-gray-700"
     case "cancelled":
       return "bg-red-100 text-red-800"
     default:

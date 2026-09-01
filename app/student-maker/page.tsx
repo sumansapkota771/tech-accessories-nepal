@@ -8,6 +8,7 @@ import { BuildProjectButton } from "@/components/student-maker/build-project-but
 import { getCategorySummaries, getMakerProjects, getActiveProducts } from "@/lib/catalog"
 import { getBreadcrumbSchema, JsonLdScript } from "@/lib/seo/structured-data"
 import type { Product } from "@/lib/types"
+import { formatNPR } from "@/lib/currency"
 import { Cpu, CircuitBoard, GraduationCap, MapPin, Package, Wrench } from "lucide-react"
 
 export const metadata: Metadata = {
@@ -237,7 +238,7 @@ export default async function StudentMakerPage() {
                     <div className="flex items-center justify-between gap-3 mt-auto pt-4 border-t border-[var(--rule)]">
                       {budget > 0 && (
                         <p className="t-meta text-[var(--ink-3)]">
-                          <span className="font-semibold text-[var(--ink)]">Rs. {budget.toLocaleString("en-IN")}</span>{" "}
+                          <span className="font-semibold text-[var(--ink)]">{formatNPR(budget)}</span>{" "}
                           · {partProducts.length} part{partProducts.length === 1 ? "" : "s"}
                         </p>
                       )}

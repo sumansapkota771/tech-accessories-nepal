@@ -4,6 +4,7 @@ import { useState, useEffect } from "react"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { Home, LayoutGrid, ShoppingBag, User, Heart } from "lucide-react"
+import type { Session, AuthChangeEvent } from "@supabase/supabase-js"
 import { createClient } from "@/lib/supabase/client"
 import { CART_CHANGED, onEvent, openCartPanel } from "@/lib/cart-events"
 import { cn } from "@/lib/utils"
@@ -34,7 +35,9 @@ export function MobileBottomNav({ className }: BottomNavProps) {
           .select("quantity")
           .eq("user_id", session.user.id)
         if (active) {
-          setCartCount((cart || []).reduce((sum, item) => sum + item.quantity, 0))
+          setCartCount(
+            (cart || []).reduce((sum: number, item: { quantity: number }) => sum + item.quantity, 0),
+          )
         }
       }
     }
@@ -43,7 +46,7 @@ export function MobileBottomNav({ className }: BottomNavProps) {
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
+    } = supabase.auth.onAuthStateChange((_event: AuthChangeEvent, session: Session | null) => {
       setUser(session?.user ?? null)
       if (session?.user) {
         fetchStatus()
@@ -68,7 +71,9 @@ export function MobileBottomNav({ className }: BottomNavProps) {
           .from("cart_items")
           .select("quantity")
           .eq("user_id", u.id)
-        setCartCount((cart || []).reduce((sum, item) => sum + item.quantity, 0))
+        setCartCount(
+          (cart || []).reduce((sum: number, item: { quantity: number }) => sum + item.quantity, 0),
+        )
       }
     })
   }, [supabase])

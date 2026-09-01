@@ -9,6 +9,7 @@ import { MarqueeTestimonials } from "@/components/sections/marquee-testimonials"
 import { ModernCTA } from "@/components/sections/modern-cta"
 import { ArticlesBand } from "@/components/sections/articles-band"
 import { StudentMakerBand } from "@/components/sections/student-maker-band"
+import { AnimatedStats } from "@/components/sections/animated-stats"
 
 function SectionProducts({ entry }: { entry: ResolvedHomepageSection }) {
   const { section } = entry
@@ -133,6 +134,12 @@ export function HomepageSections({ sections }: { sections: ResolvedHomepageSecti
                   secondaryCtaUrl={entry.cta?.cta_secondary_url ?? undefined}
                   trustPoints={entry.cta?.trust_points ?? undefined}
                 />
+              </div>
+            )
+          case "stats":
+            return (
+              <div key={section.id}>
+                <AnimatedStats />
               </div>
             )
           default:

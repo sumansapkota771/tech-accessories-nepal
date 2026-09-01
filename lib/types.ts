@@ -1,9 +1,9 @@
 export type UserRole = "user" | "vendor" | "admin"
 export type VendorStatus = "pending" | "under_review" | "approved" | "rejected" | "suspended" | "blocked" | "expired"
 export type ApprovalStatus = "pending" | "approved" | "rejected"
-export type OrderStatus = "pending" | "confirmed" | "processing" | "partially_shipped" | "shipped" | "partially_delivered" | "delivered" | "completed" | "cancelled"
-export type SuborderStatus = "pending" | "accepted" | "processing" | "ready_for_delivery" | "out_for_delivery" | "delivered" | "cancelled"
-export type PaymentStatus = "pending" | "paid" | "failed" | "refunded"
+export type OrderStatus = "pending" | "confirmed" | "processing" | "partially_shipped" | "shipped" | "partially_delivered" | "delivered" | "completed" | "cancelled" | "returned" | "refunded"
+export type SuborderStatus = "pending" | "accepted" | "processing" | "ready_for_delivery" | "out_for_delivery" | "delivered" | "cancelled" | "returned" | "refunded"
+export type PaymentStatus = "pending" | "processing" | "paid" | "failed" | "cancelled" | "refunded" | "partially_refunded"
 export type DeliveryMethod = "standard" | "express" | "self_pickup"
 export type DocumentType = "pan" | "vat" | "business_registration" | "other"
 export type DocumentStatus = "pending" | "approved" | "rejected"
@@ -293,6 +293,59 @@ export interface HomepageSection {
   show_title: boolean
   is_active: boolean
   display_order: number
+}
+
+export interface PromoBarContent {
+  is_active: boolean
+  text: string
+  url: string | null
+}
+
+export interface TrustStripItem {
+  emoji: string
+  label: string
+  detail: string
+}
+
+export interface TrustStripContent {
+  is_active: boolean
+  items: TrustStripItem[]
+}
+
+export interface TestimonialBandContent {
+  is_active: boolean
+  eyebrow: string
+  heading: string
+  description: string | null
+  show_link: boolean
+  link_label: string
+  link_url: string
+}
+
+export interface FooterLink {
+  label: string
+  href: string
+}
+
+export interface FooterColumn {
+  title: string
+  links: FooterLink[]
+}
+
+export interface FooterContact {
+  phone: string
+  phone_hours: string
+  email: string
+  address: string
+}
+
+export interface FooterContent {
+  is_active: boolean
+  brand_blurb: string
+  contact: FooterContact
+  columns: FooterColumn[]
+  payment_methods: string[]
+  bottom_note: string | null
 }
 
 export interface MakerProject {

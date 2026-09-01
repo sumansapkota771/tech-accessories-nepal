@@ -32,7 +32,9 @@ export async function updateSession(request: NextRequest) {
   const pathname = request.nextUrl.pathname
 
   // Protect admin routes — require auth + admin role
-  if (pathname.startsWith("/admin")) {
+  // Exception: /admin/setup is the bootstrap page reachable before any admin exists
+  const isAdminSetup = pathname === "/admin/setup" || pathname.startsWith("/admin/setup/")
+  if (pathname.startsWith("/admin") && !isAdminSetup) {
     if (!user) {
       const url = request.nextUrl.clone()
       url.pathname = "/auth/login"

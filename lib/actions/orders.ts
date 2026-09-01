@@ -3,35 +3,12 @@
 import { createServerClient } from "@/lib/supabase/server"
 import { createAuditLog } from "@/lib/audit"
 import { requireAdmin } from "@/lib/auth"
+import { canTransitionMaster, canTransitionSuborder } from "@/lib/order-transitions"
 import type { OrderStatus, SuborderStatus } from "@/lib/types"
 
 interface ActionResult {
   success: boolean
   error?: string
-}
-
-// Valid status transitions for master orders
-const VALID_MASTER_TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {
-  pending: ["confirmed", "cancelled"],
-  confirmed: ["processing", "cancelled"],
-  processing: ["partially_shipped", "shipped", "cancelled"],
-  partially_shipped: ["shipped", "cancelled"],
-  shipped: ["partially_delivered", "delivered", "cancelled"],
-  partially_delivered: ["delivered", "cancelled"],
-  delivered: ["completed", "cancelled"],
-  completed: [],
-  cancelled: [],
-}
-
-// Valid status transitions for suborders
-const VALID_SUBORDER_TRANSITIONS: Record<SuborderStatus, SuborderStatus[]> = {
-  pending: ["accepted", "cancelled"],
-  accepted: ["processing", "cancelled"],
-  processing: ["ready_for_delivery", "cancelled"],
-  ready_for_delivery: ["out_for_delivery", "cancelled"],
-  out_for_delivery: ["delivered", "cancelled"],
-  delivered: [],
-  cancelled: [],
 }
 
 // Advance suborder status with transition validation
@@ -91,9 +68,8 @@ export async function advanceSuborderStatus(
 
   // Validate transition
   const currentStatus = suborder.status as SuborderStatus
-  const allowed = VALID_SUBORDER_TRANSITIONS[currentStatus] || []
 
-  if (!allowed.includes(newStatus)) {
+  if (!canTransitionSuborder(currentStatus, newStatus)) {
     return {
       success: false,
       error: `Cannot transition from "${currentStatus}" to "${newStatus}"`,
@@ -270,6 +246,56 @@ export async function advanceSuborderStatus(
     }
   }
 
+  // ── Financial: reverse wallet credit + record refund on returned→refunded ──
+  if (newStatus === "refunded" && currentStatus === "returned") {
+    const { data: suborderDetails } = await supabase
+      .from("suborders")
+      .select("subtotal, commission_rate, commission_amount, delivery_charge, vendor_id")
+      .eq("id", suborderId)
+      .single()
+
+    if (suborderDetails) {
+      const reversalAmount =
+        suborderDetails.subtotal -
+        suborderDetails.commission_amount +
+        suborderDetails.delivery_charge
+
+      if (reversalAmount > 0) {
+        await supabase.rpc("debit_vendor_wallet", {
+          p_vendor_id: suborderDetails.vendor_id,
+          p_amount: reversalAmount,
+          p_order_id: suborder.order_id,
+          p_suborder_id: suborderId,
+          p_description: `Reversal for refunded (returned) suborder`,
+          p_type: "reversal",
+          p_metadata: JSON.stringify({
+            original_subtotal: suborderDetails.subtotal,
+            original_commission: suborderDetails.commission_amount,
+            original_delivery_charge: suborderDetails.delivery_charge,
+          }),
+        })
+
+        await createAuditLog({
+          action: "financial.refund",
+          entityType: "wallet",
+          entityId: suborderDetails.vendor_id,
+          metadata: {
+            order_id: suborder.order_id,
+            suborder_id: suborderId,
+            amount: reversalAmount,
+          },
+        })
+      }
+
+      // Reflect the refund on the master order.
+      await supabase
+        .from("orders")
+        .update({ payment_status: "refunded", updated_at: new Date().toISOString() })
+        .eq("id", suborder.order_id)
+        .eq("payment_status", "paid")
+    }
+  }
+
   // Notify customer
   const { data: masterOrder } = await supabase
     .from("orders")
@@ -324,9 +350,8 @@ export async function advanceMasterOrderStatus(
 
   // Validate transition
   const currentStatus = order.status as OrderStatus
-  const allowed = VALID_MASTER_TRANSITIONS[currentStatus] || []
 
-  if (!allowed.includes(newStatus)) {
+  if (!canTransitionMaster(currentStatus, newStatus)) {
     return {
       success: false,
       error: `Cannot transition from "${currentStatus}" to "${newStatus}"`,
@@ -373,9 +398,62 @@ export async function advanceMasterOrderStatus(
   return { success: true }
 }
 
-// Get order timeline events
+// Get order timeline events (owner, vendor, or admin)
 export async function getOrderTimeline(orderId: string) {
   const supabase = await createServerClient()
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+
+  if (!user) {
+    return []
+  }
+
+  // Verify the user has access to this order
+  const { data: order } = await supabase
+    .from("orders")
+    .select("id, user_id")
+    .eq("id", orderId)
+    .single()
+
+  if (!order) return []
+
+  // Check if user is the order owner
+  const isOwner = order.user_id === user.id
+
+  // Check if user is admin
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("role")
+    .eq("id", user.id)
+    .single()
+
+  const isAdmin = profile?.role === "admin"
+
+  // Check if user is a vendor for any suborder in this order
+  let isVendor = false
+  if (!isOwner && !isAdmin) {
+    const { data: vendor } = await supabase
+      .from("vendors")
+      .select("id")
+      .eq("user_id", user.id)
+      .single()
+
+    if (vendor) {
+      const { data: suborder } = await supabase
+        .from("suborders")
+        .select("id")
+        .eq("order_id", orderId)
+        .eq("vendor_id", vendor.id)
+        .limit(1)
+        .single()
+
+      isVendor = !!suborder
+    }
+  }
+
+  if (!isOwner && !isAdmin && !isVendor) return []
 
   const { data: events, error } = await supabase
     .from("order_events")
@@ -465,7 +543,7 @@ export async function cancelOrder(orderId: string): Promise<ActionResult> {
   return { success: true }
 }
 
-// Reorder - add all items from a previous order to cart
+// Reorder - add all items from a previous order to cart (owner only)
 export async function reorderOrder(orderId: string): Promise<ActionResult> {
   const supabase = await createServerClient()
 
@@ -475,6 +553,17 @@ export async function reorderOrder(orderId: string): Promise<ActionResult> {
 
   if (!user) {
     return { success: false, error: "Authentication required" }
+  }
+
+  // Verify ownership
+  const { data: order } = await supabase
+    .from("orders")
+    .select("id, user_id")
+    .eq("id", orderId)
+    .single()
+
+  if (!order || order.user_id !== user.id) {
+    return { success: false, error: "Not authorized" }
   }
 
   // Fetch order items

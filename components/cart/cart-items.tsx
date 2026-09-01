@@ -11,6 +11,7 @@ import { createClient } from "@/lib/supabase/client"
 import { useToast } from "@/hooks/use-toast"
 import { useRouter } from "next/navigation"
 import type { CartItem } from "@/lib/types"
+import { formatNPR } from "@/lib/currency"
 
 interface CartItemsProps {
   items: CartItem[]
@@ -145,7 +146,7 @@ export function CartItems({ items }: CartItemsProps) {
                   >
                     {product.name}
                   </Link>
-                  <p className="t-meta text-[var(--ink-3)]">Rs. {product.price.toLocaleString()} each</p>
+                  <p className="t-meta text-[var(--ink-3)]">{formatNPR(product.price)} each</p>
                 </div>
 
                 <div>
@@ -183,7 +184,7 @@ export function CartItems({ items }: CartItemsProps) {
               </div>
 
               <div className="text-right flex flex-col justify-between shrink-0 py-0.5">
-                <p className="t-price">Rs. {itemTotal.toLocaleString()}</p>
+                <p className="t-price">{formatNPR(itemTotal)}</p>
                 <Button
                   variant="ghost"
                   size="icon"

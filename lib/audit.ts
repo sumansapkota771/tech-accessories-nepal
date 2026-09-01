@@ -32,6 +32,7 @@ export type AuditAction =
   | "wallet.credited"
   | "wallet.debited"
   | "financial.reversal"
+  | "financial.refund"
   | "admin.bootstrap"
   | "admin.role_changed"
 

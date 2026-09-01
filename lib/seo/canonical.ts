@@ -1,4 +1,4 @@
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"
+import { SITE_URL } from "@/lib/site-config"
 
 export function getCanonicalUrl(pathname: string, baseUrl?: string): string {
   const base = baseUrl || SITE_URL

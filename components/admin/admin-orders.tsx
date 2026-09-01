@@ -20,6 +20,7 @@ import { advanceMasterOrderStatus } from "@/lib/actions/orders"
 import { getValidMasterTransitions } from "@/lib/order-transitions"
 import { getStatusColor, formatStatus } from "@/lib/order-utils"
 import type { Order, OrderStatus } from "@/lib/types"
+import { formatNPR } from "@/lib/currency"
 import { Search, Eye, ChevronLeft, ChevronRight, Loader2 } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import { format } from "date-fns"
@@ -29,6 +30,7 @@ const PAGE_SIZE = 25
 const ALL_MASTER_STATUSES: OrderStatus[] = [
   "pending", "confirmed", "processing", "partially_shipped",
   "shipped", "partially_delivered", "delivered", "completed", "cancelled",
+  "returned", "refunded",
 ]
 
 export function AdminOrders() {
@@ -207,7 +209,7 @@ export function AdminOrders() {
                           {format(new Date(order.created_at), "MMM dd, yyyy")}
                         </TableCell>
                         <TableCell className="text-sm font-medium">
-                          Rs. {order.total_amount.toLocaleString()}
+                          {formatNPR(order.total_amount)}
                         </TableCell>
                         <TableCell>
                           {validTransitions.length > 0 ? (

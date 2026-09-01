@@ -469,7 +469,7 @@ export function BlogEditor({
           <div>
             <label htmlFor="post-slug" className="sr-only">Post slug</label>
             <div className="flex items-center gap-2">
-              <span className="text-sm text-muted-foreground">/blog/</span>
+              <span className="text-sm text-muted-foreground">/tech-articles/</span>
               <Input
                 id="post-slug"
                 value={slug}
