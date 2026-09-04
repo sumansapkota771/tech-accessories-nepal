@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react"
 import Link from "next/link"
+import Image from "next/image"
 import { Icon } from "@iconify/react"
 import { cn } from "@/lib/utils"
 import { formatNPR } from "@/lib/currency"
@@ -62,10 +63,13 @@ export function OfferSlider({
               aria-hidden={index !== i}
             >
               {hasImage ? (
-                <img
-                  src={slide.image_url}
+                <Image
+                  src={slide.image_url as string}
                   alt={slide.title}
-                  className="absolute inset-0 w-full h-full object-cover"
+                  fill
+                  priority={i === 0}
+                  sizes="(max-width: 1024px) 100vw, 66vw"
+                  className="object-cover"
                 />
               ) : (
                 <div

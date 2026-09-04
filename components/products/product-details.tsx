@@ -13,6 +13,7 @@ import { formatNPR } from "@/lib/currency"
 import { ProductReviews } from "@/components/products/product-reviews"
 import { WishlistButton } from "@/components/ui/wishlist-button"
 import { notifyCartChanged } from "@/lib/cart-events"
+import { ProductVariantSelector } from "@/components/products/product-variant-selector"
 import type { Product, Review } from "@/lib/types"
 
 interface ProductDetailsProps {
@@ -34,6 +35,8 @@ export function ProductDetails({ product, reviews, canReview, hasExistingReview,
   const [descriptionExpanded, setDescriptionExpanded] = useState(false)
   const [zoomPosition, setZoomPosition] = useState({ x: 0, y: 0 })
   const [isZooming, setIsZooming] = useState(false)
+  const [variantSelections, setVariantSelections] = useState<Record<string, string>>({})
+  const [variantImageUrl, setVariantImageUrl] = useState<string | null>(null)
   const imageContainerRef = useRef<HTMLDivElement>(null)
   const { toast } = useToast()
   const supabase = createClient()
@@ -42,6 +45,9 @@ export function ProductDetails({ product, reviews, canReview, hasExistingReview,
     product.images && product.images.length > 0
       ? product.images
       : [product.image_url || "/placeholder.svg?height=800&width=800"]
+
+  // Use variant image if available, otherwise use default images
+  const displayImageUrl = variantImageUrl || images[selectedImage]
 
   const discountPercentage = product.original_price
     ? Math.round(((product.original_price - product.price) / product.original_price) * 100)
@@ -83,18 +89,43 @@ export function ProductDetails({ product, reviews, canReview, hasExistingReview,
         return
       }
 
-      const { data: existingItem } = await supabase
+      // Check if product has variants and validate selections
+      if (product.variants && product.variants.length > 0) {
+        const hasAllSelections = product.variants.every(v =>
+          v.options.length === 0 || variantSelections[v.name]
+        )
+        if (!hasAllSelections) {
+          toast({
+            title: "Select all options",
+            description: "Please select all product variants before adding to cart.",
+            variant: "destructive",
+          })
+          setIsLoading(false)
+          return
+        }
+      }
+
+      const variantSelectionsToSave = product.variants && product.variants.length > 0
+        ? variantSelections
+        : null
+
+      // Check for existing item with same variants
+      const { data: existingItems } = await supabase
         .from("cart_items")
-        .select("id, quantity")
+        .select("id, quantity, variant_selections")
         .eq("user_id", user.id)
         .eq("product_id", product.id)
-        .single()
 
-      if (existingItem) {
+      const matchingItem = existingItems?.find(
+        (item: { id: string; quantity: number; variant_selections: Record<string, string> | null }) =>
+          JSON.stringify(item.variant_selections || {}) === JSON.stringify(variantSelectionsToSave || {}),
+      )
+
+      if (matchingItem) {
         const { error } = await supabase
           .from("cart_items")
-          .update({ quantity: existingItem.quantity + quantity })
-          .eq("id", existingItem.id)
+          .update({ quantity: matchingItem.quantity + quantity })
+          .eq("id", matchingItem.id)
         if (error) throw error
       } else {
         const { error } = await supabase
@@ -103,6 +134,7 @@ export function ProductDetails({ product, reviews, canReview, hasExistingReview,
             user_id: user.id,
             product_id: product.id,
             quantity: quantity,
+            variant_selections: variantSelectionsToSave,
           })
         if (error) throw error
       }
@@ -292,6 +324,18 @@ export function ProductDetails({ product, reviews, canReview, hasExistingReview,
             )}
 
             <div className="h-px bg-[var(--rule)]" />
+
+            {/* Product Variants Selector */}
+            {product.variants && product.variants.length > 0 && (
+              <>
+                <ProductVariantSelector
+                  variants={product.variants}
+                  onSelectionChange={setVariantSelections}
+                  onImageChange={setVariantImageUrl}
+                />
+                <div className="h-px bg-[var(--rule)]" />
+              </>
+            )}
 
             {/* Quantity Selector & Stock Status */}
             <div className="flex items-center justify-between gap-4">

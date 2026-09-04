@@ -1,5 +1,6 @@
 "use client"
 
+import Image from "next/image"
 import { Truck, Store, ShoppingBag } from "lucide-react"
 import type { CartItem } from "@/lib/types"
 import { formatNPR } from "@/lib/currency"
@@ -117,11 +118,13 @@ export function CheckoutSummary({ items, deliveryMethod }: CheckoutSummaryProps)
 
                   return (
                     <div key={item.id} className="flex gap-4 items-start">
-                      <div className="w-12 h-14 rounded-sm overflow-hidden bg-[var(--paper)] border border-[var(--rule)] shrink-0">
-                        <img
-                          src={product.image_url || "/placeholder.svg?height=56&width=48"}
+                      <div className="relative w-12 h-14 rounded-sm overflow-hidden bg-[var(--paper)] border border-[var(--rule)] shrink-0">
+                        <Image
+                          src={product.image_url || "/placeholder.png"}
                           alt={product.name}
-                          className="w-full h-full object-cover"
+                          fill
+                          sizes="48px"
+                          className="object-cover"
                         />
                       </div>
                       <div className="flex-1 min-w-0">

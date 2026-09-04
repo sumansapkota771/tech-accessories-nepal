@@ -9,7 +9,7 @@ import { ProductCard } from "@/components/ui/product-card"
 import { getCanonicalUrl } from "@/lib/seo/canonical"
 import { getArticleSchema, getBreadcrumbSchema, JsonLdScript } from "@/lib/seo/structured-data"
 import { getActiveProducts, pickProducts, getPostBySlug, getPosts } from "@/lib/catalog"
-import { IS_MOCK } from "@/lib/data-source"
+import { createClient } from "@/lib/supabase/server"
 import type { BlogBlock, BlogPost } from "@/lib/types"
 import { formatDistanceToNow } from "date-fns"
 import Link from "next/link"
@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: TechArticleProps): Promise<Me
   if (!post) return { title: "Article Not Found" }
 
   return {
-    title: post.meta_title || `${post.title} — Tech Accessories Nepal`,
+    title: post.meta_title || post.title,
     description: post.meta_description || post.excerpt || undefined,
     openGraph: {
       title: post.meta_title || post.title,
@@ -46,18 +46,15 @@ export default async function TechArticlePage({ params }: TechArticleProps) {
 
   if (!post) notFound()
 
-  if (!IS_MOCK) {
+  try {
+    const supabase = await createClient()
     try {
-      const { createClient } = await import("@/lib/supabase/server")
-      const supabase = await createClient()
-      try {
-        await supabase.rpc("increment_blog_views" as never, { post_id: post.id } as never)
-      } catch {
-        await supabase.from("blog_posts").update({ view_count: (post.view_count || 0) + 1 }).eq("id", post.id)
-      }
+      await supabase.rpc("increment_blog_views" as never, { post_id: post.id } as never)
     } catch {
-      // non-fatal
+      await supabase.from("blog_posts").update({ view_count: (post.view_count || 0) + 1 }).eq("id", post.id)
     }
+  } catch {
+    // non-fatal
   }
 
   const blocks = (post.content || []) as BlogBlock[]

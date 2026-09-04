@@ -52,8 +52,11 @@ export function AccountSidebar() {
   return (
     <>
       {/* Mobile: Horizontal scrolling tab strip */}
-      <div className="lg:hidden mb-6 -mx-[var(--gutter)] px-[var(--gutter)]">
-        <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none" style={{ scrollbarWidth: "none" }}>
+      <div className="lg:hidden mb-6 w-full max-w-full overflow-hidden">
+        <div
+          className="flex gap-2 overflow-x-auto pb-1 -mb-1 scrollbar-none"
+          style={{ scrollbarWidth: "none", WebkitOverflowScrolling: "touch" }}
+        >
           {menuItems.map((item) => (
             <Link
               key={item.href}

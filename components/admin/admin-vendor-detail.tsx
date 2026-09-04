@@ -475,12 +475,12 @@ export function AdminVendorDetail({ vendorId, onClose }: AdminVendorDetailProps)
             </div>
           </div>
 
-          <div className="flex gap-1 mt-4 border-b">
+          <div className="flex gap-1 mt-4 border-b overflow-x-auto" style={{ scrollbarWidth: "none" }}>
             {tabs.map((tab) => (
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
+                className={`shrink-0 whitespace-nowrap px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
                   activeTab === tab.id
                     ? "border-foreground text-foreground"
                     : "border-transparent text-muted-foreground hover:text-foreground"
@@ -999,7 +999,7 @@ export function AdminVendorDetail({ vendorId, onClose }: AdminVendorDetailProps)
           }
         }}
       >
-        <DialogContent className="max-w-md">
+        <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Reject Document</DialogTitle>
             <DialogDescription>

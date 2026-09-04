@@ -7,6 +7,7 @@ import { ProductsGrid } from "@/components/products/products-grid"
 import { ProductsFilters } from "@/components/products/products-filters"
 import { ProductsSkeleton } from "@/components/products/products-skeleton"
 import { getCategorySummaries } from "@/lib/catalog"
+import { getCanonicalUrl } from "@/lib/seo/canonical"
 import type { Metadata } from "next"
 
 interface ProductsPageProps {
@@ -25,13 +26,13 @@ interface ProductsPageProps {
 export async function generateMetadata({ searchParams }: ProductsPageProps): Promise<Metadata> {
   const params = await searchParams
   const title = params.search
-    ? `Search: "${params.search}" â€” Tech Accessories Nepal`
-    : "All Products & Curated Hardware â€” Tech Accessories Nepal"
+    ? `Search: "${params.search}"`
+    : "All Products & Curated Hardware"
   const description = params.search
     ? `Browse search results for "${params.search}" across our authenticated tech catalogue.`
     : "Discover our complete collection of certified cables, chargers, audio, mounts, and accessories."
 
-  return { title, description }
+  return { title, description, alternates: { canonical: getCanonicalUrl("/products") } }
 }
 
 export default async function ProductsPage({ searchParams }: ProductsPageProps) {

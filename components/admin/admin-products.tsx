@@ -3,6 +3,7 @@
 import type React from "react"
 
 import { useEffect, useState } from "react"
+import Image from "next/image"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -28,6 +29,7 @@ import { formatNPR } from "@/lib/currency"
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
 import { faPlus, faPen, faTrash, faMagnifyingGlass, faCheck, faXmark, faEye } from "@fortawesome/free-solid-svg-icons"
 import { useToast } from "@/hooks/use-toast"
+import { ProductVariantsField } from "@/components/ui/product-variants-field"
 
 const STATUS_BADGE_VARIANT: Record<string, "default" | "secondary" | "destructive" | "outline"> = {
   draft: "outline",
@@ -231,11 +233,15 @@ export function AdminProducts() {
                 <TableRow key={product.id}>
                   <TableCell>
                     <div className="flex items-center space-x-3">
-                      <img
-                        src={product.image_url || "/placeholder.svg?height=40&width=40"}
-                        alt={product.name}
-                        className="h-10 w-10 rounded object-cover"
-                      />
+                      <div className="relative h-10 w-10 shrink-0 rounded overflow-hidden bg-muted">
+                        <Image
+                          src={product.image_url || "/placeholder.png"}
+                          alt={product.name}
+                          fill
+                          sizes="40px"
+                          className="object-cover"
+                        />
+                      </div>
                       <div>
                         <div className="font-medium">{product.name}</div>
                         <div className="text-xs text-muted-foreground">
@@ -280,7 +286,7 @@ export function AdminProducts() {
                           <FontAwesomeIcon icon={faEye} className="h-4 w-4" />
                         </Button>
                       )}
-                      {product.product_status === "approved" && (
+                      {(product.product_status === "approved" || product.product_status === "unpublished") && (
                         <Button
                           variant="outline"
                           size="sm"
@@ -323,19 +329,21 @@ export function AdminProducts() {
         {/* Edit Product Dialog */}
         {editingProduct && (
           <Dialog open={!!editingProduct} onOpenChange={() => setEditingProduct(null)}>
-            <DialogContent className="max-w-2xl">
-              <DialogHeader>
-                <DialogTitle>Edit Product</DialogTitle>
-                <DialogDescription>Update product information</DialogDescription>
-              </DialogHeader>
-              <AdminProductForm
-                product={editingProduct}
-                categories={categories}
-                onSuccess={() => {
-                  setEditingProduct(null)
-                  fetchProducts()
-                }}
-              />
+            <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-hidden">
+              <div className="max-h-[calc(90vh-3rem)] overflow-y-auto pr-2 -mr-2">
+                <DialogHeader>
+                  <DialogTitle>Edit Product</DialogTitle>
+                  <DialogDescription>Update product information</DialogDescription>
+                </DialogHeader>
+                <AdminProductForm
+                  product={editingProduct}
+                  categories={categories}
+                  onSuccess={() => {
+                    setEditingProduct(null)
+                    fetchProducts()
+                  }}
+                />
+              </div>
             </DialogContent>
           </Dialog>
         )}
@@ -343,7 +351,7 @@ export function AdminProducts() {
         {/* QC Review Dialog */}
         {qcDialogProduct && (
           <Dialog open={!!qcDialogProduct} onOpenChange={() => setQcDialogProduct(null)}>
-            <DialogContent className="max-w-lg">
+            <DialogContent className="sm:max-w-lg">
               <DialogHeader>
                 <DialogTitle>Quality Check Review</DialogTitle>
                 <DialogDescription>
@@ -353,11 +361,15 @@ export function AdminProducts() {
 
               <div className="space-y-4">
                 <div className="flex items-center gap-3 p-3 rounded-lg bg-muted">
-                  <img
-                    src={qcDialogProduct.image_url || "/placeholder.svg?height=60&width=60"}
-                    alt={qcDialogProduct.name}
-                    className="h-14 w-14 rounded object-cover"
-                  />
+                  <div className="relative h-14 w-14 shrink-0 rounded overflow-hidden bg-background">
+                    <Image
+                      src={qcDialogProduct.image_url || "/placeholder.png"}
+                      alt={qcDialogProduct.name}
+                      fill
+                      sizes="56px"
+                      className="object-cover"
+                    />
+                  </div>
                   <div>
                     <div className="font-medium">{qcDialogProduct.name}</div>
                     <div className="text-sm text-muted-foreground">
@@ -439,6 +451,7 @@ function AdminProductForm({ product, categories, onSuccess }: AdminProductFormPr
     condition: product.condition,
     warranty: product.warranty || "",
     low_stock_threshold: product.low_stock_threshold,
+    variants: product.variants || [],
   })
   const [loading, setLoading] = useState(false)
   const { toast } = useToast()
@@ -464,6 +477,7 @@ function AdminProductForm({ product, categories, onSuccess }: AdminProductFormPr
         condition: formData.condition,
         warranty: formData.warranty || null,
         low_stock_threshold: formData.low_stock_threshold,
+        variants: formData.variants.length > 0 ? formData.variants : null,
       })
 
       if (!result.success) throw new Error(result.error)
@@ -547,6 +561,11 @@ function AdminProductForm({ product, categories, onSuccess }: AdminProductFormPr
           setFormData({ ...formData, image_url: formData.image_url || images[0] || "", images })
         }
         folder="products"
+      />
+
+      <ProductVariantsField
+        value={formData.variants}
+        onChange={(variants) => setFormData({ ...formData, variants })}
       />
 
       <div className="flex items-center gap-4">

@@ -216,6 +216,17 @@
     @apply bg-background text-foreground antialiased;
     font-feature-settings: "cv11", "ss01";
     text-rendering: optimizeLegibility;
+    /* Never allow a stray wide child to scroll the whole page sideways on
+       mobile. `clip` (not `hidden`) so it doesn't break position: sticky. */
+    overflow-x: clip;
+  }
+
+  /* Media and embeds stay within their container by default. */
+  img,
+  video,
+  iframe,
+  canvas {
+    max-width: 100%;
   }
 
   /* Headlines belong to the display face and are set tight and flush left. */
@@ -265,6 +276,9 @@ html {
   scroll-behavior: smooth;
   /* The sticky header must not cover the target of an in-page anchor. */
   scroll-padding-top: 6rem;
+  /* Belt-and-braces with body: never scroll the page sideways on mobile.
+     `clip` keeps position: sticky working (unlike `hidden`). */
+  overflow-x: clip;
 }
 
 :focus-visible {

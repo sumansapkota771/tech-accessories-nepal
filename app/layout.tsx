@@ -12,7 +12,6 @@ import { Toaster } from "@/components/ui/toaster"
 import { SkipToContent } from "@/components/layout/skip-to-content"
 import { RevealObserver } from "@/components/ui/reveal-observer"
 import { MobileBottomNav } from "@/components/layout/mobile-bottom-nav"
-import { Suspense } from "react"
 import { SITE_URL } from "@/lib/site-config"
 
 // We import the CSS ourselves above, so stop the library from injecting its
@@ -86,15 +85,13 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={`font-sans ${GeistSans.variable} ${GeistMono.variable} ${outfit.variable} pb-16 md:pb-0`}>
-        <Suspense fallback={null}>
-          <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
-            <SkipToContent />
-            {children}
-            <MobileBottomNav />
-            <RevealObserver />
-            <Toaster />
-          </ThemeProvider>
-        </Suspense>
+        <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
+          <SkipToContent />
+          {children}
+          <MobileBottomNav />
+          <RevealObserver />
+          <Toaster />
+        </ThemeProvider>
         <Analytics />
       </body>
     </html>

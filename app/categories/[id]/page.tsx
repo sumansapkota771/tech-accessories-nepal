@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
   if (!category) return { title: "Category Not Found" }
 
   return {
-    title: `${category.name} â€” Tech Accessories Nepal`,
+    title: `${category.name}`,
     description: category.description?.slice(0, 160) || `Browse authentic ${category.name} products at Tech Accessories Nepal.`,
     alternates: { canonical: getCanonicalUrl(`/categories/${id}`) },
   }

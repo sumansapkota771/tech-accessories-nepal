@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import Image from "next/image"
 import { createBrowserClient } from "@/lib/supabase/client"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -401,10 +402,12 @@ export function StandardsManager() {
               </div>
               {content.primary_image_url && (
                 <div className="relative aspect-[4/3] rounded-lg overflow-hidden border bg-muted">
-                  <img
+                  <Image
                     src={content.primary_image_url}
                     alt="Showcase preview"
-                    className="w-full h-full object-cover"
+                    fill
+                    sizes="(max-width: 768px) 100vw, 400px"
+                    className="object-cover"
                   />
                 </div>
               )}

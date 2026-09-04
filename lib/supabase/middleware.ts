@@ -31,14 +31,20 @@ export async function updateSession(request: NextRequest) {
 
   const pathname = request.nextUrl.pathname
 
+  const redirectToLogin = () => {
+    const url = request.nextUrl.clone()
+    url.pathname = "/auth/login"
+    url.search = ""
+    url.searchParams.set("redirect", pathname + request.nextUrl.search)
+    return NextResponse.redirect(url)
+  }
+
   // Protect admin routes — require auth + admin role
   // Exception: /admin/setup is the bootstrap page reachable before any admin exists
   const isAdminSetup = pathname === "/admin/setup" || pathname.startsWith("/admin/setup/")
   if (pathname.startsWith("/admin") && !isAdminSetup) {
     if (!user) {
-      const url = request.nextUrl.clone()
-      url.pathname = "/auth/login"
-      return NextResponse.redirect(url)
+      return redirectToLogin()
     }
 
     // Check admin role via profiles table
@@ -59,9 +65,7 @@ export async function updateSession(request: NextRequest) {
   // Exception: /vendor/onboarding is accessible to any authenticated user
   if (pathname.startsWith("/vendor")) {
     if (!user) {
-      const url = request.nextUrl.clone()
-      url.pathname = "/auth/login"
-      return NextResponse.redirect(url)
+      return redirectToLogin()
     }
 
     const isOnboarding = pathname === "/vendor/onboarding" || pathname.startsWith("/vendor/onboarding/")
@@ -73,7 +77,8 @@ export async function updateSession(request: NextRequest) {
         .eq("id", user.id)
         .single()
 
-      if (profile?.role !== "vendor") {
+      // Admins may view vendor-scoped pages (e.g. seller receipts) for support.
+      if (profile?.role !== "vendor" && profile?.role !== "admin") {
         const url = request.nextUrl.clone()
         url.pathname = "/"
         return NextResponse.redirect(url)
@@ -84,18 +89,14 @@ export async function updateSession(request: NextRequest) {
   // Protect account routes — require auth
   if (pathname.startsWith("/account")) {
     if (!user) {
-      const url = request.nextUrl.clone()
-      url.pathname = "/auth/login"
-      return NextResponse.redirect(url)
+      return redirectToLogin()
     }
   }
 
   // Protect checkout — require auth
   if (pathname.startsWith("/checkout")) {
     if (!user) {
-      const url = request.nextUrl.clone()
-      url.pathname = "/auth/login"
-      return NextResponse.redirect(url)
+      return redirectToLogin()
     }
   }
 

@@ -383,10 +383,18 @@ export interface CategoryRequest {
   vendors?: Vendor
 }
 
+export interface ProductVariantOption {
+  value: string
+  available: boolean
+  color_code?: string
+  image_url?: string
+}
+
 export interface ProductVariant {
   name: string
   options: string[]
   price_adjustment?: number
+  option_details?: ProductVariantOption[]
 }
 
 export interface Product {
@@ -445,6 +453,7 @@ export interface CartItem {
   user_id: string
   product_id: string
   quantity: number
+  variant_selections: Record<string, string> | null
   created_at: string
   updated_at: string
   products?: Product
@@ -498,6 +507,7 @@ export interface OrderItem {
   suborder_id: string | null
   quantity: number
   price: number
+  variant_selections: Record<string, string> | null
   created_at: string
   products?: Product
 }

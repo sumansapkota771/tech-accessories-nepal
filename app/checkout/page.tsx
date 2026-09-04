@@ -4,11 +4,13 @@ import { Footer } from "@/components/layout/footer"
 import { CheckoutView } from "@/components/checkout/checkout-view"
 import { createClient } from "@/lib/supabase/server"
 import { getAvailablePaymentProviders } from "@/lib/actions/payments"
+import { getCanonicalUrl } from "@/lib/seo/canonical"
 import type { Metadata } from "next"
 
 export const metadata: Metadata = {
-  title: "Checkout — Tech Accessories Nepal",
+  title: "Checkout",
   description: "Complete your order. Secure checkout with cash on delivery across Nepal.",
+  alternates: { canonical: getCanonicalUrl("/checkout") },
 }
 
 export default async function CheckoutPage() {

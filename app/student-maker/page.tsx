@@ -7,14 +7,16 @@ import { ProductCard } from "@/components/ui/product-card"
 import { BuildProjectButton } from "@/components/student-maker/build-project-button"
 import { getCategorySummaries, getMakerProjects, getActiveProducts } from "@/lib/catalog"
 import { getBreadcrumbSchema, JsonLdScript } from "@/lib/seo/structured-data"
+import { getCanonicalUrl } from "@/lib/seo/canonical"
 import type { Product } from "@/lib/types"
 import { formatNPR } from "@/lib/currency"
 import { Cpu, CircuitBoard, GraduationCap, MapPin, Package, Wrench } from "lucide-react"
 
 export const metadata: Metadata = {
-  title: "Student & Maker — Electronics & STEM Hub | Tech Accessories Nepal",
+  title: "Student & Maker — Electronics & STEM Hub",
   description:
     "Electronics components, robotics kit parts, prototyping tools and help for stuudent projects — a dedicated hub for classrooms, labs and workshops across Nepal.",
+  alternates: { canonical: getCanonicalUrl("/student-maker") },
 }
 
 export const revalidate = 300

@@ -24,7 +24,8 @@ export default function LoginPage() {
   const { toast } = useToast()
   const supabase = createClient()
 
-  const redirectTo = searchParams.get("redirect") || "/"
+  const redirectParam = searchParams.get("redirect")
+  const redirectTo = redirectParam?.startsWith("/") && !redirectParam.startsWith("//") ? redirectParam : "/"
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()

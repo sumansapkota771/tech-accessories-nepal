@@ -3,12 +3,14 @@ import { SiteHeader as Header } from "@/components/layout/site-header"
 import { Footer } from "@/components/layout/footer"
 import { Button } from "@/components/ui/button"
 import { Store, TrendingUp, ShieldCheck, BarChart3, Truck, CreditCard } from "lucide-react"
+import { getCanonicalUrl } from "@/lib/seo/canonical"
 import type { Metadata } from "next"
 
 export const metadata: Metadata = {
-  title: "Sell on Tech Accessories Nepal - Become a Vendor",
+  title: "Sell as a Vendor",
   description:
     "Join as a vendor and start selling tech accessories on Nepal's leading marketplace. Your own storefront, simple order management, and fair commission.",
+  alternates: { canonical: getCanonicalUrl("/sell") },
 }
 
 export default function SellPage() {

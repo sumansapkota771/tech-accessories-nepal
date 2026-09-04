@@ -1,4 +1,5 @@
 import Link from "next/link"
+import Image from "next/image"
 import { Mail, Phone, MapPin } from "lucide-react"
 import { NewsletterForm } from "@/components/layout/newsletter-form"
 import { getFooterContent } from "@/lib/site-content"
@@ -15,9 +16,11 @@ export async function Footer() {
           {/* Brand col with enhanced presentation */}
           <div className="col-span-2 lg:col-span-4 space-y-6">
             <Link href="/" aria-label="Tech Accessories Nepal, home" className="inline-block">
-              <img
+              <Image
                 src="/logo-mark.png"
                 alt="Tech Accessories Nepal"
+                width={44}
+                height={44}
                 className="h-11 w-auto object-contain hover:opacity-80 transition-opacity"
               />
             </Link>

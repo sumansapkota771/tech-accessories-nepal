@@ -3,6 +3,7 @@
 import type React from "react"
 
 import { useEffect, useState } from "react"
+import Image from "next/image"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -26,6 +27,7 @@ import type { Product, Category, ProductStatus } from "@/lib/types"
 import { formatNPR } from "@/lib/currency"
 import { Plus, Edit, Trash2, Search, Send, FileText } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
+import { ProductVariantsField } from "@/components/ui/product-variants-field"
 
 interface VendorProductsProps {
   vendorId: string
@@ -167,27 +169,29 @@ export function VendorProducts({ vendorId }: VendorProductsProps) {
                 Add Product
               </Button>
             </DialogTrigger>
-            <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
-              <DialogHeader>
+            <DialogContent className="sm:max-w-3xl max-h-[90vh] overflow-hidden flex flex-col">
+              <DialogHeader className="flex-shrink-0">
                 <DialogTitle>Add New Product</DialogTitle>
                 <DialogDescription>Create a new listing. You can save as draft or submit for review.</DialogDescription>
               </DialogHeader>
-              <VendorProductForm
-                vendorId={vendorId}
-                categories={categories}
-                onSuccess={() => {
-                  setIsAddDialogOpen(false)
-                  fetchProducts()
-                }}
-              />
+              <div className="overflow-y-auto flex-1 pr-2">
+                <VendorProductForm
+                  vendorId={vendorId}
+                  categories={categories}
+                  onSuccess={() => {
+                    setIsAddDialogOpen(false)
+                    fetchProducts()
+                  }}
+                />
+              </div>
             </DialogContent>
           </Dialog>
         </div>
       </CardHeader>
       <CardContent>
-        <div className="flex items-center gap-3 mb-4">
-          <div className="flex items-center gap-2 flex-1 max-w-sm">
-            <Search className="h-4 w-4 text-muted-foreground" />
+        <div className="flex flex-wrap items-center gap-3 mb-4">
+          <div className="flex items-center gap-2 flex-1 min-w-[200px] sm:max-w-sm">
+            <Search className="h-4 w-4 text-muted-foreground shrink-0" />
             <Input
               placeholder="Search products..."
               value={searchTerm}
@@ -224,11 +228,15 @@ export function VendorProducts({ vendorId }: VendorProductsProps) {
                 <TableRow key={product.id}>
                   <TableCell>
                     <div className="flex items-center space-x-3">
-                      <img
-                        src={product.image_url || "/placeholder.svg?height=40&width=40"}
-                        alt={product.name}
-                        className="h-10 w-10 rounded object-cover"
-                      />
+                      <div className="relative h-10 w-10 shrink-0 rounded overflow-hidden bg-muted">
+                        <Image
+                          src={product.image_url || "/placeholder.png"}
+                          alt={product.name}
+                          fill
+                          sizes="40px"
+                          className="object-cover"
+                        />
+                      </div>
                       <div>
                         <div className="font-medium">{product.name}</div>
                         {product.brand && (
@@ -255,7 +263,7 @@ export function VendorProducts({ vendorId }: VendorProductsProps) {
                   </TableCell>
                   <TableCell className="text-right">
                     <div className="flex items-center justify-end gap-1">
-                      {(product.product_status === "draft" || product.product_status === "qc_changes_requested" || product.product_status === "qc_rejected") && (
+                      {(product.product_status === "draft" || product.product_status === "qc_changes_requested" || product.product_status === "qc_rejected" || product.product_status === "unpublished") && (
                         <Button
                           variant="outline"
                           size="sm"
@@ -290,20 +298,22 @@ export function VendorProducts({ vendorId }: VendorProductsProps) {
 
         {editingProduct && (
           <Dialog open={!!editingProduct} onOpenChange={() => setEditingProduct(null)}>
-            <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
-              <DialogHeader>
+            <DialogContent className="sm:max-w-3xl max-h-[90vh] overflow-hidden flex flex-col">
+              <DialogHeader className="flex-shrink-0">
                 <DialogTitle>Edit Product</DialogTitle>
                 <DialogDescription>Editing a published listing may require re-review.</DialogDescription>
               </DialogHeader>
-              <VendorProductForm
-                vendorId={vendorId}
-                product={editingProduct}
-                categories={categories}
-                onSuccess={() => {
-                  setEditingProduct(null)
-                  fetchProducts()
-                }}
-              />
+              <div className="overflow-y-auto flex-1 pr-2">
+                <VendorProductForm
+                  vendorId={vendorId}
+                  product={editingProduct}
+                  categories={categories}
+                  onSuccess={() => {
+                    setEditingProduct(null)
+                    fetchProducts()
+                  }}
+                />
+              </div>
             </DialogContent>
           </Dialog>
         )}
@@ -339,6 +349,7 @@ function VendorProductForm({ vendorId, product, categories, onSuccess }: VendorP
     low_stock_threshold: product?.low_stock_threshold ?? 5,
     specifications: product?.specifications ? JSON.stringify(product.specifications, null, 2) : "",
     product_status: (product?.product_status || "draft") as "draft" | "pending" | "unpublished",
+    variants: product?.variants || [],
   })
   const [loading, setLoading] = useState(false)
   const { toast } = useToast()
@@ -366,6 +377,7 @@ function VendorProductForm({ vendorId, product, categories, onSuccess }: VendorP
         specifications: specs,
         image_url: formData.image_url || null,
         video_url: formData.video_url || null,
+        variants: formData.variants.length > 0 ? formData.variants : null,
       }
 
       if (product) {
@@ -572,6 +584,12 @@ function VendorProductForm({ vendorId, product, categories, onSuccess }: VendorP
         <p className="text-xs text-muted-foreground">Enter as JSON key-value pairs</p>
       </div>
 
+      {/* Product Variants */}
+      <ProductVariantsField
+        value={formData.variants}
+        onChange={(variants) => setFormData({ ...formData, variants })}
+      />
+
       {/* Status & Flags */}
       <div className="flex items-center gap-6">
         <div className="space-y-2 flex-1">
@@ -589,24 +607,6 @@ function VendorProductForm({ vendorId, product, categories, onSuccess }: VendorP
               <SelectItem value="unpublished">Unpublished</SelectItem>
             </SelectContent>
           </Select>
-        </div>
-        <div className="flex items-center gap-4 pt-6">
-          <label className="flex items-center gap-2">
-            <input
-              type="checkbox"
-              checked={formData.is_active}
-              onChange={(e) => setFormData({ ...formData, is_active: e.target.checked })}
-            />
-            <span className="text-sm">Active</span>
-          </label>
-          <label className="flex items-center gap-2">
-            <input
-              type="checkbox"
-              checked={formData.is_featured}
-              onChange={(e) => setFormData({ ...formData, is_featured: e.target.checked })}
-            />
-            <span className="text-sm">Featured</span>
-          </label>
         </div>
       </div>
 

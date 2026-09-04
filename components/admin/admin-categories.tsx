@@ -299,7 +299,7 @@ export function AdminCategories() {
 
         {/* Add Dialog */}
         <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
-          <DialogContent className="max-w-lg">
+          <DialogContent className="sm:max-w-lg">
             <DialogHeader>
               <DialogTitle>Add Category</DialogTitle>
               <DialogDescription>Create a new product category</DialogDescription>
@@ -317,7 +317,7 @@ export function AdminCategories() {
         {/* Edit Dialog */}
         {editingCategory && (
           <Dialog open={!!editingCategory} onOpenChange={() => setEditingCategory(null)}>
-            <DialogContent className="max-w-lg">
+            <DialogContent className="sm:max-w-lg">
               <DialogHeader>
                 <DialogTitle>Edit Category</DialogTitle>
                 <DialogDescription>Update category information</DialogDescription>

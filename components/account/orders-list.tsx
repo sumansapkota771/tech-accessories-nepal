@@ -1,9 +1,10 @@
 "use client"
 
 import Link from "next/link"
+import Image from "next/image"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Eye, RotateCcw, X } from "lucide-react"
+import { Eye, RotateCcw, X, Download } from "lucide-react"
 import { cancelOrder } from "@/lib/actions/orders"
 import { getStatusColor, formatStatus } from "@/lib/order-utils"
 import type { Order, OrderItem } from "@/lib/types"
@@ -155,12 +156,14 @@ export function OrdersList({ orders }: OrdersListProps) {
                 {order.order_items.slice(0, 4).map((item) => (
                   <div
                     key={item.id}
-                    className="flex-shrink-0 w-16 h-16 rounded-sm overflow-hidden bg-[var(--paper)] border border-[var(--rule)]"
+                    className="relative flex-shrink-0 w-16 h-16 rounded-sm overflow-hidden bg-[var(--paper)] border border-[var(--rule)]"
                   >
-                    <img
-                      src={item.products?.image_url || "/placeholder.svg?height=64&width=64"}
+                    <Image
+                      src={item.products?.image_url || "/placeholder.png"}
                       alt={item.products?.name || "Product"}
-                      className="w-full h-full object-cover"
+                      fill
+                      sizes="64px"
+                      className="object-cover"
                     />
                   </div>
                 ))}
@@ -178,6 +181,13 @@ export function OrdersList({ orders }: OrdersListProps) {
                     <Eye className="h-3.5 w-3.5 mr-1.5" />
                     View Details & Tracking
                   </Link>
+                </Button>
+
+                <Button variant="outline" size="sm" className="h-8 text-xs" asChild>
+                  <a href={`/orders/${order.id}/receipt`} target="_blank" rel="noopener noreferrer">
+                    <Download className="h-3.5 w-3.5 mr-1.5" />
+                    Receipt
+                  </a>
                 </Button>
 
                 {(order.status === "pending" || order.status === "confirmed") && (

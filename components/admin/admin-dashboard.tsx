@@ -1,7 +1,9 @@
 "use client"
 
-import { useState, Suspense, lazy } from "react"
+import { useState, useEffect, Suspense, lazy } from "react"
+import Image from "next/image"
 import { DashboardShell } from "@/components/dashboard/dashboard-shell"
+import { createBrowserClient } from "@/lib/supabase/client"
 import {
   faGauge,
   faChartLine,
@@ -90,20 +92,48 @@ const TAB_META: Record<AdminTab, { title: string; subtitle: string }> = {
 
 export function AdminDashboard() {
   const [activeTab, setActiveTab] = useState<AdminTab>("overview")
+  const [qcPending, setQcPending] = useState(0)
   const meta = TAB_META[activeTab]
+
+  useEffect(() => {
+    const supabase = createBrowserClient()
+    let active = true
+
+    const loadQcCount = async () => {
+      const { count } = await supabase
+        .from("products")
+        .select("id", { count: "exact", head: true })
+        .eq("is_deleted", false)
+        .in("product_status", ["pending", "qc_changes_requested"])
+      if (active) setQcPending(count ?? 0)
+    }
+
+    loadQcCount()
+    // Refresh when the admin returns from another tab or re-focuses the window.
+    const onFocus = () => loadQcCount()
+    window.addEventListener("focus", onFocus)
+    return () => {
+      active = false
+      window.removeEventListener("focus", onFocus)
+    }
+  }, [activeTab])
+
+  const navItems = NAV_ITEMS.map((item) =>
+    item.value === "qc" ? { ...item, badge: qcPending } : item,
+  )
 
   return (
     <DashboardShell
       sidebarHeader={
         <div className="flex items-center gap-2.5 px-4 py-4">
-          <img src="/logo-mark.png" alt="" className="h-8 w-8 object-contain shrink-0" />
+          <Image src="/logo-mark.png" alt="" width={32} height={32} className="h-8 w-8 object-contain shrink-0" />
           <div className="min-w-0">
             <p className="text-sm font-semibold leading-tight truncate">Tech Accessories</p>
             <p className="text-[11px] text-muted-foreground leading-tight">Admin Panel</p>
           </div>
         </div>
       }
-      navItems={NAV_ITEMS}
+      navItems={navItems}
       activeTab={activeTab}
       onTabChange={(value) => setActiveTab(value as AdminTab)}
       topbarTitle={meta.title}

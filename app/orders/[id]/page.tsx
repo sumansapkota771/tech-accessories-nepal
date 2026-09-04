@@ -1,9 +1,10 @@
-﻿import { notFound, redirect } from "next/navigation"
+import { notFound, redirect } from "next/navigation"
 import { SiteHeader as Header } from "@/components/layout/site-header"
 import { Footer } from "@/components/layout/footer"
 import { OrderDetails } from "@/components/orders/order-details"
 import { TransactionBanner } from "@/components/orders/transaction-banner"
 import { createClient } from "@/lib/supabase/server"
+import { getOrderThreads, type ChatRole } from "@/lib/actions/messages"
 
 interface OrderPageProps {
   params: Promise<{ id: string }>
@@ -20,7 +21,7 @@ export default async function OrderPage({ params, searchParams }: OrderPageProps
   } = await supabase.auth.getUser()
 
   if (!user) {
-    redirect("/auth/login")
+    redirect(`/auth/login?redirect=/orders/${id}`)
   }
 
   const { data: order, error } = await supabase
@@ -41,6 +42,8 @@ export default async function OrderPage({ params, searchParams }: OrderPageProps
         vendor_id,
         status,
         subtotal,
+        delivery_charge,
+        estimated_delivery_time,
         tracking_number,
         vendors (
           store_name,
@@ -49,19 +52,46 @@ export default async function OrderPage({ params, searchParams }: OrderPageProps
       )
     `)
     .eq("id", id)
-    .eq("user_id", user.id)
     .single()
 
   if (error || !order) {
     notFound()
   }
 
+  // Resolve the viewer's relationship to this order.
+  let role: ChatRole | null = order.user_id === user.id ? "buyer" : null
+
+  if (!role) {
+    const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single()
+    if (profile?.role === "admin") {
+      role = "admin"
+    } else {
+      const { data: vendor } = await supabase.from("vendors").select("id").eq("user_id", user.id).maybeSingle()
+      if (vendor) {
+        const isParticipant = (order.suborders || []).some(
+          (s: { vendor_id: string }) => s.vendor_id === vendor.id,
+        )
+        if (isParticipant) role = "vendor"
+      }
+    }
+  }
+
+  if (!role) {
+    notFound()
+  }
+
+  const threads = await getOrderThreads(id)
+
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col bg-[var(--paper)]">
       <Header />
       <main className="flex-1">
-        {payment ? <TransactionBanner outcome={payment === "success" ? "success" : payment === "failed" ? "failed" : null} /> : null}
-        <OrderDetails order={order} />
+        {payment ? (
+          <TransactionBanner
+            outcome={payment === "success" ? "success" : payment === "failed" ? "failed" : null}
+          />
+        ) : null}
+        <OrderDetails order={order} viewerRole={role} chatThreads={threads} />
       </main>
       <Footer />
     </div>

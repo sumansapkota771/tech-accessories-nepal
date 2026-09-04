@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useState, useMemo } from "react"
+import Image from "next/image"
 import {
   Card,
   CardContent,
@@ -327,10 +328,9 @@ export function VendorReviews({ vendorId }: VendorReviewsProps) {
                         {review.images.map((img, idx) => (
                           <div
                             key={idx}
-                            className="w-16 h-16 rounded-lg overflow-hidden border bg-muted"
+                            className="relative w-16 h-16 rounded-lg overflow-hidden border bg-muted"
                           >
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img src={img} alt={`Review photo ${idx + 1}`} className="w-full h-full object-cover" />
+                            <Image src={img} alt={`Review photo ${idx + 1}`} fill sizes="64px" className="object-cover" />
                           </div>
                         ))}
                       </div>

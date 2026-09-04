@@ -1,15 +1,19 @@
 ﻿"use client"
 
 import { useEffect, useState } from "react"
+import Image from "next/image"
+import Link from "next/link"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
-import { Package, MapPin, CreditCard, RotateCcw, X, Download, MessageCircle, Truck, Clock, CheckCircle2 } from "lucide-react"
+import { Package, MapPin, CreditCard, RotateCcw, X, Download, Truck, Clock, CheckCircle2 } from "lucide-react"
 import { OrderStatusStepper } from "@/components/orders/order-status-stepper"
+import { OrderChat } from "@/components/orders/order-chat"
 import { getOrderTimeline, cancelOrder, reorderOrder } from "@/lib/actions/orders"
 import { getStatusColor, formatStatus } from "@/lib/order-utils"
 import type { Order, OrderItem, OrderEvent } from "@/lib/types"
+import type { ChatRole, ChatThread } from "@/lib/actions/messages"
 import { useToast } from "@/hooks/use-toast"
 import { useRouter } from "next/navigation"
 import { formatNPR } from "@/lib/currency"
@@ -35,16 +39,22 @@ interface OrderDetailsProps {
       vendors: { store_name: string; slug: string } | null
     }[]
   }
+  viewerRole?: ChatRole
+  chatThreads?: ChatThread[]
 }
 
-export function OrderDetails({ order }: OrderDetailsProps) {
+export function OrderDetails({ order, viewerRole = "buyer", chatThreads = [] }: OrderDetailsProps) {
   const [isLoading, setIsLoading] = useState(false)
   const [timeline, setTimeline] = useState<OrderEvent[]>([])
+  const [timelineLoading, setTimelineLoading] = useState(true)
   const { toast } = useToast()
   const router = useRouter()
 
   useEffect(() => {
-    getOrderTimeline(order.id).then(setTimeline)
+    setTimelineLoading(true)
+    getOrderTimeline(order.id)
+      .then(setTimeline)
+      .finally(() => setTimelineLoading(false))
   }, [order.id])
 
   const handleCancelOrder = async () => {
@@ -94,10 +104,6 @@ export function OrderDetails({ order }: OrderDetailsProps) {
     }
   }
 
-  const handleDownloadInvoice = () => {
-    toast({ title: "Invoice download", description: "Invoice download feature coming soon!" })
-  }
-
   const shippingAddress = order.shipping_address as Record<string, unknown>
 
   const itemsBySuborder = new Map<string, typeof order.order_items>()
@@ -113,15 +119,17 @@ export function OrderDetails({ order }: OrderDetailsProps) {
   }
 
   return (
-    <div className="container mx-auto px-4 py-8">
+    <div className="shell py-8 lg:py-10">
       <div className="mb-8">
-        <div className="flex items-center justify-between gap-3 flex-wrap mb-4">
-          <h1 className="text-3xl font-bold break-words">Order #{order.id.slice(-8)}</h1>
+        <div className="flex items-start justify-between gap-3 flex-wrap mb-2">
+          <h1 className="text-2xl sm:text-3xl font-bold break-words">Order #{order.id.slice(-8).toUpperCase()}</h1>
           <Badge className={getStatusColor(order.status)}>
             {formatStatus(order.status)}
           </Badge>
         </div>
-        <p className="text-muted-foreground">Placed on {new Date(order.created_at).toLocaleDateString()}</p>
+        <p className="text-sm text-muted-foreground">
+          Placed on {new Date(order.created_at).toLocaleDateString()}
+        </p>
       </div>
 
       {/* Master Order Stepper */}
@@ -156,24 +164,11 @@ export function OrderDetails({ order }: OrderDetailsProps) {
             </Button>
           )}
 
-          <Button
-            variant="outline"
-            onClick={handleDownloadInvoice}
-            disabled={isLoading}
-            className="flex items-center gap-2"
-          >
-            <Download className="h-4 w-4" />
-            Download Invoice
-          </Button>
-
-          <Button
-            variant="outline"
-            onClick={() => toast({ title: "Contact Support", description: "Support feature coming soon!" })}
-            disabled={isLoading}
-            className="flex items-center gap-2"
-          >
-            <MessageCircle className="h-4 w-4" />
-            Contact Support
+          <Button variant="outline" asChild className="flex items-center gap-2">
+            <Link href={`/orders/${order.id}/receipt`} target="_blank" rel="noopener noreferrer">
+              <Download className="h-4 w-4" />
+              Download Receipt
+            </Link>
           </Button>
         </div>
       </div>
@@ -216,11 +211,13 @@ export function OrderDetails({ order }: OrderDetailsProps) {
                         if (!product) return null
                         return (
                           <div key={item.id} className="flex gap-4">
-                            <div className="w-16 h-16 rounded-lg overflow-hidden bg-muted flex-shrink-0">
-                              <img
-                                src={product.image_url || "/placeholder.svg?height=64&width=64"}
+                            <div className="relative w-16 h-16 rounded-lg overflow-hidden bg-muted flex-shrink-0">
+                              <Image
+                                src={product.image_url || "/placeholder.png"}
                                 alt={product.name}
-                                className="w-full h-full object-cover"
+                                fill
+                                sizes="64px"
+                                className="object-cover"
                               />
                             </div>
                             <div className="flex-1 min-w-0">
@@ -244,11 +241,13 @@ export function OrderDetails({ order }: OrderDetailsProps) {
                 if (!product) return null
                 return (
                   <div key={item.id} className="flex gap-4">
-                    <div className="w-16 h-16 rounded-lg overflow-hidden bg-muted flex-shrink-0">
-                      <img
-                        src={product.image_url || "/placeholder.svg?height=64&width=64"}
+                    <div className="relative w-16 h-16 rounded-lg overflow-hidden bg-muted flex-shrink-0">
+                      <Image
+                        src={product.image_url || "/placeholder.png"}
                         alt={product.name}
-                        className="w-full h-full object-cover"
+                        fill
+                        sizes="64px"
+                        className="object-cover"
                       />
                     </div>
                     <div className="flex-1">
@@ -266,8 +265,33 @@ export function OrderDetails({ order }: OrderDetailsProps) {
             </CardContent>
           </Card>
 
+          {/* Order Chat */}
+          <OrderChat orderId={order.id} role={viewerRole} threads={chatThreads} />
+
           {/* Order Timeline */}
-          {timeline.length > 0 && (
+          {timelineLoading ? (
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Clock className="h-5 w-5" />
+                  Order Timeline
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  {[0, 1, 2].map((i) => (
+                    <div key={i} className="flex gap-3">
+                      <div className="h-8 w-8 rounded-full bg-muted animate-pulse shrink-0" />
+                      <div className="flex-1 space-y-2 pt-1">
+                        <div className="h-3.5 w-40 bg-muted animate-pulse rounded" />
+                        <div className="h-3 w-24 bg-muted animate-pulse rounded" />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          ) : timeline.length > 0 ? (
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
@@ -305,7 +329,7 @@ export function OrderDetails({ order }: OrderDetailsProps) {
                 </div>
               </CardContent>
             </Card>
-          )}
+          ) : null}
         </div>
 
         {/* Order Summary & Details */}

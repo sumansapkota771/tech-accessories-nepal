@@ -1,4 +1,5 @@
 import Link from "next/link"
+import Image from "next/image"
 import { Icon } from "@iconify/react"
 import { cn } from "@/lib/utils"
 import { OfferSlider } from "@/components/sections/offer-slider"
@@ -38,10 +39,12 @@ function AdCard({ ad }: { ad: AdSlide }) {
   const inner = (
     <>
       {hasImage ? (
-        <img
+        <Image
           src={ad.image_url}
           alt="Advert"
-          className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-[var(--ease-out)] group-hover/ads:scale-[1.06]"
+          fill
+          sizes="(max-width: 1024px) 100vw, 33vw"
+          className="object-cover transition-transform duration-700 ease-[var(--ease-out)] group-hover/ads:scale-[1.06]"
         />
       ) : (
         <div className="absolute inset-0 bg-[var(--paper-sunk)] flex items-center justify-center">

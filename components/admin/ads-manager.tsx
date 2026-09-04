@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import Image from "next/image"
 import { createBrowserClient } from "@/lib/supabase/client"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -303,8 +304,8 @@ export function AdsManager() {
                   folder="homepage/ads"
                 />
                 {ad.image_url && (
-                  <div className="mt-2 rounded-md overflow-hidden border aspect-[4/3] w-full max-w-sm">
-                    <img src={ad.image_url} alt="Ad preview" className="w-full h-full object-cover" />
+                  <div className="relative mt-2 rounded-md overflow-hidden border aspect-[4/3] w-full max-w-sm">
+                    <Image src={ad.image_url} alt="Ad preview" fill sizes="384px" className="object-cover" />
                   </div>
                 )}
               </div>

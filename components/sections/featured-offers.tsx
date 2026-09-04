@@ -1,5 +1,4 @@
 import { createClient } from "@/lib/supabase/server"
-import { IS_MOCK } from "@/lib/data-source"
 import {
   OffersSplitSection,
   type OfferSlide,
@@ -40,7 +39,6 @@ export async function FeaturedOffers() {
   let slides: OfferSlide[] = MOCK_SLIDES
   let ads: AdSlide[] = []
 
-  if (!IS_MOCK) {
   try {
     const supabase = await createClient()
 
@@ -107,7 +105,6 @@ export async function FeaturedOffers() {
     }
   } catch (error) {
     console.error("Error fetching offers/ads section:", error)
-  }
   }
 
   return <OffersSplitSection slides={slides} ads={ads} />

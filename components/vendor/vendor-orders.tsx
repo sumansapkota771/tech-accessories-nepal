@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import Image from "next/image"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -8,6 +9,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { OrderStatusStepper } from "@/components/orders/order-status-stepper"
+import { OrderChat } from "@/components/orders/order-chat"
 import { advanceSuborderStatus } from "@/lib/actions/orders"
 import { getValidSuborderTransitions } from "@/lib/order-transitions"
 import { getStatusColor, formatStatus } from "@/lib/order-utils"
@@ -15,7 +17,7 @@ import { createBrowserClient } from "@/lib/supabase/client"
 import { formatNPR } from "@/lib/currency"
 import { useToast } from "@/hooks/use-toast"
 import { format } from "date-fns"
-import { Truck, Clock, Package, CheckCircle2, AlertCircle } from "lucide-react"
+import { Truck, Clock, Package, CheckCircle2, AlertCircle, MessageCircle, Receipt } from "lucide-react"
 import type { SuborderStatus } from "@/lib/types"
 
 interface VendorOrdersProps {
@@ -24,6 +26,7 @@ interface VendorOrdersProps {
 
 interface SuborderRow {
   id: string
+  order_id: string
   status: SuborderStatus
   subtotal: number
   commission_amount: number
@@ -59,6 +62,7 @@ export function VendorOrders({ vendorId }: VendorOrdersProps) {
   const [activeTab, setActiveTab] = useState("new")
   const [trackingDrafts, setTrackingDrafts] = useState<Record<string, string>>({})
   const [updatingId, setUpdatingId] = useState<string | null>(null)
+  const [openChatId, setOpenChatId] = useState<string | null>(null)
   const supabase = createBrowserClient()
   const { toast } = useToast()
 
@@ -71,7 +75,7 @@ export function VendorOrders({ vendorId }: VendorOrdersProps) {
       const { data, error } = await supabase
         .from("suborders")
         .select(
-          `id, status, subtotal, commission_amount, delivery_charge, estimated_delivery_time,
+          `id, order_id, status, subtotal, commission_amount, delivery_charge, estimated_delivery_time,
            tracking_number, created_at,
            orders ( id, created_at, shipping_address ),
            order_items ( id, quantity, price, products ( id, name, image_url ) )`,
@@ -184,11 +188,11 @@ export function VendorOrders({ vendorId }: VendorOrdersProps) {
       </CardHeader>
       <CardContent>
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="grid w-full grid-cols-6">
+          <TabsList className="flex w-full gap-1 overflow-x-auto sm:grid sm:grid-cols-6" style={{ scrollbarWidth: "none" }}>
             {STATUS_TABS.map((tab) => {
               const count = getTabCount(tab.statuses)
               return (
-                <TabsTrigger key={tab.value} value={tab.value} className="relative">
+                <TabsTrigger key={tab.value} value={tab.value} className="relative shrink-0">
                   {tab.label}
                   {count > 0 && (
                     <Badge variant="secondary" className="ml-1 h-5 min-w-5 text-xs">
@@ -214,11 +218,9 @@ export function VendorOrders({ vendorId }: VendorOrdersProps) {
                       <CardContent className="p-4 space-y-4">
                         <div className="flex items-center justify-between">
                           <div>
-                            <p className="font-medium">Order #{suborder.orders?.id.slice(-8)}</p>
+                            <p className="font-medium">Order #{suborder.order_id.slice(-8).toUpperCase()}</p>
                             <p className="text-sm text-muted-foreground">
-                              {suborder.orders?.created_at
-                                ? format(new Date(suborder.orders.created_at), "MMM dd, yyyy")
-                                : ""}
+                              {format(new Date(suborder.orders?.created_at ?? suborder.created_at), "MMM dd, yyyy")}
                             </p>
                           </div>
                           <Badge className={getStatusColor(suborder.status)}>
@@ -231,20 +233,24 @@ export function VendorOrders({ vendorId }: VendorOrdersProps) {
                         <div className="space-y-2">
                           {suborder.order_items.map((item) => (
                             <div key={item.id} className="flex items-center gap-3 text-sm">
-                              <img
-                                src={item.products?.image_url || "/placeholder.svg?height=32&width=32"}
-                                alt={item.products?.name || "Product"}
-                                className="h-8 w-8 rounded object-cover"
-                              />
-                              <span className="flex-1">{item.products?.name}</span>
-                              <span className="text-muted-foreground">
+                              <div className="relative h-8 w-8 shrink-0 rounded overflow-hidden bg-muted">
+                                <Image
+                                  src={item.products?.image_url || "/placeholder.png"}
+                                  alt={item.products?.name || "Product"}
+                                  fill
+                                  sizes="32px"
+                                  className="object-cover"
+                                />
+                              </div>
+                              <span className="flex-1 min-w-0 truncate">{item.products?.name}</span>
+                              <span className="text-muted-foreground shrink-0">
                                 {item.quantity} x {formatNPR(item.price)}
                               </span>
                             </div>
                           ))}
                         </div>
 
-                        <div className="flex items-center justify-between text-sm border-t pt-2">
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-sm border-t pt-2">
                           <span className="text-muted-foreground">
                             Ship to: {(shipping?.full_name as string) || ""}, {(shipping?.city as string) || ""}
                           </span>
@@ -291,28 +297,65 @@ export function VendorOrders({ vendorId }: VendorOrdersProps) {
                           </p>
                         )}
 
-                        {(transitions.length > 0 || canCancel) && (
-                          <div className="flex justify-end gap-2 border-t pt-3">
-                            {canCancel && (
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() => cancelOrder(suborder.id)}
-                                disabled={updatingId === suborder.id}
-                              >
-                                Cancel
-                              </Button>
-                            )}
-                            {transitions.length > 0 && (
-                              <Button
-                                size="sm"
-                                onClick={() => advanceStatus(suborder)}
-                                disabled={updatingId === suborder.id}
-                              >
-                                {updatingId === suborder.id ? "Updating..." : transitions[0].label}
-                              </Button>
-                            )}
-                          </div>
+                        <div className="flex flex-wrap items-center justify-end gap-2 border-t pt-3">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="mr-auto"
+                            onClick={() =>
+                              setOpenChatId(openChatId === suborder.id ? null : suborder.id)
+                            }
+                          >
+                            <MessageCircle className="h-3.5 w-3.5 mr-1.5" />
+                            {openChatId === suborder.id ? "Hide chat" : "Message buyer"}
+                          </Button>
+                          <Button variant="outline" size="sm" asChild>
+                            <a
+                              href={`/vendor/orders/${suborder.id}/receipt`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              <Receipt className="h-3.5 w-3.5 mr-1.5" />
+                              Receipt
+                            </a>
+                          </Button>
+                          {canCancel && (
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => cancelOrder(suborder.id)}
+                              disabled={updatingId === suborder.id}
+                            >
+                              Cancel
+                            </Button>
+                          )}
+                          {transitions.length > 0 && (
+                            <Button
+                              size="sm"
+                              onClick={() => advanceStatus(suborder)}
+                              disabled={updatingId === suborder.id}
+                            >
+                              {updatingId === suborder.id ? "Updating..." : transitions[0].label}
+                            </Button>
+                          )}
+                        </div>
+
+                        {openChatId === suborder.id && (
+                          <OrderChat
+                            orderId={suborder.order_id}
+                            role="vendor"
+                            lockedVendorId={vendorId}
+                            threads={[
+                              {
+                                vendor_id: vendorId,
+                                store_name: "the customer",
+                                suborder_id: suborder.id,
+                                last_message: null,
+                                last_message_at: null,
+                                unread_count: 0,
+                              },
+                            ]}
+                          />
                         )}
                       </CardContent>
                     </Card>

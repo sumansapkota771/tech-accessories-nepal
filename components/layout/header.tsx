@@ -3,6 +3,7 @@
 import type React from "react"
 import { useState, useEffect, useCallback, useRef } from "react"
 import Link from "next/link"
+import Image from "next/image"
 import { usePathname, useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import {
@@ -370,7 +371,14 @@ export function Header({
           <div className="flex h-14 items-center justify-between gap-2">
             <div className="flex items-center flex-1 md:w-1/4 md:flex-none">
               <Link href="/" className="flex items-center shrink-0" aria-label="Tech Accessories Nepal, home">
-                <img src="/logo-mark.png" alt="Tech Accessories Nepal" className="h-9 sm:h-10 w-auto object-contain" />
+                <Image
+                  src="/logo-mark.png"
+                  alt="Tech Accessories Nepal"
+                  width={40}
+                  height={40}
+                  priority
+                  className="h-9 sm:h-10 w-auto object-contain"
+                />
               </Link>
             </div>
 
@@ -561,7 +569,13 @@ export function Header({
           <div className="flex flex-col h-full">
             <div className="h-16 flex items-center px-6 border-b border-[var(--rule)]">
               <Link href="/" className="flex items-center" onClick={() => setMenuOpen(false)} aria-label="Tech Accessories Nepal, home">
-                <img src="/logo-mark.png" alt="Tech Accessories Nepal" className="h-9 w-auto object-contain" />
+                <Image
+                  src="/logo-mark.png"
+                  alt="Tech Accessories Nepal"
+                  width={36}
+                  height={36}
+                  className="h-9 w-auto object-contain"
+                />
               </Link>
             </div>
 
