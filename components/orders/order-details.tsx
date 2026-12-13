@@ -10,9 +10,12 @@ import { Separator } from "@/components/ui/separator"
 import { Package, MapPin, CreditCard, RotateCcw, X, Download, Truck, Clock, CheckCircle2 } from "lucide-react"
 import { OrderStatusStepper } from "@/components/orders/order-status-stepper"
 import { OrderChat } from "@/components/orders/order-chat"
+import { ReturnRequestButton } from "@/components/orders/return-request"
+import { PayNowButton } from "@/components/orders/pay-now"
+import { notifyCartChanged } from "@/lib/cart-events"
 import { getOrderTimeline, cancelOrder, reorderOrder } from "@/lib/actions/orders"
 import { getStatusColor, formatStatus } from "@/lib/order-utils"
-import type { Order, OrderItem, OrderEvent } from "@/lib/types"
+import type { Order, OrderItem, OrderEvent, ReturnRequest } from "@/lib/types"
 import type { ChatRole, ChatThread } from "@/lib/actions/messages"
 import { useToast } from "@/hooks/use-toast"
 import { useRouter } from "next/navigation"
@@ -34,6 +37,8 @@ interface OrderDetailsProps {
       status: string
       subtotal: number
       delivery_charge: number
+      delivered_at: string | null
+      updated_at: string
       estimated_delivery_time: string | null
       tracking_number: string | null
       vendors: { store_name: string; slug: string } | null
@@ -41,9 +46,24 @@ interface OrderDetailsProps {
   }
   viewerRole?: ChatRole
   chatThreads?: ChatThread[]
+  returns?: ReturnRequest[]
 }
 
-export function OrderDetails({ order, viewerRole = "buyer", chatThreads = [] }: OrderDetailsProps) {
+const RETURN_WINDOW_MS = 7 * 24 * 60 * 60 * 1000
+
+const RETURN_STATUS: Record<ReturnRequest["status"], string> = {
+  pending: "waiting for review",
+  approved: "approved, waiting for refund",
+  rejected: "not approved",
+  refunded: "refunded",
+}
+
+const describeVariants = (variants: Record<string, string> | null) =>
+  Object.entries(variants ?? {})
+    .map(([name, value]) => `${name}: ${value}`)
+    .join(", ")
+
+export function OrderDetails({ order, viewerRole = "buyer", chatThreads = [], returns = [] }: OrderDetailsProps) {
   const [isLoading, setIsLoading] = useState(false)
   const [timeline, setTimeline] = useState<OrderEvent[]>([])
   const [timelineLoading, setTimelineLoading] = useState(true)
@@ -79,7 +99,11 @@ export function OrderDetails({ order, viewerRole = "buyer", chatThreads = [] }: 
       router.refresh()
     } catch (error) {
       console.error("Error cancelling order:", error)
-      toast({ title: "Error", description: "Failed to cancel order.", variant: "destructive" })
+      toast({
+        title: "Error",
+        description: error instanceof Error ? error.message : "Failed to cancel order.",
+        variant: "destructive",
+      })
     } finally {
       setIsLoading(false)
     }
@@ -94,7 +118,8 @@ export function OrderDetails({ order, viewerRole = "buyer", chatThreads = [] }: 
         throw new Error(result.error)
       }
 
-      toast({ title: "Items added to cart", description: "All items from this order have been added to your cart." })
+      notifyCartChanged()
+      toast({ title: "Items added to cart", description: "Items from this order are in your cart." })
       router.push("/cart")
     } catch (error) {
       console.error("Error reordering:", error)
@@ -105,6 +130,12 @@ export function OrderDetails({ order, viewerRole = "buyer", chatThreads = [] }: 
   }
 
   const shippingAddress = order.shipping_address as Record<string, unknown>
+  const isBuyer = viewerRole === "buyer"
+  const awaitingPayment =
+    isBuyer &&
+    (order.payment_method === "esewa" || order.payment_method === "khalti") &&
+    (order.payment_status === "pending" || order.payment_status === "failed") &&
+    order.status !== "cancelled"
 
   const itemsBySuborder = new Map<string, typeof order.order_items>()
   const unassignedItems: typeof order.order_items = []
@@ -140,7 +171,9 @@ export function OrderDetails({ order, viewerRole = "buyer", chatThreads = [] }: 
       {/* Action Buttons */}
       <div className="mb-8">
         <div className="flex flex-wrap gap-3">
-          {(order.status === "pending" || order.status === "confirmed") && (
+          {awaitingPayment && <PayNowButton orderId={order.id} provider={order.payment_method as string} />}
+
+          {isBuyer && (order.status === "pending" || order.status === "confirmed") && (
             <Button
               variant="destructive"
               onClick={handleCancelOrder}
@@ -152,7 +185,7 @@ export function OrderDetails({ order, viewerRole = "buyer", chatThreads = [] }: 
             </Button>
           )}
 
-          {(order.status === "delivered" || order.status === "completed") && (
+          {isBuyer && (order.status === "delivered" || order.status === "completed") && (
             <Button
               variant="outline"
               onClick={handleReorder}
@@ -205,6 +238,30 @@ export function OrderDetails({ order, viewerRole = "buyer", chatThreads = [] }: 
                           Est. delivery: {suborder.estimated_delivery_time}
                         </p>
                       )}
+                      {(() => {
+                        const request = returns.find((r) => r.suborder_id === suborder.id)
+                        if (request) {
+                          return (
+                            <p className="text-xs rounded-sm border border-[var(--rule)] p-2.5">
+                              {request.kind === "return" ? "Return" : "Refund"} {RETURN_STATUS[request.status]} ·{" "}
+                              {formatNPR(request.refund_amount)}
+                              {request.refund_reference && ` · Ref: ${request.refund_reference}`}
+                              {request.status === "rejected" && request.admin_notes && ` · ${request.admin_notes}`}
+                            </p>
+                          )
+                        }
+                        const deliveredAt = suborder.delivered_at ?? suborder.updated_at
+                        const returnable =
+                          isBuyer &&
+                          suborder.status === "delivered" &&
+                          Date.now() - new Date(deliveredAt).getTime() < RETURN_WINDOW_MS
+                        return returnable ? (
+                          <ReturnRequestButton
+                            suborderId={suborder.id}
+                            storeName={suborder.vendors?.store_name || "this seller"}
+                          />
+                        ) : null
+                      })()}
                       <div className="border-b" />
                       {(itemsBySuborder.get(suborder.id) || []).map((item) => {
                         const product = item.products
@@ -222,6 +279,9 @@ export function OrderDetails({ order, viewerRole = "buyer", chatThreads = [] }: 
                             </div>
                             <div className="flex-1 min-w-0">
                               <h3 className="font-semibold text-sm mb-1 break-words">{product.name}</h3>
+                              {item.variant_selections && (
+                                <p className="text-xs text-muted-foreground">{describeVariants(item.variant_selections)}</p>
+                              )}
                               <p className="text-sm text-muted-foreground">
                                 Qty: {item.quantity} x {formatNPR(item.price)}
                               </p>
@@ -252,6 +312,9 @@ export function OrderDetails({ order, viewerRole = "buyer", chatThreads = [] }: 
                     </div>
                     <div className="flex-1">
                       <h3 className="font-semibold text-sm mb-1">{product.name}</h3>
+                      {item.variant_selections && (
+                        <p className="text-xs text-muted-foreground">{describeVariants(item.variant_selections)}</p>
+                      )}
                       <p className="text-sm text-muted-foreground">
                         Qty: {item.quantity} x {formatNPR(item.price)}
                       </p>
@@ -354,7 +417,7 @@ export function OrderDetails({ order, viewerRole = "buyer", chatThreads = [] }: 
               </div>
               {(order.discount_amount || 0) > 0 && (
                 <div className="flex justify-between text-sm text-green-600">
-                  <span>Discount</span>
+                  <span>Discount{order.promo_code ? ` (${order.promo_code})` : ""}</span>
                   <span>- {formatNPR(order.discount_amount)}</span>
                 </div>
               )}

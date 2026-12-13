@@ -2,7 +2,7 @@
 
 import { usePathname } from "next/navigation"
 import Link from "next/link"
-import { User, Package, Settings, Heart, LogOut, Star } from "lucide-react"
+import { User, Package, Settings, Heart, LogOut, Star, Bell, MapPin } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
 import { useRouter } from "next/navigation"
 
@@ -28,6 +28,18 @@ export function AccountSidebar() {
       label: "My Orders",
       icon: Package,
       active: pathname === "/account/orders",
+    },
+    {
+      href: "/account/notifications",
+      label: "Notifications",
+      icon: Bell,
+      active: pathname === "/account/notifications",
+    },
+    {
+      href: "/account/addresses",
+      label: "Addresses",
+      icon: MapPin,
+      active: pathname === "/account/addresses",
     },
     {
       href: "/account/profile",

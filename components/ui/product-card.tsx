@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/button"
 import { WishlistButton } from "@/components/ui/wishlist-button"
 import { ShoppingCart, Star, Check, Sparkles, Zap } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
+import { addItemsToCart } from "@/lib/cart"
+import { track } from "@/lib/analytics"
 import { useToast } from "@/hooks/use-toast"
 import { cn } from "@/lib/utils"
 import { notifyCartChanged } from "@/lib/cart-events"
@@ -40,29 +42,9 @@ export function ProductCard({ product, className }: ProductCardProps) {
       return false
     }
 
-    const { data: existingItem, error: fetchError } = await supabase
-      .from("cart_items")
-      .select("id, quantity")
-      .eq("user_id", user.id)
-      .eq("product_id", product.id)
-      .maybeSingle()
-
-    if (fetchError) throw fetchError
-
-    if (existingItem) {
-      const { error } = await supabase
-        .from("cart_items")
-        .update({ quantity: existingItem.quantity + 1 })
-        .eq("id", existingItem.id)
-      if (error) throw error
-    } else {
-      const { error } = await supabase.from("cart_items").insert({
-        user_id: user.id,
-        product_id: product.id,
-        quantity: 1,
-      })
-      if (error) throw error
-    }
+    const { error } = await addItemsToCart(supabase, user.id, [{ productId: product.id }])
+    if (error) throw new Error(error)
+    track("add_to_cart", { currency: "NPR", value: product.price, items: [{ item_id: product.id, item_name: product.name }] })
 
     return true
   }

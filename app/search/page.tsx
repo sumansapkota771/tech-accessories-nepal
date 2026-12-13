@@ -1,4 +1,5 @@
-﻿import type { Metadata } from "next"
+﻿import { Search } from "lucide-react"
+import type { Metadata } from "next"
 import { SiteHeader as Header } from "@/components/layout/site-header"
 import { Footer } from "@/components/layout/footer"
 import { ProductCard } from "@/components/ui/product-card"
@@ -82,7 +83,7 @@ export default async function SearchPage({
           <div className="mx-auto w-full px-4 max-w-5xl">
             {!query ? (
               <div className="max-w-md mx-auto text-center py-16">
-                <div className="text-4xl mb-4">ðŸ”</div>
+                <Search className="h-10 w-10 mx-auto mb-4 text-muted-foreground" aria-hidden="true" />
                 <p className="text-lg font-medium mb-2">What are you looking for?</p>
                 <p className="text-sm text-muted-foreground mb-6">
                   Search for products, brands, or blog posts

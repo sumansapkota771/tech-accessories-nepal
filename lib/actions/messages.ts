@@ -1,7 +1,6 @@
 "use server"
 
 import { createServerClient } from "@/lib/supabase/server"
-import { createServiceClient } from "@/lib/supabase/service"
 import { revalidatePath } from "next/cache"
 
 export type ChatRole = "buyer" | "vendor" | "admin"
@@ -221,45 +220,6 @@ export async function sendMessage(
       return { success: false, error: "Not authorized to post in this conversation." }
     }
     return { success: false, error: msg ? `Failed to send: ${msg}` : "Failed to send message" }
-  }
-
-  // Notify the counterpart(s). Uses the service client because a vendor cannot
-  // read the parent order row (and vice versa) under RLS. Non-fatal.
-  try {
-    const admin = await createServiceClient()
-    const recipients: { user_id: string; link: string }[] = []
-
-    if (role === "buyer" || role === "admin") {
-      const { data: vendor } = await admin
-        .from("vendors")
-        .select("user_id")
-        .eq("id", vendorId)
-        .maybeSingle()
-      if (vendor?.user_id) recipients.push({ user_id: vendor.user_id, link: `/vendor` })
-    }
-
-    if (role === "vendor" || role === "admin") {
-      const { data: order } = await admin
-        .from("orders")
-        .select("user_id")
-        .eq("id", orderId)
-        .maybeSingle()
-      if (order?.user_id) recipients.push({ user_id: order.user_id, link: `/orders/${orderId}` })
-    }
-
-    if (recipients.length > 0) {
-      await admin.from("notifications").insert(
-        recipients.map((r) => ({
-          user_id: r.user_id,
-          title: role === "admin" ? "New message from support" : "New order message",
-          message: trimmed.slice(0, 140),
-          type: "order",
-          link: r.link,
-        })),
-      )
-    }
-  } catch {
-    // notification failure (or missing service key) is non-fatal
   }
 
   revalidatePath(`/orders/${orderId}`)

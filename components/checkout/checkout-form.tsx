@@ -14,8 +14,12 @@ import { placeOrder } from "@/lib/actions/checkout"
 import { initiatePayment, type AvailableProvider } from "@/lib/actions/payments"
 import { useToast } from "@/hooks/use-toast"
 import { useRouter } from "next/navigation"
+import { createClient } from "@/lib/supabase/client"
+import { notifyCartChanged } from "@/lib/cart-events"
+import { redirectToGateway } from "@/lib/payments/redirect"
+import { track } from "@/lib/analytics"
 import type { User } from "@supabase/supabase-js"
-import type { CartItem } from "@/lib/types"
+import type { Address, CartItem } from "@/lib/types"
 
 interface CheckoutFormProps {
   user: User
@@ -23,15 +27,40 @@ interface CheckoutFormProps {
   deliveryMethod: "standard" | "express" | "self_pickup"
   onDeliveryMethodChange: (method: "standard" | "express" | "self_pickup") => void
   providers: AvailableProvider[]
+  addresses: Address[]
+  promoCode: string
+  promoError: string | null
+  onPromoConsumed: () => void
 }
 
-export function CheckoutForm({ user, items, deliveryMethod, onDeliveryMethodChange, providers }: CheckoutFormProps) {
+const fromAddress = (saved: Address) => ({
+  fullName: saved.full_name,
+  phone: saved.phone,
+  address: saved.address,
+  city: saved.city,
+  postalCode: saved.postal_code ?? "",
+})
+
+export function CheckoutForm({
+  user,
+  items,
+  deliveryMethod,
+  onDeliveryMethodChange,
+  providers,
+  addresses,
+  promoCode,
+  promoError,
+  onPromoConsumed,
+}: CheckoutFormProps) {
   const [isLoading, setIsLoading] = useState(false)
   const [paymentMethod, setPaymentMethod] = useState("cod")
   const [termsAccepted, setTermsAccepted] = useState(false)
   const { toast } = useToast()
   const router = useRouter()
 
+  const defaultAddress = addresses.find((a) => a.is_default) ?? addresses[0]
+  const [addressId, setAddressId] = useState(defaultAddress?.id ?? "")
+  const [saveAddress, setSaveAddress] = useState(false)
   const [formData, setFormData] = useState({
     fullName: "",
     phone: "",
@@ -39,7 +68,17 @@ export function CheckoutForm({ user, items, deliveryMethod, onDeliveryMethodChan
     city: "Kathmandu",
     postalCode: "",
     notes: "",
+    ...(defaultAddress ? fromAddress(defaultAddress) : {}),
   })
+
+  const chooseAddress = (id: string) => {
+    setAddressId(id)
+    const saved = addresses.find((a) => a.id === id)
+    setFormData((current) => ({
+      ...current,
+      ...(saved ? fromAddress(saved) : { fullName: "", phone: "", address: "", city: "Kathmandu", postalCode: "" }),
+    }))
+  }
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setFormData({
@@ -78,58 +117,67 @@ export function CheckoutForm({ user, items, deliveryMethod, onDeliveryMethodChan
       return
     }
 
+    if (promoCode && promoError) {
+      toast({ title: "Check your promo code", description: promoError, variant: "destructive" })
+      return
+    }
+
     setIsLoading(true)
+    let orderId: string | undefined
 
     try {
-      const result = await placeOrder(formData, paymentMethod, deliveryMethod, formData.notes, termsAccepted)
+      const result = await placeOrder(
+        formData,
+        paymentMethod,
+        deliveryMethod,
+        formData.notes,
+        termsAccepted,
+        promoCode || null,
+      )
 
       if (!result.success || !result.orderId) {
         throw new Error(result.error || "Failed to place order")
       }
+      orderId = result.orderId
+      track("purchase", { transaction_id: orderId, currency: "NPR", payment_type: paymentMethod })
+      onPromoConsumed()
+      notifyCartChanged()
+
+      if (saveAddress && !addressId) {
+        await createClient().from("addresses").insert({
+          user_id: user.id,
+          full_name: formData.fullName,
+          phone: formData.phone,
+          address: formData.address,
+          city: formData.city,
+          postal_code: formData.postalCode || null,
+          is_default: addresses.length === 0,
+        })
+      }
 
       // Online payment: redirect to the gateway after the order exists.
       if (paymentMethod !== "cod") {
-        const initiated = await initiatePayment(result.orderId, paymentMethod)
-        if (!initiated.success) {
-          throw new Error(initiated.error || "Failed to initiate payment")
+        const initiated = await initiatePayment(orderId, paymentMethod)
+        if (!initiated.success || !redirectToGateway(initiated)) {
+          throw new Error(initiated.error || "Unable to reach the payment gateway")
         }
-        if (initiated.esewaForm) {
-          // eSewa requires a signed form POST to the gateway.
-          const form = document.createElement("form")
-          form.method = "POST"
-          form.action = initiated.esewaForm.endpoint
-          form.target = "_self"
-          for (const [k, v] of Object.entries(initiated.esewaForm.fields)) {
-            const input = document.createElement("input")
-            input.type = "hidden"
-            input.name = k
-            input.value = v
-            form.appendChild(input)
-          }
-          document.body.appendChild(form)
-          form.submit()
-          return
-        }
-        if (initiated.redirectUrl) {
-          window.location.href = initiated.redirectUrl
-          return
-        }
-        throw new Error("Unable to reach the payment gateway")
+        return
       }
 
       toast({
         title: "Order placed successfully!",
-        description: "You will receive a confirmation shortly.",
+        description: "You can follow it from your orders page.",
       })
-
-      router.push(`/orders/${result.orderId}`)
+      router.push(`/orders/${orderId}`)
     } catch (error) {
       console.error("Checkout error:", error)
       toast({
-        title: "Error",
+        title: orderId ? "Order placed, payment not started" : "Error",
         description: error instanceof Error ? error.message : "Failed to place order. Please try again.",
         variant: "destructive",
       })
+      // The order exists and the cart is empty: pay from the order page.
+      if (orderId) router.push(`/orders/${orderId}`)
     } finally {
       setIsLoading(false)
     }
@@ -153,6 +201,25 @@ export function CheckoutForm({ user, items, deliveryMethod, onDeliveryMethodChan
           <Truck className="h-4 w-4 text-[var(--signal)]" strokeWidth={1.5} />
           <h2 className="t-label text-[var(--ink)] font-bold uppercase tracking-wider">Delivery Address</h2>
         </div>
+
+        {addresses.length > 0 && (
+          <div className="space-y-1.5">
+            <Label htmlFor="saved-address" className="t-label text-[var(--ink)]">Saved Address</Label>
+            <select
+              id="saved-address"
+              value={addressId}
+              onChange={(e) => chooseAddress(e.target.value)}
+              className="w-full h-12 px-3 rounded-sm border border-[var(--rule)] bg-[var(--paper)] text-sm"
+            >
+              {addresses.map((saved) => (
+                <option key={saved.id} value={saved.id}>
+                  {saved.label}: {saved.full_name}, {saved.address}, {saved.city}
+                </option>
+              ))}
+              <option value="">Use a different address</option>
+            </select>
+          </div>
+        )}
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-1.5">
@@ -220,6 +287,15 @@ export function CheckoutForm({ user, items, deliveryMethod, onDeliveryMethodChan
           </div>
         </div>
 
+        {!addressId && (
+          <div className="flex items-center gap-2">
+            <Checkbox id="save-address" checked={saveAddress} onCheckedChange={(v) => setSaveAddress(v === true)} />
+            <Label htmlFor="save-address" className="t-meta text-[var(--ink-2)] cursor-pointer">
+              Save this address to my account
+            </Label>
+          </div>
+        )}
+
         <div className="space-y-1.5">
           <Label htmlFor="notes" className="t-label text-[var(--ink)]">Order Notes <span className="t-meta font-normal text-[var(--ink-3)]">(Optional)</span></Label>
           <Textarea
@@ -250,7 +326,7 @@ export function CheckoutForm({ user, items, deliveryMethod, onDeliveryMethodChan
             {
               value: "standard",
               label: "Standard Delivery",
-              desc: "3–5 business days · Rs. 150 (free above Rs. 5,000)",
+              desc: "3–5 business days · charge set per seller, shown in your summary",
               icon: Truck,
             },
             {
@@ -321,11 +397,6 @@ export function CheckoutForm({ user, items, deliveryMethod, onDeliveryMethodChan
             </label>
           ))}
 
-          {providers.length === 1 && (
-            <p className="t-meta text-[var(--ink-3)] px-1 pt-1">
-              Online payment (eSewa, Khalti) will be available once the merchant account is activated.
-            </p>
-          )}
         </RadioGroup>
       </div>
 

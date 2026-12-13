@@ -1,5 +1,5 @@
 import { Product } from "../types"
-import { SITE_URL, SITE_NAME } from "../site-config"
+import { SITE_URL, SITE_NAME, CONTACT_PHONE } from "../site-config"
 
 export function getOrganizationSchema() {
   return {
@@ -11,7 +11,7 @@ export function getOrganizationSchema() {
     sameAs: [],
     contactPoint: {
       "@type": "ContactPoint",
-      telephone: "+977-1-4444444",
+      telephone: CONTACT_PHONE,
       contactType: "customer service",
     },
     address: {
@@ -140,7 +140,7 @@ export function getLocalBusinessSchema() {
       latitude: 27.7172,
       longitude: 85.324,
     },
-    telephone: "+977-1-4444444",
+    telephone: CONTACT_PHONE,
     openingHoursSpecification: {
       "@type": "OpeningHoursSpecification",
       dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],

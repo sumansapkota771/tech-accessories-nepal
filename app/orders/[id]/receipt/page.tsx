@@ -2,6 +2,7 @@ import { notFound, redirect } from "next/navigation"
 import type { Metadata } from "next"
 import { createClient } from "@/lib/supabase/server"
 import { Receipt, type ReceiptGroup } from "@/components/orders/receipt"
+import { withVariants } from "@/lib/order-utils"
 
 export const metadata: Metadata = { title: "Order Receipt", robots: { index: false, follow: false } }
 
@@ -39,7 +40,13 @@ export default async function OrderReceiptPage({ params }: PageProps) {
 
   const address = (order.shipping_address || {}) as Record<string, string>
 
-  type Item = { suborder_id: string | null; quantity: number; price: number; products: { name: string } | null }
+  type Item = {
+    suborder_id: string | null
+    quantity: number
+    price: number
+    variant_selections: Record<string, string> | null
+    products: { name: string } | null
+  }
   const items = (order.order_items || []) as Item[]
   const suborders = (order.suborders || []) as {
     id: string
@@ -54,7 +61,7 @@ export default async function OrderReceiptPage({ params }: PageProps) {
     trackingNumber: sub.tracking_number,
     items: items
       .filter((it) => it.suborder_id === sub.id)
-      .map((it) => ({ name: it.products?.name || "Item", quantity: it.quantity, price: it.price })),
+      .map((it) => ({ name: withVariants(it.products?.name || "Item", it.variant_selections), quantity: it.quantity, price: it.price })),
   }))
 
   const unassigned = items.filter((it) => !it.suborder_id)
@@ -62,7 +69,7 @@ export default async function OrderReceiptPage({ params }: PageProps) {
     groups.push({
       heading: "Other items",
       items: unassigned.map((it) => ({
-        name: it.products?.name || "Item",
+        name: withVariants(it.products?.name || "Item", it.variant_selections),
         quantity: it.quantity,
         price: it.price,
       })),

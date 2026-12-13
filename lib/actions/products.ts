@@ -235,22 +235,12 @@ export async function submitProductForQC(productId: string): Promise<ActionResul
     status: "pending",
   })
 
-  // Notify admins
-  const { data: admins } = await supabase
-    .from("profiles")
-    .select("id")
-    .eq("role", "admin")
-
-  if (admins && admins.length > 0) {
-    const notifications = admins.map((admin) => ({
-      user_id: admin.id,
-      title: "New product submitted for review",
-      message: `A vendor has submitted "${existingProduct.name}" for quality review.`,
-      type: "product" as const,
-      link: "/admin",
-    }))
-    await supabase.from("notifications").insert(notifications)
-  }
+  await supabase.rpc("notify_admins", {
+    p_title: "New product submitted for review",
+    p_message: `A vendor has submitted "${existingProduct.name}" for quality review.`,
+    p_type: "product",
+    p_link: "/admin",
+  })
 
   await createAuditLog({
     action: "product.submitted_for_qc",
@@ -420,7 +410,6 @@ export async function updateProductStatus(
   const { error } = await supabase.rpc("transition_product_status", {
     p_product_id: productId,
     p_new_status: newStatus,
-    p_notes: reason || null,
   })
 
   if (error) {

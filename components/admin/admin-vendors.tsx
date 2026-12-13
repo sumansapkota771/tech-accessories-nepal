@@ -58,7 +58,7 @@ export function AdminVendors() {
 
   async function fetchVendors() {
     try {
-      const { data, error } = await supabase.from("vendors").select("*").order("created_at", { ascending: false })
+      const { data, error } = await supabase.rpc("vendor_records").order("created_at", { ascending: false })
       if (error) throw error
       setVendors(data || [])
     } catch (error) {

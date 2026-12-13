@@ -20,7 +20,6 @@ interface ReviewProduct {
 interface ReviewWithProduct {
   id: string
   rating: number
-  title: string | null
   comment: string | null
   created_at: string
   products: ReviewProduct | ReviewProduct[] | null
@@ -63,12 +62,12 @@ export default function AccountReviewsPage() {
 
       const { data } = await supabase
         .from("reviews")
-        .select("id, rating, title, comment, created_at, products(id, name, image_url)")
+        .select("id, rating, comment, created_at, products(id, name, image_url)")
         .eq("user_id", user.id)
         .order("created_at", { ascending: false })
 
       setReviews(
-        (data || []).map((r: { id: string; rating: number; title: string | null; comment: string | null; created_at: string; products: ReviewProduct | ReviewProduct[] | null }) => ({
+        (data || []).map((r: { id: string; rating: number; comment: string | null; created_at: string; products: ReviewProduct | ReviewProduct[] | null }) => ({
           ...r,
           products: Array.isArray(r.products) ? r.products[0] : r.products,
         }))
@@ -166,9 +165,6 @@ export default function AccountReviewsPage() {
                                 })}
                               </span>
                             </div>
-                            {review.title && (
-                              <p className="font-semibold text-sm text-[var(--ink)] mt-2.5">{review.title}</p>
-                            )}
                             {review.comment && (
                               <p className="t-body text-sm text-[var(--ink-2)] mt-1 line-clamp-3 leading-relaxed">
                                 {review.comment}

@@ -23,12 +23,9 @@ async function makeAdmin(formData: FormData) {
   }
 
   // SECURITY: Check if any admin already exists — bootstrap is one-time only
-  const { count } = await supabase
-    .from("profiles")
-    .select("*", { count: "exact", head: true })
-    .eq("role", "admin")
+  const { data: adminExists } = await supabase.rpc("admin_exists")
 
-  if (count && count > 0) {
+  if (adminExists !== false) {
     // Admin already exists — cannot bootstrap again
     redirect("/admin")
   }
@@ -68,12 +65,9 @@ export default async function AdminSetupPage() {
   }
 
   // Check if any admin already exists
-  const { count } = await supabase
-    .from("profiles")
-    .select("*", { count: "exact", head: true })
-    .eq("role", "admin")
+  const { data: adminExists } = await supabase.rpc("admin_exists")
 
-  if (count && count > 0) {
+  if (adminExists !== false) {
     // Admin already exists — redirect to admin dashboard
     redirect("/admin")
   }

@@ -1,6 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useState } from "react"
+import { usePathname, useRouter } from "next/navigation"
 import {
   Card,
   CardContent,
@@ -28,6 +29,7 @@ import {
 
 interface VendorNotificationsProps {
   userId: string
+  description?: string
 }
 
 function notificationIcon(type: Notification["type"]) {
@@ -47,7 +49,9 @@ function notificationIcon(type: Notification["type"]) {
   }
 }
 
-export function VendorNotifications({ userId }: VendorNotificationsProps) {
+export function VendorNotifications({ userId, description = "Stay updated on your store activity" }: VendorNotificationsProps) {
+  const router = useRouter()
+  const pathname = usePathname()
   const [notifications, setNotifications] = useState<Notification[]>([])
   const [loading, setLoading] = useState(true)
   const [markingId, setMarkingId] = useState<string | null>(null)
@@ -78,6 +82,14 @@ export function VendorNotifications({ userId }: VendorNotificationsProps) {
   }, [fetchNotifications])
 
   const unreadCount = notifications.filter((n) => !n.is_read).length
+
+  async function handleSelect(notification: Notification) {
+    // Only ever follow links within this site.
+    const link = notification.link
+    const target = link?.startsWith("/") && !link.startsWith("//") && link !== pathname ? link : null
+    await handleMarkRead(notification)
+    if (target) router.push(target)
+  }
 
   async function handleMarkRead(notification: Notification) {
     if (notification.is_read) return
@@ -118,7 +130,7 @@ export function VendorNotifications({ userId }: VendorNotificationsProps) {
       <Card>
         <CardHeader>
           <CardTitle>Notifications</CardTitle>
-          <CardDescription>Stay updated on your store activity</CardDescription>
+          <CardDescription>{description}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
           {[1, 2, 3, 4].map((i) => (
@@ -149,7 +161,7 @@ export function VendorNotifications({ userId }: VendorNotificationsProps) {
                 </Badge>
               )}
             </CardTitle>
-            <CardDescription>Stay updated on your store activity</CardDescription>
+            <CardDescription>{description}</CardDescription>
           </div>
           {unreadCount > 0 && (
             <Button variant="outline" size="sm" onClick={handleMarkAllRead}>
@@ -172,11 +184,11 @@ export function VendorNotifications({ userId }: VendorNotificationsProps) {
             {notifications.map((notification) => (
               <button
                 key={notification.id}
-                onClick={() => handleMarkRead(notification)}
-                disabled={markingId === notification.id || notification.is_read}
+                onClick={() => handleSelect(notification)}
+                disabled={markingId === notification.id}
                 className={`w-full text-left flex gap-3 p-3 rounded-lg transition-colors ${
                   notification.is_read
-                    ? "opacity-60 cursor-default"
+                    ? "opacity-60 hover:bg-accent cursor-pointer"
                     : "hover:bg-accent cursor-pointer bg-accent/30"
                 }`}
               >

@@ -12,6 +12,7 @@ import { useToast } from "@/hooks/use-toast"
 import { formatNPR } from "@/lib/currency"
 import { ProductReviews } from "@/components/products/product-reviews"
 import { WishlistButton } from "@/components/ui/wishlist-button"
+import { track } from "@/lib/analytics"
 import { notifyCartChanged } from "@/lib/cart-events"
 import { ProductVariantSelector } from "@/components/products/product-variant-selector"
 import type { Product, Review } from "@/lib/types"
@@ -140,6 +141,7 @@ export function ProductDetails({ product, reviews, canReview, hasExistingReview,
       }
 
       notifyCartChanged()
+      track("add_to_cart", { currency: "NPR", value: product.price * quantity, items: [{ item_id: product.id, item_name: product.name, quantity }] })
       setAddedToCart(true)
       setTimeout(() => setAddedToCart(false), 1500)
 

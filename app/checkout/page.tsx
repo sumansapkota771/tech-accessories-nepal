@@ -1,7 +1,8 @@
-﻿import { redirect } from "next/navigation"
+import { redirect } from "next/navigation"
 import { SiteHeader as Header } from "@/components/layout/site-header"
 import { Footer } from "@/components/layout/footer"
 import { CheckoutView } from "@/components/checkout/checkout-view"
+import { ResendVerification } from "@/components/auth/resend-verification"
 import { createClient } from "@/lib/supabase/server"
 import { getAvailablePaymentProviders } from "@/lib/actions/payments"
 import { getCanonicalUrl } from "@/lib/seo/canonical"
@@ -59,6 +60,11 @@ export default async function CheckoutPage() {
   }
 
   const providers = await getAvailablePaymentProviders()
+  const { data: addresses } = await supabase
+    .from("addresses")
+    .select("*")
+    .eq("user_id", user.id)
+    .order("is_default", { ascending: false })
 
   return (
     <div className="min-h-screen flex flex-col bg-[var(--paper)] text-[var(--ink)]">
@@ -74,7 +80,17 @@ export default async function CheckoutPage() {
           </div>
 
           <div>
-            <CheckoutView user={user} items={activeCartItems} providers={providers} />
+            {user.email_confirmed_at ? (
+              <CheckoutView user={user} items={activeCartItems} providers={providers} addresses={addresses ?? []} />
+            ) : (
+              <div className="max-w-md mx-auto space-y-4 text-center">
+                <h2 className="font-display text-xl font-bold">Verify your email to check out</h2>
+                <p className="t-body text-sm text-[var(--ink-2)]">
+                  We sent a confirmation link to {user.email}. Open it, then reload this page.
+                </p>
+                <ResendVerification email={user.email} />
+              </div>
+            )}
           </div>
         </div>
       </main>

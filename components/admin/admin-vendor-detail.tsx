@@ -16,6 +16,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
+import { documentHref } from "@/lib/documents"
 import { createBrowserClient } from "@/lib/supabase/client"
 import type {
   Vendor,
@@ -95,7 +96,7 @@ export function AdminVendorDetail({ vendorId, onClose }: AdminVendorDetailProps)
   useEffect(() => {
     async function fetchVendor() {
       try {
-        const { data, error } = await supabase.from("vendors").select("*").eq("id", vendorId).single()
+        const { data, error } = await supabase.rpc("vendor_records", { p_vendor_id: vendorId }).single()
         if (error) throw error
         setVendor(data)
 
@@ -519,7 +520,7 @@ export function AdminVendorDetail({ vendorId, onClose }: AdminVendorDetailProps)
                     value={
                       vendor.pan_file_url ? (
                         <a
-                          href={vendor.pan_file_url}
+                          href={documentHref(vendor.pan_file_url)}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="text-blue-600 hover:underline"
@@ -537,7 +538,7 @@ export function AdminVendorDetail({ vendorId, onClose }: AdminVendorDetailProps)
                     value={
                       vendor.vat_file_url ? (
                         <a
-                          href={vendor.vat_file_url}
+                          href={documentHref(vendor.vat_file_url)}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="text-blue-600 hover:underline"
@@ -650,7 +651,7 @@ export function AdminVendorDetail({ vendorId, onClose }: AdminVendorDetailProps)
                           </TableCell>
                           <TableCell>
                             <a
-                              href={doc.file_url}
+                              href={documentHref(doc.file_url)}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="text-blue-600 hover:underline flex items-center gap-1"

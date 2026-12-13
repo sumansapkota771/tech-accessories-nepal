@@ -182,6 +182,7 @@ function FileUploadField({
   uploading?: boolean
 }) {
   const inputRef = useRef<HTMLInputElement>(null)
+  const { toast } = useToast()
   const hasFile = !!file || !!fileUrl
 
   function handleChange(e: React.ChangeEvent<HTMLInputElement>) {
@@ -189,11 +190,11 @@ function FileUploadField({
     if (!selected) return
 
     if (!ALLOWED_FILE_TYPES.includes(selected.type)) {
-      alert("Only PDF, JPG, and PNG files are allowed.")
+      toast({ title: "Only PDF, JPG, and PNG files are allowed.", variant: "destructive" })
       return
     }
     if (selected.size > MAX_FILE_SIZE) {
-      alert("File must be under 5 MB.")
+      toast({ title: "File must be under 5 MB.", variant: "destructive" })
       return
     }
     onFileChange(selected)
@@ -288,13 +289,15 @@ export function VendorOnboardingForm({
 
     const { error } = await supabase.storage
       .from(bucket)
-      .upload(path, file, { upsert: true })
+      .upload(path, file, { contentType: file.type })
 
     if (error) {
       console.error("Upload error:", error)
       return null
     }
 
+    // The documents bucket is private: store the path, not a public URL.
+    if (bucket === "documents") return path
     const { data } = supabase.storage.from(bucket).getPublicUrl(path)
     return data.publicUrl
   }

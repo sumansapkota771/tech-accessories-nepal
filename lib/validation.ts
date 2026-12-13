@@ -15,6 +15,12 @@ function cleanUserText(value: string): string {
 // Auth schemas
 // ============================================================
 
+const documentRef = (message: string) =>
+  z
+    .string()
+    .max(500)
+    .regex(/^([0-9a-f-]{36}\/|https:\/\/)[^\s]+$/i, message)
+
 export const loginSchema = z.object({
   email: z.string().email("Please enter a valid email address"),
   password: z.string().min(1, "Password is required"),
@@ -106,9 +112,9 @@ export const vendorApplicationSchema = z.object({
 
   // Tax / business documents
   pan_number: z.string().min(5, "PAN number is required").max(20),
-  pan_file_url: z.string().url("PAN document is required"),
+  pan_file_url: documentRef("PAN document is required"),
   vat_number: z.string().max(20).optional().nullable(),
-  vat_file_url: z.string().url().optional().nullable(),
+  vat_file_url: documentRef("Invalid VAT document").optional().nullable(),
   business_registration_number: z.string().max(50).optional().nullable(),
 
   // Delivery
@@ -210,7 +216,7 @@ export const reviewReplySchema = z.object({
 
 export const sellerDocumentSchema = z.object({
   document_type: z.enum(["pan", "vat", "business_registration", "other"]),
-  file_url: z.string().url("File URL is required"),
+  file_url: documentRef("File is required"),
   original_filename: z.string().max(255).optional(),
   file_size_bytes: z.number().int().positive().max(5 * 1024 * 1024).optional(),
   mime_type: z.string().optional(),

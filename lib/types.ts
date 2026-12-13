@@ -20,7 +20,7 @@ export type ProductCondition = "new" | "refurbished" | "used"
 export type QCStatus = "pending" | "in_review" | "approved" | "rejected"
 export type ReviewReportReason = "spam" | "inappropriate" | "fake" | "offensive" | "fraud" | "irrelevant" | "personal_info" | "other"
 export type ReviewReportStatus = "pending" | "reviewed" | "resolved" | "dismissed"
-export type ReviewSortOption = "newest" | "oldest" | "highest" | "lowest" | "most_helpful"
+export type ReviewSortOption = "newest" | "oldest" | "highest" | "lowest"
 export type NotificationType = "info" | "order" | "product" | "review" | "payment" | "system"
 
 export interface Profile {
@@ -467,6 +467,7 @@ export interface Order {
   shipping_cost: number
   tax_amount: number
   discount_amount: number
+  promo_code?: string | null
   status: OrderStatus
   shipping_address: Record<string, unknown>
   payment_method: string | null
@@ -492,6 +493,8 @@ export interface Suborder {
   estimated_delivery_time: string | null
   delivery_area: string | null
   tracking_number: string | null
+  discount_amount?: number
+  delivered_at?: string | null
   created_at: string
   updated_at: string
   vendors?: Vendor
@@ -688,4 +691,64 @@ export interface BlogBlock {
   caption?: string
   product_id?: string
   style?: "info" | "warning" | "tip"
+}
+
+export interface QuoteGroup {
+  vendor_id: string | null
+  store_name: string
+  subtotal: number
+  shipping: number
+  estimated_delivery_time: string | null
+}
+
+export interface Quote {
+  groups: QuoteGroup[]
+  subtotal: number
+  shipping: number
+  discount: number
+  tax: number
+  total: number
+  promo_error: string | null
+  promo_code: string | null
+}
+
+export interface ReturnRequest {
+  id: string
+  order_id: string
+  suborder_id: string | null
+  user_id: string | null
+  kind: "return" | "cancellation"
+  reason: string
+  details: string | null
+  status: "pending" | "approved" | "rejected" | "refunded"
+  refund_amount: number
+  refund_reference: string | null
+  admin_notes: string | null
+  created_at: string
+}
+
+export interface Address {
+  id: string
+  user_id: string
+  label: string
+  full_name: string
+  phone: string
+  address: string
+  city: string
+  postal_code: string | null
+  is_default: boolean
+}
+
+export interface PromoCode {
+  id: string
+  code: string
+  discount_type: "percentage" | "fixed"
+  discount_value: number
+  min_order_amount: number | null
+  max_uses: number | null
+  used_count: number
+  vendor_id: string | null
+  expires_at: string | null
+  is_active: boolean
+  created_at: string
 }

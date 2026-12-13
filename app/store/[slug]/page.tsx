@@ -43,7 +43,7 @@ export default async function StorePage({ params }: StorePageProps) {
 
   const { data: vendor, error: vendorError } = await supabase
     .from("vendors")
-    .select("*")
+    .select("id, store_name, description, logo_url, banner_url, phone, address")
     .eq("slug", slug)
     .eq("status", "approved")
     .single()

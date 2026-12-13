@@ -5,14 +5,14 @@ import Image from "next/image"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Eye, RotateCcw, X, Download } from "lucide-react"
-import { cancelOrder } from "@/lib/actions/orders"
+import { cancelOrder, reorderOrder } from "@/lib/actions/orders"
+import { notifyCartChanged } from "@/lib/cart-events"
 import { getStatusColor, formatStatus } from "@/lib/order-utils"
 import type { Order, OrderItem } from "@/lib/types"
 import { formatNPR } from "@/lib/currency"
 import { useToast } from "@/hooks/use-toast"
 import { useState } from "react"
 import { useRouter } from "next/navigation"
-import { createBrowserClient } from "@/lib/supabase/client"
 
 interface OrdersListProps {
   orders: (Order & {
@@ -35,7 +35,6 @@ interface OrdersListProps {
 
 export function OrdersList({ orders }: OrdersListProps) {
   const [isLoading, setIsLoading] = useState<string | null>(null)
-  const supabase = createBrowserClient()
   const { toast } = useToast()
   const router = useRouter()
 
@@ -46,23 +45,19 @@ export function OrdersList({ orders }: OrdersListProps) {
   }) => {
     setIsLoading(order.id)
     try {
-      const cartItems = order.order_items.map((item) => ({
-        user_id: order.user_id,
-        product_id: item.product_id,
-        quantity: item.quantity,
-      }))
+      const result = await reorderOrder(order.id)
+      if (!result.success) throw new Error(result.error)
 
-      const { error } = await supabase
-        .from("cart_items")
-        .upsert(cartItems, { onConflict: "user_id,product_id" })
-
-      if (error) throw error
-
-      toast({ title: "Items added to cart", description: "All items from this order have been added to your cart." })
+      notifyCartChanged()
+      toast({ title: "Items added to cart", description: "Items from this order are in your cart." })
       router.push("/cart")
     } catch (error) {
       console.error("Error reordering:", error)
-      toast({ title: "Error", description: "Failed to add items to cart.", variant: "destructive" })
+      toast({
+        title: "Error",
+        description: error instanceof Error ? error.message : "Failed to add items to cart.",
+        variant: "destructive",
+      })
     } finally {
       setIsLoading(null)
     }

@@ -7,6 +7,27 @@
 
 ---
 
+## 0. Run of 2026-12-13
+
+The sections after this one record the run of 2026-09-02, which used a mock data source that has
+since been removed.
+
+| Check | How | Result |
+|---|---|---|
+| Migrations | All four applied to an empty in-memory Postgres (PGlite, with a Supabase stub), then re-run | Pass |
+| Database rules | `tests/database.test.mjs`, 20 cases: pricing, promos, orders, stock, cancellation, returns, payouts, permissions, deletion | 20/20 pass |
+| Queries match the schema | `tests/contract.test.mjs`: every `.from()` and `.rpc()` call with a literal name checked for tables, columns, joins, parameters and execute rights | Pass, after fixing 5 bugs it found |
+| Types | `tsc --noEmit` | Pass |
+| Production build | `next build` with placeholder settings | Pass |
+| HTTP smoke test | `next start`, no backend: public pages, sign-in redirects, unauthenticated API calls | Pass |
+
+**Not tested:** any signed-in flow in a browser, real Supabase (auth, storage, realtime), the
+eSewa and Khalti sandboxes, email delivery, GA4, mobile layouts. The live database was neither
+read nor changed. TC-M1 to TC-M9 in section 5 are still pending; also walk through returns, promo
+codes, saved addresses, notifications, data export, account deletion and seller document upload.
+
+---
+
 ## 1. Summary
 
 | Area | Cases | Pass | Fail | Notes |

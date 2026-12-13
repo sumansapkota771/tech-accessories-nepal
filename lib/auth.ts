@@ -84,11 +84,7 @@ export async function hasRole(role: UserRole): Promise<boolean> {
  */
 export async function getVendorForUser(userId: string) {
   const supabase = await createServerClient()
-  const { data } = await supabase
-    .from("vendors")
-    .select("*")
-    .eq("user_id", userId)
-    .single()
+  const { data } = await supabase.rpc("vendor_records", { p_user_id: userId }).maybeSingle()
   return data
 }
 

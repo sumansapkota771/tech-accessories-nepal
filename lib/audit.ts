@@ -35,6 +35,8 @@ export type AuditAction =
   | "financial.refund"
   | "admin.bootstrap"
   | "admin.role_changed"
+  | "promo.created"
+  | "promo.updated"
 
 export type AuditEntityType =
   | "vendor"
@@ -51,6 +53,7 @@ export type AuditEntityType =
   | "promotion"
   | "wallet"
   | "financial_ledger"
+  | "promo_code"
 
 interface AuditLogParams {
   action: AuditAction

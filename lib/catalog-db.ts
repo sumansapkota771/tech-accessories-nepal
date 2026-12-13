@@ -594,8 +594,9 @@ export async function searchProducts(params: ProductFilterParams): Promise<{
       : query.in("category_id", params.categoryIds)
   }
 
-  if (params.search) {
-    const term = params.search.trim()
+  // These characters are syntax inside a PostgREST or() filter.
+  const term = params.search?.replace(/[,()"\\%*]/g, " ").trim().slice(0, 100)
+  if (term) {
     query = query.or(`name.ilike.%${term}%,brand.ilike.%${term}%,sku.ilike.%${term}%`)
   }
   if (params.minPrice != null) query = query.gte("price", params.minPrice)
@@ -644,7 +645,7 @@ export async function getProductReviews(productId: string): Promise<(Review & { 
   const supabase = await createClient()
   const { data } = await supabase
     .from("reviews")
-    .select("*, profiles ( * ), review_replies ( id )")
+    .select("*, profiles ( full_name ), review_replies ( id )")
     .eq("product_id", productId)
     .eq("is_hidden", false)
     .order("created_at", { ascending: false })

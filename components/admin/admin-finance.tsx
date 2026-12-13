@@ -80,7 +80,7 @@ export function AdminFinance() {
           .order("created_at", { ascending: false })
           .limit(100),
         supabase
-          .from("vendors")
+          .rpc("vendor_records")
           .select("*, seller_wallets(balance, total_earned, total_withdrawn)")
           .eq("status", "approved")
           .order("store_name"),

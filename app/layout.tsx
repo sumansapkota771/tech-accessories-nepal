@@ -13,6 +13,7 @@ import { SkipToContent } from "@/components/layout/skip-to-content"
 import { RevealObserver } from "@/components/ui/reveal-observer"
 import { MobileBottomNav } from "@/components/layout/mobile-bottom-nav"
 import { SITE_URL } from "@/lib/site-config"
+import { AnalyticsConsent } from "@/components/analytics/consent"
 
 // We import the CSS ourselves above, so stop the library from injecting its
 // own <style> tag at runtime (that both duplicates it and causes a flash of
@@ -28,6 +29,7 @@ const outfit = Outfit({
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
+  manifest: "/manifest.webmanifest",
   title: {
     default: "Tech Accessories Nepal - Premium Tech Accessories Store",
     template: "%s | Tech Accessories Nepal",
@@ -91,6 +93,7 @@ export default function RootLayout({
           <MobileBottomNav />
           <RevealObserver />
           <Toaster />
+          <AnalyticsConsent />
         </ThemeProvider>
         <Analytics />
       </body>

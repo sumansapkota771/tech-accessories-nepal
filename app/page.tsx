@@ -3,6 +3,7 @@ import { Footer } from "@/components/layout/footer"
 import { HomepageSections } from "@/components/homepage/homepage-sections"
 import { getHomepageData } from "@/lib/catalog"
 import { getCanonicalUrl } from "@/lib/seo/canonical"
+import { getOrganizationSchema, getWebSiteSchema, JsonLdScript } from "@/lib/seo/structured-data"
 import type { Metadata } from "next"
 
 export const metadata: Metadata = {
@@ -28,6 +29,8 @@ export default async function HomePage() {
     <div className="min-h-screen flex flex-col bg-[var(--paper)] text-[var(--ink)]">
       <Header />
       <main className="flex-1" id="main-content">
+        <JsonLdScript data={getOrganizationSchema()} />
+        <JsonLdScript data={getWebSiteSchema()} />
         <HomepageSections sections={sections} />
       </main>
       <Footer />

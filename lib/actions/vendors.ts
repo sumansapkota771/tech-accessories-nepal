@@ -130,21 +130,12 @@ export async function submitVendorApplication(formData: {
       console.error("Error updating profile role:", profileError)
     }
 
-    const { data: adminProfiles } = await supabase
-      .from("profiles")
-      .select("id")
-      .eq("role", "admin")
-
-    if (adminProfiles && adminProfiles.length > 0) {
-      const notifications = adminProfiles.map((admin) => ({
-        user_id: admin.id,
-        title: "New seller application",
-        message: `${formData.store_name} has applied to sell on the marketplace.`,
-        type: "system" as const,
-        link: "/admin",
-      }))
-      await supabase.from("notifications").insert(notifications)
-    }
+    await supabase.rpc("notify_admins", {
+      p_title: "New seller application",
+      p_message: `${formData.store_name} has applied to sell on the marketplace.`,
+      p_type: "system",
+      p_link: "/admin",
+    })
 
     return { success: true }
   } catch (error) {
@@ -265,9 +256,8 @@ export async function updateVendorCommission(
   const supabase = await createServerClient()
 
   const { data: currentVendor } = await supabase
-    .from("vendors")
+    .rpc("vendor_records", { p_vendor_id: vendorId })
     .select("commission_rate, store_name")
-    .eq("id", vendorId)
     .single()
 
   const { error } = await supabase
@@ -392,10 +382,6 @@ export async function uploadSellerDocument(formData: {
       }
     }
 
-    await supabase
-      .from("seller_verifications")
-      .upsert({ vendor_id: vendor.id, overall_status: "partial" }, { onConflict: "vendor_id" })
-
     return { success: true }
   } catch (error) {
     console.error("Error uploading document:", error)
@@ -452,41 +438,6 @@ export async function reviewSellerDocument(
         store_name: (doc.vendors as Record<string, unknown>)?.store_name,
       },
     })
-
-    const vendorId = doc.vendor_id
-    const { data: allDocs } = await supabase
-      .from("seller_documents")
-      .select("document_type, status")
-      .eq("vendor_id", vendorId)
-
-    if (allDocs) {
-      const panVerified = allDocs.some((d) => d.document_type === "pan" && d.status === "approved")
-      const vatVerified = allDocs.some((d) => d.document_type === "vat" && d.status === "approved")
-      const bizVerified = allDocs.some(
-        (d) => d.document_type === "business_registration" && d.status === "approved",
-      )
-
-      let overallStatus: "unverified" | "partial" | "verified" = "unverified"
-      if (panVerified && bizVerified) {
-        overallStatus = "verified"
-      } else if (panVerified || vatVerified || bizVerified) {
-        overallStatus = "partial"
-      }
-
-      await supabase
-        .from("seller_verifications")
-        .upsert(
-          {
-            vendor_id: vendorId,
-            pan_verified: panVerified,
-            vat_verified: vatVerified,
-            business_verified: bizVerified,
-            overall_status: overallStatus,
-            verified_at: overallStatus === "verified" ? new Date().toISOString() : null,
-          },
-          { onConflict: "vendor_id" },
-        )
-    }
 
     const vendorUserId = (doc.vendors as Record<string, unknown>)?.user_id as string | undefined
     if (vendorUserId) {

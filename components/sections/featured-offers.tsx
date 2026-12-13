@@ -67,7 +67,7 @@ export async function FeaturedOffers() {
       if (linkedIds.length > 0) {
         const { data: products } = await supabase
           .from("products")
-          .select("id, name, price, original_price, image_url, badge, is_active, is_deleted")
+          .select("id, name, price, original_price, image_url, is_active, is_deleted")
           .in("id", linkedIds)
         if (products) {
           const byId = new Map(products.map((p) => [p.id, p]))
@@ -79,7 +79,7 @@ export async function FeaturedOffers() {
               ...s,
               title: s.title || p.name,
               subtitle: s.subtitle || "Genuine product with fast delivery across Nepal",
-              badge: s.badge || p.badge || "Product",
+              badge: s.badge || "Product",
               image_url: s.image_url || p.image_url || undefined,
               price: p.price ?? undefined,
               original_price: p.original_price ?? undefined,

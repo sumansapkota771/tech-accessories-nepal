@@ -37,7 +37,7 @@ interface ReviewWithReplies {
   created_at: string
   updated_at: string
   products: { name: string } | null
-  profiles: { full_name: string | null; email: string } | null
+  profiles: { full_name: string | null } | null
   review_replies: ReviewReply[]
 }
 
@@ -73,7 +73,7 @@ export function VendorReviews({ vendorId }: VendorReviewsProps) {
 
       const { data: reviewsData, error: reviewsError } = await supabase
         .from("reviews")
-        .select("*, profiles!reviews_user_id_fkey(full_name, email), review_replies(*)")
+        .select("*, profiles!reviews_user_id_profiles_fkey(full_name), review_replies(*)")
         .in("product_id", productIds)
         .order("created_at", { ascending: false })
 
@@ -85,7 +85,7 @@ export function VendorReviews({ vendorId }: VendorReviewsProps) {
         (
           r: Record<string, unknown> & {
             product_id: string
-            profiles?: { full_name: string | null; email: string } | null
+            profiles?: { full_name: string | null } | null
             review_replies?: ReviewReply[]
           },
         ) => {
@@ -294,12 +294,12 @@ export function VendorReviews({ vendorId }: VendorReviewsProps) {
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-center gap-3 min-w-0">
                         <div className="h-8 w-8 rounded-full bg-muted flex items-center justify-center text-xs font-medium shrink-0">
-                          {(review.profiles?.full_name || review.profiles?.email || "?")[0]?.toUpperCase()}
+                          {(review.profiles?.full_name || "?")[0]?.toUpperCase()}
                         </div>
                         <div className="min-w-0">
                           <div className="flex items-center gap-2">
                             <p className="text-sm font-medium truncate">
-                              {review.profiles?.full_name || review.profiles?.email || "Anonymous"}
+                              {review.profiles?.full_name || "Anonymous"}
                             </p>
                             <CheckCircle className="h-3.5 w-3.5 text-green-600 shrink-0" />
                             <span className="text-[11px] text-green-600">Verified</span>

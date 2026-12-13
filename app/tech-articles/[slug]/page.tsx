@@ -48,11 +48,7 @@ export default async function TechArticlePage({ params }: TechArticleProps) {
 
   try {
     const supabase = await createClient()
-    try {
-      await supabase.rpc("increment_blog_views" as never, { post_id: post.id } as never)
-    } catch {
-      await supabase.from("blog_posts").update({ view_count: (post.view_count || 0) + 1 }).eq("id", post.id)
-    }
+    await supabase.rpc("increment_blog_views", { p_post_id: post.id })
   } catch {
     // non-fatal
   }

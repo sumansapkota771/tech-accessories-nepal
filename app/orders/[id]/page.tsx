@@ -43,6 +43,8 @@ export default async function OrderPage({ params, searchParams }: OrderPageProps
         status,
         subtotal,
         delivery_charge,
+        delivered_at,
+        updated_at,
         estimated_delivery_time,
         tracking_number,
         vendors (
@@ -81,6 +83,7 @@ export default async function OrderPage({ params, searchParams }: OrderPageProps
   }
 
   const threads = await getOrderThreads(id)
+  const { data: returns } = await supabase.from("return_requests").select("*").eq("order_id", id)
 
   return (
     <div className="min-h-screen flex flex-col bg-[var(--paper)]">
@@ -88,10 +91,17 @@ export default async function OrderPage({ params, searchParams }: OrderPageProps
       <main className="flex-1">
         {payment ? (
           <TransactionBanner
-            outcome={payment === "success" ? "success" : payment === "failed" ? "failed" : null}
+            outcome={
+              // The query string is only a hint; "success" needs the order to say so too.
+              payment === "success" && order.payment_status === "paid"
+                ? "success"
+                : payment === "failed" || payment === "review"
+                  ? payment
+                  : null
+            }
           />
         ) : null}
-        <OrderDetails order={order} viewerRole={role} chatThreads={threads} />
+        <OrderDetails order={order} viewerRole={role} chatThreads={threads} returns={returns ?? []} />
       </main>
       <Footer />
     </div>

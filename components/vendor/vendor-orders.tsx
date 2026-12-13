@@ -12,7 +12,7 @@ import { OrderStatusStepper } from "@/components/orders/order-status-stepper"
 import { OrderChat } from "@/components/orders/order-chat"
 import { advanceSuborderStatus } from "@/lib/actions/orders"
 import { getValidSuborderTransitions } from "@/lib/order-transitions"
-import { getStatusColor, formatStatus } from "@/lib/order-utils"
+import { getStatusColor, formatStatus, withVariants } from "@/lib/order-utils"
 import { createBrowserClient } from "@/lib/supabase/client"
 import { formatNPR } from "@/lib/currency"
 import { useToast } from "@/hooks/use-toast"
@@ -31,6 +31,7 @@ interface SuborderRow {
   subtotal: number
   commission_amount: number
   delivery_charge: number
+  discount_amount: number
   estimated_delivery_time: string | null
   tracking_number: string | null
   created_at: string
@@ -38,11 +39,14 @@ interface SuborderRow {
     id: string
     created_at: string
     shipping_address: Record<string, unknown>
+    payment_method: string | null
+    payment_status: string
   } | null
   order_items: {
     id: string
     quantity: number
     price: number
+    variant_selections: Record<string, string> | null
     products: { id: string; name: string; image_url: string | null } | null
   }[]
 }
@@ -53,6 +57,7 @@ const STATUS_TABS = [
   { value: "ready", label: "Ready", statuses: ["ready_for_delivery"] as SuborderStatus[], icon: Truck },
   { value: "transit", label: "In Transit", statuses: ["out_for_delivery"] as SuborderStatus[], icon: Truck },
   { value: "delivered", label: "Delivered", statuses: ["delivered"] as SuborderStatus[], icon: CheckCircle2 },
+  { value: "returns", label: "Returns", statuses: ["returned", "refunded"] as SuborderStatus[], icon: AlertCircle },
   { value: "cancelled", label: "Cancelled", statuses: ["cancelled"] as SuborderStatus[], icon: AlertCircle },
 ]
 
@@ -75,10 +80,10 @@ export function VendorOrders({ vendorId }: VendorOrdersProps) {
       const { data, error } = await supabase
         .from("suborders")
         .select(
-          `id, order_id, status, subtotal, commission_amount, delivery_charge, estimated_delivery_time,
+          `id, order_id, status, subtotal, commission_amount, delivery_charge, discount_amount, estimated_delivery_time,
            tracking_number, created_at,
-           orders ( id, created_at, shipping_address ),
-           order_items ( id, quantity, price, products ( id, name, image_url ) )`,
+           orders ( id, created_at, shipping_address, payment_method, payment_status ),
+           order_items ( id, quantity, price, variant_selections, products ( id, name, image_url ) )`,
         )
         .eq("vendor_id", vendorId)
         .order("created_at", { ascending: false })
@@ -93,8 +98,14 @@ export function VendorOrders({ vendorId }: VendorOrdersProps) {
     }
   }
 
+  // Returns and refunds are decided by the platform, not the seller.
+  const sellerTransitions = (suborder: SuborderRow) =>
+    getValidSuborderTransitions(suborder.status).filter(
+      (t) => t.status !== "cancelled" && t.status !== "returned" && t.status !== "refunded",
+    )
+
   async function advanceStatus(suborder: SuborderRow) {
-    const transitions = getValidSuborderTransitions(suborder.status)
+    const transitions = sellerTransitions(suborder)
     if (transitions.length === 0) return
 
     const next = transitions[0]
@@ -188,7 +199,7 @@ export function VendorOrders({ vendorId }: VendorOrdersProps) {
       </CardHeader>
       <CardContent>
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="flex w-full gap-1 overflow-x-auto sm:grid sm:grid-cols-6" style={{ scrollbarWidth: "none" }}>
+          <TabsList className="flex w-full gap-1 overflow-x-auto sm:grid sm:grid-cols-7" style={{ scrollbarWidth: "none" }}>
             {STATUS_TABS.map((tab) => {
               const count = getTabCount(tab.statuses)
               return (
@@ -210,7 +221,10 @@ export function VendorOrders({ vendorId }: VendorOrdersProps) {
                 .filter((s) => tab.statuses.includes(s.status))
                 .map((suborder) => {
                   const shipping = suborder.orders?.shipping_address as Record<string, unknown>
-                  const transitions = getValidSuborderTransitions(suborder.status)
+                  const unpaid =
+                    (suborder.orders?.payment_method === "esewa" || suborder.orders?.payment_method === "khalti") &&
+                    (suborder.orders.payment_status === "pending" || suborder.orders.payment_status === "failed")
+                  const transitions = unpaid ? [] : sellerTransitions(suborder)
                   const canCancel = suborder.status === "pending" || suborder.status === "accepted" || suborder.status === "processing"
 
                   return (
@@ -230,6 +244,12 @@ export function VendorOrders({ vendorId }: VendorOrdersProps) {
 
                         <OrderStatusStepper status={suborder.status} isSuborder />
 
+                        {unpaid && suborder.status !== "cancelled" && (
+                          <p className="text-xs rounded-sm border border-[var(--rule)] p-2.5">
+                            Waiting for the buyer's online payment. Don't ship yet.
+                          </p>
+                        )}
+
                         <div className="space-y-2">
                           {suborder.order_items.map((item) => (
                             <div key={item.id} className="flex items-center gap-3 text-sm">
@@ -242,7 +262,9 @@ export function VendorOrders({ vendorId }: VendorOrdersProps) {
                                   className="object-cover"
                                 />
                               </div>
-                              <span className="flex-1 min-w-0 truncate">{item.products?.name}</span>
+                              <span className="flex-1 min-w-0 truncate">
+                                {withVariants(item.products?.name || "Product", item.variant_selections)}
+                              </span>
                               <span className="text-muted-foreground shrink-0">
                                 {item.quantity} x {formatNPR(item.price)}
                               </span>
@@ -252,14 +274,23 @@ export function VendorOrders({ vendorId }: VendorOrdersProps) {
 
                         <div className="flex flex-wrap items-center justify-between gap-2 text-sm border-t pt-2">
                           <span className="text-muted-foreground">
-                            Ship to: {(shipping?.full_name as string) || ""}, {(shipping?.city as string) || ""}
+                            Ship to: {[shipping?.full_name, shipping?.phone, shipping?.address, shipping?.city]
+                              .filter(Boolean)
+                              .join(", ")}
                           </span>
                           <div className="text-right">
                             <span className="font-medium">
                               Subtotal: {formatNPR(suborder.subtotal)}
                             </span>
                             <span className="text-muted-foreground ml-2">
-                              (You receive: {formatNPR(suborder.subtotal - suborder.commission_amount)})
+                              (You receive:{" "}
+                              {formatNPR(
+                                suborder.subtotal -
+                                  (suborder.discount_amount || 0) -
+                                  suborder.commission_amount +
+                                  suborder.delivery_charge,
+                              )}
+                              )
                             </span>
                           </div>
                         </div>

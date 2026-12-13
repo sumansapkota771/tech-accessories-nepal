@@ -1,8 +1,8 @@
 import { notFound, redirect } from "next/navigation"
 import type { Metadata } from "next"
 import { createClient } from "@/lib/supabase/server"
-import { createServiceClient } from "@/lib/supabase/service"
 import { Receipt } from "@/components/orders/receipt"
+import { withVariants } from "@/lib/order-utils"
 
 export const metadata: Metadata = { title: "Suborder Receipt", robots: { index: false, follow: false } }
 
@@ -26,30 +26,20 @@ export default async function VendorReceiptPage({ params }: PageProps) {
 
   const { data: myVendor } = await supabase.from("vendors").select("id").eq("user_id", user.id).maybeSingle()
 
-  // Fetch the full record. Prefer a service client because a vendor cannot read
-  // the parent order row under RLS; fall back to the user client if the service
-  // key is not configured.
-  const selectShape = `
-    *,
-    vendors ( store_name, user_id ),
-    orders ( id, created_at, shipping_address, payment_method, payment_status, delivery_method ),
-    order_items ( quantity, price, products ( name ) )
-  `
-  let db = supabase
-  try {
-    db = (await createServiceClient()) as unknown as typeof supabase
-  } catch {
-    // service key not set — user client will still work for admins
-  }
-  const { data: suborder } = await db
+  const { data: suborder } = await supabase
     .from("suborders")
-    .select(selectShape)
+    .select(`
+      *,
+      vendors ( store_name ),
+      orders ( id, created_at, shipping_address, payment_method, payment_status, delivery_method ),
+      order_items ( quantity, price, variant_selections, products ( name ) )
+    `)
     .eq("id", suborderId)
     .maybeSingle()
 
   if (!suborder || !suborder.orders) notFound()
 
-  const vendor = suborder.vendors as { store_name: string; user_id: string | null } | null
+  const vendor = suborder.vendors as { store_name: string } | null
   const isOwner = myVendor?.id === suborder.vendor_id
   if (!isOwner && !isAdmin) notFound()
 
@@ -62,10 +52,18 @@ export default async function VendorReceiptPage({ params }: PageProps) {
     delivery_method: string | null
   }
   const address = order.shipping_address || {}
-  const items = (suborder.order_items || []) as { quantity: number; price: number; products: { name: string } | null }[]
+  const items = (suborder.order_items || []) as {
+    quantity: number
+    price: number
+    variant_selections: Record<string, string> | null
+    products: { name: string } | null
+  }[]
 
-  const netEarnings =
-    Number(suborder.subtotal) - Number(suborder.commission_amount) + Number(suborder.delivery_charge)
+  // A discount only appears here when it came from this seller's own promo code.
+  const discount = Number(suborder.discount_amount || 0)
+  const gross = Number(suborder.subtotal) - discount + Number(suborder.delivery_charge)
+  const netEarnings = gross - Number(suborder.commission_amount)
+  const discountLine = discount > 0 ? [{ label: "Your promo discount", value: -discount }] : []
 
   return (
     <main className="min-h-screen bg-[#f4f4f5] py-8 print:bg-white print:py-0">
@@ -91,7 +89,7 @@ export default async function VendorReceiptPage({ params }: PageProps) {
             status: suborder.status,
             trackingNumber: suborder.tracking_number,
             items: items.map((it) => ({
-              name: it.products?.name || "Item",
+              name: withVariants(it.products?.name || "Item", it.variant_selections),
               quantity: it.quantity,
               price: it.price,
             })),
@@ -99,11 +97,13 @@ export default async function VendorReceiptPage({ params }: PageProps) {
         ]}
         totals={[
           { label: "Items subtotal", value: Number(suborder.subtotal) },
+          ...discountLine,
           { label: "Delivery charge", value: Number(suborder.delivery_charge) },
-          { label: "Gross", value: Number(suborder.subtotal) + Number(suborder.delivery_charge), strong: true },
+          { label: "Gross", value: gross, strong: true },
         ]}
         payout={[
           { label: "Items subtotal", value: Number(suborder.subtotal) },
+          ...discountLine,
           {
             label: `Platform commission (${Number(suborder.commission_rate)}%)`,
             value: -Number(suborder.commission_amount),

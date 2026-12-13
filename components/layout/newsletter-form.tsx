@@ -4,6 +4,7 @@ import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { useToast } from "@/hooks/use-toast"
+import { createClient } from "@/lib/supabase/client"
 
 export function NewsletterForm() {
   const [email, setEmail] = useState("")
@@ -16,27 +17,16 @@ export function NewsletterForm() {
 
     setIsLoading(true)
     try {
-      const existing = JSON.parse(localStorage.getItem("newsletter_emails") || "[]")
-      if (!existing.includes(email)) {
-        existing.push(email)
-        localStorage.setItem("newsletter_emails", JSON.stringify(existing))
-      }
-      toast({
-        title: "Subscribed!",
-        description: "Thank you for subscribing to our newsletter.",
-      })
+      const { error } = await createClient().rpc("subscribe_newsletter", { p_email: email })
+      if (error) throw error
+      toast({ title: "Subscribed!", description: "Thank you for subscribing to our newsletter." })
       setEmail("")
     } catch {
-      toast({
-        title: "Subscribed!",
-        description: "Thank you for subscribing to our newsletter.",
-      })
-      setEmail("")
+      toast({ title: "Not subscribed", description: "Check the address and try again.", variant: "destructive" })
     } finally {
       setIsLoading(false)
     }
   }
-
   return (
     <form onSubmit={handleSubmit} className="flex gap-2">
       <Input

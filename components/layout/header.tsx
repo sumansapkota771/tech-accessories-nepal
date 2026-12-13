@@ -14,7 +14,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet"
-import { Search, ShoppingBag, User, Menu, Heart, ChevronDown, ArrowRight } from "lucide-react"
+import { Search, ShoppingBag, User, Menu, Heart, ChevronDown, ArrowRight, Bell } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { createClient } from "@/lib/supabase/client"
 import { CartDrawer } from "@/components/layout/cart-drawer"
@@ -191,6 +191,7 @@ export function Header({
   const [user, setUser] = useState<SupabaseUser | null>(null)
   const [cartCount, setCartCount] = useState(0)
   const [wishlistCount, setWishlistCount] = useState(0)
+  const [unreadCount, setUnreadCount] = useState(0)
   const [role, setRole] = useState<string | null>(null)
   const [query, setQuery] = useState("")
   const [menuOpen, setMenuOpen] = useState(false)
@@ -205,10 +206,16 @@ export function Header({
 
   const refreshCounts = useCallback(
     async (userId: string) => {
-      const [{ data: cart }, { count: wishes }] = await Promise.all([
+      const [{ data: cart }, { count: wishes }, { count: unread }] = await Promise.all([
         supabase.from("cart_items").select("quantity").eq("user_id", userId),
         supabase.from("wishlists").select("*", { count: "exact", head: true }).eq("user_id", userId),
+        supabase
+          .from("notifications")
+          .select("id", { count: "exact", head: true })
+          .eq("user_id", userId)
+          .eq("is_read", false),
       ])
+      setUnreadCount(unread || 0)
       setCartCount(
         (cart || []).reduce((sum: number, item: { quantity: number }) => sum + item.quantity, 0),
       )
@@ -248,6 +255,7 @@ export function Header({
       } else {
         setCartCount(0)
         setWishlistCount(0)
+        setUnreadCount(0)
         setRole(null)
       }
     })
@@ -291,6 +299,11 @@ export function Header({
     setSearchOpen(false)
     setActiveMenu(null)
   }, [pathname])
+
+  // Keep the badges current as the buyer moves around.
+  useEffect(() => {
+    if (user) refreshCounts(user.id)
+  }, [pathname, user, refreshCounts])
 
   // Outside click + Escape close the desktop mega menu.
   useEffect(() => {
@@ -425,6 +438,19 @@ export function Header({
               >
                 <Search className="h-5 w-5" strokeWidth={1.25} />
               </button>
+
+              {user && (
+                <Link
+                  href="/account/notifications"
+                  aria-label={`Notifications${unreadCount > 0 ? `, ${unreadCount} unread` : ""}`}
+                  className="h-9 w-9 sm:h-10 sm:w-10 flex items-center justify-center text-[var(--ink-2)] hover:text-[var(--ink)] transition-colors relative"
+                >
+                  <Bell className="h-5 w-5" strokeWidth={1.25} />
+                  {unreadCount > 0 && (
+                    <span className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-[var(--brand-green)]" />
+                  )}
+                </Link>
+              )}
 
               <Link
                 href={user ? "/account/wishlist" : "/auth/login"}

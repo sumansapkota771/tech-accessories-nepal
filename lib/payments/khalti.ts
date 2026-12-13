@@ -1,70 +1,52 @@
-// Khalti ePayment integration.
-// https://docs.khalti.com
+// Khalti ePayment.  https://docs.khalti.com/khalti-epayment/
 //
-// Flow:
-//  1. Server initiates a payment via the Khalti API, receiving a pidx and
-//     payment_url to which the buyer is redirected.
-//  2. Buyer is redirected back with a pidx in the query string.
-//  3. Server verifies the payment via the Khalti lookup API (server-to-server)
-//     before marking the order paid. The client is never trusted.
+// 1. We initiate server-side, get a pidx + payment_url, and redirect the buyer.
+// 2. Khalti redirects back with the pidx.
+// 3. We confirm with the lookup API. Only "Completed" means paid.
 
 export function getKhaltiConfig() {
   const secretKey = process.env.KHALTI_SECRET_KEY
-  const enabled = Boolean(secretKey)
+  const live = process.env.KHALTI_LIVE === "true"
 
   return {
-    enabled,
+    enabled: Boolean(secretKey),
     secretKey: secretKey || "",
+    baseUrl: live ? "https://khalti.com/api/v2" : "https://dev.khalti.com/api/v2",
+    live,
   }
 }
 
-const KHALTI_INITIATE_URL = "https://a.khalti.com/api/v2/epayment/initiate/"
-const KHALTI_LOOKUP_URL = "https://a.khalti.com/api/v2/epayment/lookup/"
-
-export interface KhaltiInitiateResult {
-  success: boolean
-  pidx?: string
-  paymentUrl?: string
-  error?: string
+async function call<T>(path: string, body: unknown): Promise<{ ok: boolean; data: T }> {
+  const { baseUrl, secretKey } = getKhaltiConfig()
+  const res = await fetch(`${baseUrl}${path}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Key ${secretKey}` },
+    body: JSON.stringify(body),
+    cache: "no-store",
+  })
+  return { ok: res.ok, data: (await res.json()) as T }
 }
 
-/**
- * Server-side payment initiation.
- */
 export async function initiateKhalti(opts: {
-  amount: number // in NPR (will be converted to paisa by the API)
+  amount: number // NPR
   orderId: string
-  notes?: string
   returnUrl: string
   websiteUrl: string
-  productName?: string
-}): Promise<KhaltiInitiateResult> {
-  const { secretKey, enabled } = getKhaltiConfig()
-  if (!enabled) return { success: false, error: "Khalti is not configured" }
-
-  // Khalti expects amounts in paisa.
-  const amountPaisa = Math.round(opts.amount * 100)
+}): Promise<{ success: boolean; pidx?: string; paymentUrl?: string; error?: string }> {
+  if (!getKhaltiConfig().enabled) return { success: false, error: "Khalti is not configured" }
 
   try {
-    const res = await fetch(KHALTI_INITIATE_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Key ${secretKey}`,
-      },
-      body: JSON.stringify({
+    const { ok, data } = await call<{ pidx?: string; payment_url?: string; detail?: string; error_key?: string }>(
+      "/epayment/initiate/",
+      {
         return_url: opts.returnUrl,
         website_url: opts.websiteUrl,
-        amount: amountPaisa,
+        amount: Math.round(opts.amount * 100), // paisa
         purchase_order_id: opts.orderId,
-        purchase_order_name: opts.productName || "Tech Accessories Nepal order",
-        customer_info: { name: "", email: "", phone: "" },
-      }),
-      cache: "no-store",
-    })
-
-    const data = (await res.json()) as { pidx?: string; payment_url?: string; error_key?: string; detail?: string }
-    if (!res.ok || !data.pidx) {
+        purchase_order_name: "Tech Accessories Nepal order",
+      },
+    )
+    if (!ok || !data.pidx || !data.payment_url) {
       return { success: false, error: data.detail || data.error_key || "Khalti initiation failed" }
     }
     return { success: true, pidx: data.pidx, paymentUrl: data.payment_url }
@@ -73,50 +55,23 @@ export async function initiateKhalti(opts: {
   }
 }
 
-export interface KhaltiVerifyResult {
-  success: boolean
-  status?: string
-  transactionId?: string
-  error?: string
-}
-
-/**
- * Server-to-server verification of a payment using its pidx. This is the
- * authoritative confirmation — never trust the redirect query string alone.
- */
-export async function verifyKhalti(pidx: string): Promise<KhaltiVerifyResult> {
-  const { secretKey, enabled } = getKhaltiConfig()
-  if (!enabled) return { success: false, error: "Khalti is not configured" }
+/** `amount` (NPR) is what Khalti says was paid. */
+export async function verifyKhalti(
+  pidx: string,
+): Promise<{ success: boolean; amount: number; transactionId?: string; error?: string }> {
+  if (!getKhaltiConfig().enabled) return { success: false, amount: 0, error: "Khalti is not configured" }
 
   try {
-    const res = await fetch(KHALTI_LOOKUP_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Key ${secretKey}`,
-      },
-      body: JSON.stringify({ pidx }),
-      cache: "no-store",
-    })
-
-    const data = (await res.json()) as {
-      status?: string
-      transaction_id?: string
-      total_amount?: number
-      ref_id?: string
-      error_key?: string
-      [k: string]: unknown
-    }
-
-    if (!res.ok) return { success: false, error: data.error_key || "Khalti verification failed" }
-
-    const isComplete = data.status === "Completed" || data.status === "Paid"
+    const { ok, data } = await call<{ status?: string; total_amount?: number; transaction_id?: string | null }>(
+      "/epayment/lookup/",
+      { pidx },
+    )
     return {
-      success: isComplete,
-      status: data.status,
-      transactionId: data.transaction_id || data.ref_id || pidx,
+      success: ok && data.status === "Completed",
+      amount: Number(data.total_amount ?? 0) / 100,
+      transactionId: data.transaction_id ?? undefined,
     }
   } catch {
-    return { success: false, error: "Khalti verification request failed" }
+    return { success: false, amount: 0, error: "Khalti verification request failed" }
   }
 }

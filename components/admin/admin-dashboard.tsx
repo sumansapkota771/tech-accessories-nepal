@@ -21,6 +21,8 @@ import {
   faNewspaper,
   faSearch,
   faFilePen,
+  faRotateLeft,
+  faTicket,
 } from "@fortawesome/free-solid-svg-icons"
 
 const AdminStats = lazy(() => import("./admin-stats").then((m) => ({ default: m.AdminStats })))
@@ -31,6 +33,8 @@ const AdminCategories = lazy(() => import("./admin-categories").then((m) => ({ d
 const AdminVendors = lazy(() => import("./admin-vendors").then((m) => ({ default: m.AdminVendors })))
 const AdminStorefrontTabs = lazy(() => import("./admin-storefront").then((m) => ({ default: m.AdminStorefront })))
 const AdminOrders = lazy(() => import("./admin-orders").then((m) => ({ default: m.AdminOrders })))
+const AdminReturns = lazy(() => import("./admin-returns").then((m) => ({ default: m.AdminReturns })))
+const AdminPromos = lazy(() => import("./admin-promos").then((m) => ({ default: m.AdminPromos })))
 const AdminReviews = lazy(() => import("./admin-reviews").then((m) => ({ default: m.AdminReviews })))
 const AdminFinance = lazy(() => import("./admin-finance").then((m) => ({ default: m.AdminFinance })))
 const AdminUsers = lazy(() => import("./admin-users").then((m) => ({ default: m.AdminUsers })))
@@ -60,6 +64,8 @@ const NAV_ITEMS = [
   { value: "storefront", label: "Storefront", icon: faShop },
   { value: "vendors", label: "Vendors", icon: faStore },
   { value: "orders", label: "Orders", icon: faCartShopping },
+  { value: "returns", label: "Returns", icon: faRotateLeft },
+  { value: "promos", label: "Promo Codes", icon: faTicket },
   { value: "reviews", label: "Reviews", icon: faStar },
   { value: "finance", label: "Finance", icon: faDollarSign },
   { value: "users", label: "Users", icon: faUsers },
@@ -81,6 +87,8 @@ const TAB_META: Record<AdminTab, { title: string; subtitle: string }> = {
   storefront: { title: "Storefront", subtitle: "Manage navigation, homepage sections, brands, and maker projects" },
   vendors: { title: "Vendors", subtitle: "Approve applications and manage sellers" },
   orders: { title: "Orders", subtitle: "Track every order across all vendors" },
+  returns: { title: "Returns & Refunds", subtitle: "Decide return requests and record refunds" },
+  promos: { title: "Promo Codes", subtitle: "Create and switch off discount codes" },
   reviews: { title: "Reviews", subtitle: "Moderate customer reviews and manage reports" },
   finance: { title: "Finance", subtitle: "Platform earnings, commissions, and payouts" },
   users: { title: "Users", subtitle: "Manage buyers, vendors, and administrators" },
@@ -150,6 +158,8 @@ export function AdminDashboard() {
         {activeTab === "storefront" && <AdminStorefrontTabs />}
         {activeTab === "vendors" && <AdminVendors />}
         {activeTab === "orders" && <AdminOrders />}
+        {activeTab === "returns" && <AdminReturns />}
+        {activeTab === "promos" && <AdminPromos />}
         {activeTab === "reviews" && <AdminReviews />}
         {activeTab === "finance" && <AdminFinance />}
         {activeTab === "users" && <AdminUsers />}

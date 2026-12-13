@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
 import { VendorDashboard } from "@/components/vendor/vendor-dashboard"
+import type { Vendor } from "@/lib/types"
 
 export default async function VendorPage() {
   const supabase = await createClient()
@@ -13,7 +14,7 @@ export default async function VendorPage() {
     redirect("/auth/login?redirect=/vendor")
   }
 
-  const { data: vendor } = await supabase.from("vendors").select("*").eq("user_id", user.id).maybeSingle()
+  const { data: vendor } = await supabase.rpc("vendor_records", { p_user_id: user.id }).maybeSingle<Vendor>()
 
   if (!vendor || vendor.status !== "approved") {
     redirect("/vendor/onboarding")
