@@ -17,6 +17,7 @@ import {
 import { uploadSellerDocument } from "@/lib/actions/vendors"
 import { useToast } from "@/hooks/use-toast"
 import type { SellerDocument } from "@/lib/types"
+import { documentHref } from "@/lib/documents"
 import {
   FileText,
   Upload,
@@ -123,20 +124,16 @@ export function VendorDocuments({ vendorId }: VendorDocumentsProps) {
 
       const { error: uploadError } = await supabase.storage
         .from("documents")
-        .upload(filePath, file, { upsert: true, contentType: file.type })
+        .upload(filePath, file, { contentType: file.type })
 
       if (uploadError) {
         console.error("Storage upload error:", JSON.stringify(uploadError))
         throw new Error(`Storage error: ${uploadError.message}`)
       }
 
-      const { data: urlData } = supabase.storage
-        .from("documents")
-        .getPublicUrl(filePath)
-
       const result = await uploadSellerDocument({
         document_type: docType,
-        file_url: urlData.publicUrl,
+        file_url: filePath,
         original_filename: file.name,
         file_size_bytes: file.size,
         mime_type: file.type,
@@ -223,7 +220,7 @@ export function VendorDocuments({ vendorId }: VendorDocumentsProps) {
                 <div className="flex items-center gap-2 shrink-0">
                   {existing?.file_url && (
                     <Button asChild variant="ghost" size="sm">
-                      <a href={existing.file_url} target="_blank" rel="noopener noreferrer">
+                      <a href={documentHref(existing.file_url)} target="_blank" rel="noopener noreferrer">
                         View
                       </a>
                     </Button>

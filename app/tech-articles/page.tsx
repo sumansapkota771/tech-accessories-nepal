@@ -10,7 +10,7 @@ import { getPosts, getPostCategories } from "@/lib/catalog"
 import { formatDistanceToNow } from "date-fns"
 
 export const metadata: Metadata = {
-  title: "Tech Articles — Guides, Reviews & How-Tos | Tech Accessories Nepal",
+  title: "Tech Articles — Guides, Reviews & How-Tos",
   description:
     "Practical buying guides, audio comparisons and troubleshooting tips. Written by the Tech Accessories Nepal team and tied to real products in stock.",
   alternates: { canonical: getCanonicalUrl("/tech-articles") },

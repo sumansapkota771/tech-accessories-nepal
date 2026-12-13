@@ -16,6 +16,7 @@ import {
   RotateCcw,
 } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
+import { addItemsToCart } from "@/lib/cart"
 import { useToast } from "@/hooks/use-toast"
 import { notifyCartChanged } from "@/lib/cart-events"
 import { cn } from "@/lib/utils"
@@ -106,11 +107,13 @@ export function PcBuilder({ slots }: PcBuilderProps) {
         return
       }
 
-      const { error } = await supabase.from("cart_items").upsert(
-        lines.map((line) => ({ user_id: user.id, product_id: line.id, quantity: 1 })),
-        { onConflict: "user_id,product_id" },
+      const { error } = await addItemsToCart(
+        supabase,
+        user.id,
+        lines.map((line) => ({ productId: line.id })),
+        "ensure",
       )
-      if (error) throw error
+      if (error) throw new Error(error)
 
       notifyCartChanged()
       setAdded(true)

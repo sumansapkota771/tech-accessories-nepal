@@ -1,4 +1,5 @@
 import Link from "next/link"
+import Image from "next/image"
 import { Icon } from "@iconify/react"
 import { cn } from "@/lib/utils"
 import { OfferSlider } from "@/components/sections/offer-slider"
@@ -38,10 +39,12 @@ function AdCard({ ad }: { ad: AdSlide }) {
   const inner = (
     <>
       {hasImage ? (
-        <img
+        <Image
           src={ad.image_url}
           alt="Advert"
-          className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-[var(--ease-out)] group-hover/ads:scale-[1.06]"
+          fill
+          sizes="(max-width: 1024px) 100vw, 33vw"
+          className="object-cover transition-transform duration-700 ease-[var(--ease-out)] group-hover/ads:scale-[1.06]"
         />
       ) : (
         <div className="absolute inset-0 bg-[var(--paper-sunk)] flex items-center justify-center">
@@ -66,7 +69,7 @@ function AdCard({ ad }: { ad: AdSlide }) {
   )
 
   const cardClass =
-    "group/ads relative w-full h-full overflow-hidden rounded-md border border-[var(--rule)] bg-[var(--paper-sunk)] shadow-[0_1px_2px_rgba(0,0,0,0.04)] hover:border-[var(--rule-strong)] hover:shadow-[0_8px_24px_rgba(0,0,0,0.08)] transition-all duration-300"
+    "group/ads relative w-full h-full overflow-hidden rounded-xl border border-[var(--rule)] bg-[var(--paper-sunk)] shadow-[0_1px_2px_rgba(0,0,0,0.04)] hover:border-[var(--rule-strong)] hover:shadow-[0_8px_24px_rgba(0,0,0,0.08)] transition-all duration-300"
 
   // Whole card navigates when a link exists.
   if (!href) {
@@ -107,24 +110,26 @@ export function OffersSplitSection({
 
   return (
     <section className={cn("w-full", className)}>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+      <div className={cn("grid grid-cols-1 gap-4 sm:gap-5", ads.length > 0 && "md:grid-cols-2")}>
         {/* Left: auto-sliding offers carousel (Hukut-style) */}
-        <OfferSlider slides={slides} />
+        <OfferSlider slides={slides} className={ads.length === 0 ? "md:aspect-[3/1]" : undefined} />
 
         {/* Right: ad cards in a horizontal row — same height as the slider on every breakpoint.
             Mobile: the row shares the slider's 16:9 aspect so it matches its height.
             Desktop: md:h-full stretches the cards to the slider's height. */}
-        <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-2 aspect-[16/9] md:aspect-auto md:h-full gap-3 sm:gap-5">
-          {ads.map((ad) => (
-            <AdCard key={ad.id} ad={ad} />
-          ))}
-        </div>
+        {ads.length > 0 && (
+          <div className="grid grid-cols-2 aspect-[16/9] md:aspect-auto md:h-full gap-3 sm:gap-5">
+            {ads.map((ad) => (
+              <AdCard key={ad.id} ad={ad} />
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Shop CTA below the offer tiles — mobile only */}
       <Link
         href={shopUrl}
-        className="group/shop md:hidden mt-4 flex items-center justify-center gap-2 px-5 py-3.5 rounded-sm bg-[var(--signal)] text-white text-sm font-bold tracking-wide hover:brightness-110 transition-[filter]"
+        className="group/shop md:hidden mt-4 flex items-center justify-center gap-2 px-5 py-3.5 rounded-lg bg-[var(--signal)] text-white text-sm font-bold tracking-wide hover:brightness-110 transition-[filter]"
       >
         Shop all offers
         <Icon

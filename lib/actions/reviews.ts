@@ -267,22 +267,12 @@ export async function reportReview(
     return { success: false, error: "Failed to submit report" }
   }
 
-  // Notify admins
-  const { data: admins } = await supabase
-    .from("profiles")
-    .select("id")
-    .eq("role", "admin")
-
-  if (admins && admins.length > 0) {
-    const notifications = admins.map((admin) => ({
-      user_id: admin.id,
-      title: "New review report",
-      message: `A review has been reported for: ${reason}`,
-      type: "review" as const,
-      link: "/admin",
-    }))
-    await supabase.from("notifications").insert(notifications)
-  }
+  await supabase.rpc("notify_admins", {
+    p_title: "New review report",
+    p_message: `A review has been reported for: ${reason}`,
+    p_type: "review",
+    p_link: "/admin",
+  })
 
   return { success: true }
 }

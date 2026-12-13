@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import Image from "next/image"
 import { createBrowserClient } from "@/lib/supabase/client"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -484,8 +485,8 @@ export function OffersManager() {
                   folder="homepage/offers"
                 />
                 {slide.image_url && (
-                  <div className="mt-2 rounded-md overflow-hidden border aspect-video w-full max-w-sm">
-                    <img src={slide.image_url} alt={slide.title} className="w-full h-full object-cover" />
+                  <div className="relative mt-2 rounded-md overflow-hidden border aspect-video w-full max-w-sm">
+                    <Image src={slide.image_url} alt={slide.title} fill sizes="384px" className="object-cover" />
                   </div>
                 )}
               </div>

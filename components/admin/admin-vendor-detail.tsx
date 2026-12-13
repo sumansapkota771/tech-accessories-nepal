@@ -16,6 +16,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
+import { documentHref } from "@/lib/documents"
 import { createBrowserClient } from "@/lib/supabase/client"
 import type {
   Vendor,
@@ -95,7 +96,7 @@ export function AdminVendorDetail({ vendorId, onClose }: AdminVendorDetailProps)
   useEffect(() => {
     async function fetchVendor() {
       try {
-        const { data, error } = await supabase.from("vendors").select("*").eq("id", vendorId).single()
+        const { data, error } = await supabase.rpc("vendor_records", { p_vendor_id: vendorId }).single()
         if (error) throw error
         setVendor(data)
 
@@ -475,12 +476,12 @@ export function AdminVendorDetail({ vendorId, onClose }: AdminVendorDetailProps)
             </div>
           </div>
 
-          <div className="flex gap-1 mt-4 border-b">
+          <div className="flex gap-1 mt-4 border-b overflow-x-auto" style={{ scrollbarWidth: "none" }}>
             {tabs.map((tab) => (
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
+                className={`shrink-0 whitespace-nowrap px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
                   activeTab === tab.id
                     ? "border-foreground text-foreground"
                     : "border-transparent text-muted-foreground hover:text-foreground"
@@ -519,7 +520,7 @@ export function AdminVendorDetail({ vendorId, onClose }: AdminVendorDetailProps)
                     value={
                       vendor.pan_file_url ? (
                         <a
-                          href={vendor.pan_file_url}
+                          href={documentHref(vendor.pan_file_url)}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="text-blue-600 hover:underline"
@@ -537,7 +538,7 @@ export function AdminVendorDetail({ vendorId, onClose }: AdminVendorDetailProps)
                     value={
                       vendor.vat_file_url ? (
                         <a
-                          href={vendor.vat_file_url}
+                          href={documentHref(vendor.vat_file_url)}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="text-blue-600 hover:underline"
@@ -650,7 +651,7 @@ export function AdminVendorDetail({ vendorId, onClose }: AdminVendorDetailProps)
                           </TableCell>
                           <TableCell>
                             <a
-                              href={doc.file_url}
+                              href={documentHref(doc.file_url)}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="text-blue-600 hover:underline flex items-center gap-1"
@@ -999,7 +1000,7 @@ export function AdminVendorDetail({ vendorId, onClose }: AdminVendorDetailProps)
           }
         }}
       >
-        <DialogContent className="max-w-md">
+        <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Reject Document</DialogTitle>
             <DialogDescription>

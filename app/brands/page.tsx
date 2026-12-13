@@ -5,11 +5,13 @@ import { SiteHeader as Header } from "@/components/layout/site-header"
 import { Footer } from "@/components/layout/footer"
 import { Breadcrumbs } from "@/components/ui/breadcrumb"
 import { getBrandSummaries } from "@/lib/catalog"
+import { getCanonicalUrl } from "@/lib/seo/canonical"
 
 export const metadata: Metadata = {
-  title: "Brands — Tech Accessories Nepal",
+  title: "Brands",
   description:
     "Browse the brands behind the gear. Authentic, warranty-backed tech accessories from the brands you trust — sales and support across Nepal.",
+  alternates: { canonical: getCanonicalUrl("/brands") },
 }
 
 export const dynamic = "force-dynamic"

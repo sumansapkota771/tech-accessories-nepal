@@ -15,7 +15,7 @@ interface ProductGridSectionProps {
 export function MagneticProductGrid({
   products,
   title = "Featured Products",
-  label = "Featured",
+  label,
   viewAllHref = "/featured",
   viewAllLabel = "View all",
   cardCount = 4,
@@ -28,17 +28,14 @@ export function MagneticProductGrid({
     <section className="border-b border-[var(--rule)] bg-[var(--paper)]">
       <div className="shell band">
         {/* Section header with improved hierarchy */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
           <div className="space-y-2">
-            <p className="text-[0.6875rem] font-bold text-[var(--signal-ink)] uppercase tracking-[0.12em]">{label}</p>
-            <h2 className="font-display text-[clamp(1.75rem,4vw,2.75rem)] font-bold tracking-[-0.03em] text-[var(--ink)] leading-[1.05]">{title}</h2>
+            {label && label !== title && <p className="text-sm font-semibold text-[var(--brand-blue-ink)]">{label}</p>}
+            <h2 className="t-heading text-[var(--ink)]">{title}</h2>
           </div>
-          <Link
-            href={viewAllHref}
-            className="group inline-flex items-center gap-2 px-4 py-2 border border-[var(--rule-strong)] hover:border-[var(--ink)] rounded-sm text-[0.8125rem] font-medium text-[var(--ink-2)] hover:text-[var(--ink)] transition-all duration-300 shrink-0 hover:bg-[var(--paper-sunk)]"
-          >
+          <Link href={viewAllHref} className="link-more">
             {viewAllLabel}
-            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" strokeWidth={2} />
+            <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
           </Link>
         </div>
 
@@ -50,7 +47,7 @@ export function MagneticProductGrid({
               data-reveal
               style={{ "--reveal-delay": `${idx * 60}ms` } as React.CSSProperties}
             >
-              <ProductCard product={product} className="!rounded-none h-full" />
+              <ProductCard product={product} className="h-full" />
             </div>
           ))}
         </div>

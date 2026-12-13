@@ -1,55 +1,39 @@
 import { NextResponse } from "next/server"
-import { createServerClient } from "@/lib/supabase/server"
+import { createServiceClient } from "@/lib/supabase/service"
 import { verifyKhalti } from "@/lib/payments/khalti"
-import { capturePayment } from "@/lib/payments/capture"
+import { canCapturePayments, capturePayment } from "@/lib/payments/capture"
 
 export const dynamic = "force-dynamic"
 
 /**
- * Khalti redirects the buyer's browser here after payment with a `pidx` query
- * param. We verify the payment server-to-server with Khalti's lookup API, then
- * capture idempotently. The pidx is authoritative; never trust other query
- * params for order/amount decisions.
+ * Khalti redirects the buyer here with a pidx. The order it pays for is the one
+ * we stored at initiation; the amount is what Khalti's lookup reports.
  */
 export async function GET(req: Request) {
-  const url = new URL(req.url)
-  const pidx = url.searchParams.get("pidx")
-  const orderId = url.searchParams.get("order_id")
-  const idempotency = url.searchParams.get("idempotency")
+  const redirect = (path: string) => NextResponse.redirect(new URL(path, req.url))
+  const pidx = new URL(req.url).searchParams.get("pidx")
+  if (!pidx || !canCapturePayments()) return redirect("/account/orders?payment=failed")
 
-  const failUrl = orderId ? `/orders/${orderId}?payment=failed` : "/orders?payment=failed"
+  const supabase = await createServiceClient()
+  const { data: payment } = await supabase
+    .from("payments")
+    .select("order_id, idempotency_key")
+    .eq("provider", "khalti")
+    .eq("provider_reference", pidx)
+    .maybeSingle()
+  if (!payment) return redirect("/account/orders?payment=failed")
 
-  if (!pidx || !orderId) {
-    return NextResponse.redirect(new URL(failUrl, req.url))
-  }
+  const lookup = await verifyKhalti(pidx)
+  if (!lookup.success) return redirect(`/orders/${payment.order_id}?payment=failed`)
 
-  const supabase = await createServerClient()
-  const { data: order } = await supabase
-    .from("orders")
-    .select("id, user_id, total_amount, payment_status")
-    .eq("id", orderId)
-    .single()
-
-  if (!order) {
-    return NextResponse.redirect(new URL(failUrl, req.url))
-  }
-  if (order.payment_status === "paid") {
-    return NextResponse.redirect(new URL(`/orders/${orderId}?payment=success`, req.url))
-  }
-
-  const khalti = await verifyKhalti(pidx)
-  if (!khalti.success) {
-    return NextResponse.redirect(new URL(`/orders/${orderId}?payment=failed`, req.url))
-  }
-
-  await capturePayment({
-    orderId,
+  const result = await capturePayment({
+    orderId: payment.order_id,
     provider: "khalti",
-    providerReference: khalti.transactionId || pidx,
-    amount: Number(order.total_amount),
-    idempotencyKey: idempotency || `pay:khalti:${orderId}:${pidx}`,
-    providerPayload: { pidx },
+    providerReference: pidx,
+    amount: lookup.amount,
+    idempotencyKey: payment.idempotency_key,
   })
+  if (!result.success) console.error("Khalti capture failed", payment.order_id, result.error)
 
-  return NextResponse.redirect(new URL(`/orders/${orderId}?payment=success`, req.url))
+  return redirect(`/orders/${payment.order_id}?payment=${result.success ? "success" : "review"}`)
 }

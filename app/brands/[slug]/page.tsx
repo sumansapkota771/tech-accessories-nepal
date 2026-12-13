@@ -6,6 +6,7 @@ import { Breadcrumbs } from "@/components/ui/breadcrumb"
 import { MagneticProductGrid } from "@/components/sections/magnetic-product-grid"
 import { ArticlesBand } from "@/components/sections/articles-band"
 import { getBrandPage, getGuidesForProduct } from "@/lib/catalog"
+import { getCanonicalUrl } from "@/lib/seo/canonical"
 
 interface BrandPageProps {
   params: Promise<{ slug: string }>
@@ -14,13 +15,17 @@ interface BrandPageProps {
 export async function generateMetadata({ params }: BrandPageProps): Promise<Metadata> {
   const { slug } = await params
   const result = await getBrandPage(slug)
-  if (!result) return { title: "Brand Not Found — Tech Accessories Nepal" }
+  if (!result) return { title: "Brand Not Found" }
+  const metaTitle = (result.brand.meta_title || `${result.brand.name}`)
+    .replace(/\s*[-–—|]\s*Tech Accessories Nepal\s*$/i, "")
+    .trim()
   return {
-    title: result.brand.meta_title || `${result.brand.name} — Tech Accessories Nepal`,
+    title: metaTitle,
     description:
       result.brand.meta_description ||
       result.brand.description?.slice(0, 160) ||
       `Shop authentic ${result.brand.name} products at Tech Accessories Nepal with manufacturer warranty.`,
+    alternates: { canonical: getCanonicalUrl(`/brands/${slug}`) },
   }
 }
 

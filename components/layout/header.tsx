@@ -3,6 +3,7 @@
 import type React from "react"
 import { useState, useEffect, useCallback, useRef } from "react"
 import Link from "next/link"
+import { BrandLockup } from "@/components/layout/brand-lockup"
 import { usePathname, useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import {
@@ -13,7 +14,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet"
-import { Search, ShoppingBag, User, Menu, Heart, ChevronDown, ArrowRight } from "lucide-react"
+import { Search, ShoppingBag, User, Menu, Heart, ChevronDown, ArrowRight, Bell } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { createClient } from "@/lib/supabase/client"
 import { CartDrawer } from "@/components/layout/cart-drawer"
@@ -190,6 +191,7 @@ export function Header({
   const [user, setUser] = useState<SupabaseUser | null>(null)
   const [cartCount, setCartCount] = useState(0)
   const [wishlistCount, setWishlistCount] = useState(0)
+  const [unreadCount, setUnreadCount] = useState(0)
   const [role, setRole] = useState<string | null>(null)
   const [query, setQuery] = useState("")
   const [menuOpen, setMenuOpen] = useState(false)
@@ -204,10 +206,16 @@ export function Header({
 
   const refreshCounts = useCallback(
     async (userId: string) => {
-      const [{ data: cart }, { count: wishes }] = await Promise.all([
+      const [{ data: cart }, { count: wishes }, { count: unread }] = await Promise.all([
         supabase.from("cart_items").select("quantity").eq("user_id", userId),
         supabase.from("wishlists").select("*", { count: "exact", head: true }).eq("user_id", userId),
+        supabase
+          .from("notifications")
+          .select("id", { count: "exact", head: true })
+          .eq("user_id", userId)
+          .eq("is_read", false),
       ])
+      setUnreadCount(unread || 0)
       setCartCount(
         (cart || []).reduce((sum: number, item: { quantity: number }) => sum + item.quantity, 0),
       )
@@ -247,6 +255,7 @@ export function Header({
       } else {
         setCartCount(0)
         setWishlistCount(0)
+        setUnreadCount(0)
         setRole(null)
       }
     })
@@ -290,6 +299,11 @@ export function Header({
     setSearchOpen(false)
     setActiveMenu(null)
   }, [pathname])
+
+  // Keep the badges current as the buyer moves around.
+  useEffect(() => {
+    if (user) refreshCounts(user.id)
+  }, [pathname, user, refreshCounts])
 
   // Outside click + Escape close the desktop mega menu.
   useEffect(() => {
@@ -350,12 +364,12 @@ export function Header({
         announcement.url ? (
           <Link
             href={announcement.url}
-            className="block bg-[var(--ink)] text-[var(--paper)] text-center py-1.5 text-[0.6875rem] tracking-[0.02em] hover:opacity-90 transition-opacity"
+            className="block bg-[var(--brand-navy)] text-white text-center px-4 py-2 text-[0.75rem] font-medium hover:underline"
           >
             {announcement.text}
           </Link>
         ) : (
-          <div className="bg-[var(--ink)] text-[var(--paper)] text-center py-1.5 text-[0.6875rem] tracking-[0.02em]">
+          <div className="bg-[var(--brand-navy)] text-white text-center px-4 py-2 text-[0.75rem] font-medium">
             {announcement.text}
           </div>
         )
@@ -367,18 +381,16 @@ export function Header({
         className="sticky top-0 z-50 w-full bg-[var(--paper)]/85 backdrop-blur-xl supports-[backdrop-filter]:bg-[var(--paper)]/75 border-b border-transparent data-[scrolled=true]:border-[var(--rule)] transition-[border-color] duration-[var(--dur)] ease-[var(--ease-out)]"
       >
         <div className="shell">
-          <div className="flex h-14 items-center justify-between gap-2">
+          <div className="flex h-16 items-center justify-between gap-2">
             <div className="flex items-center flex-1 md:w-1/4 md:flex-none">
-              <Link href="/" className="flex items-center shrink-0" aria-label="Tech Accessories Nepal, home">
-                <img src="/logo-mark.png" alt="Tech Accessories Nepal" className="h-9 sm:h-10 w-auto object-contain" />
-              </Link>
+              <BrandLockup priority />
             </div>
 
             <nav className="hidden lg:flex items-center justify-center gap-9 xl:gap-11 w-1/2" aria-label="Main">
               {nav.map((item) => (
                 <div
                   key={item.id}
-                  className="relative h-14 flex items-center"
+                  className="relative h-16 flex items-center"
                   onMouseEnter={() => openMenu(item.id)}
                   onMouseLeave={scheduleClose}
                 >
@@ -418,6 +430,19 @@ export function Header({
                 <Search className="h-5 w-5" strokeWidth={1.25} />
               </button>
 
+              {user && (
+                <Link
+                  href="/account/notifications"
+                  aria-label={`Notifications${unreadCount > 0 ? `, ${unreadCount} unread` : ""}`}
+                  className="h-9 w-9 sm:h-10 sm:w-10 flex items-center justify-center text-[var(--ink-2)] hover:text-[var(--ink)] transition-colors relative"
+                >
+                  <Bell className="h-5 w-5" strokeWidth={1.25} />
+                  {unreadCount > 0 && (
+                    <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-[var(--signal)] ring-2 ring-[var(--paper)]" />
+                  )}
+                </Link>
+              )}
+
               <Link
                 href={user ? "/account/wishlist" : "/auth/login"}
                 aria-label={`Saved items${wishlistCount > 0 ? `, ${wishlistCount}` : ""}`}
@@ -425,7 +450,7 @@ export function Header({
               >
                 <Heart className="h-5 w-5" strokeWidth={1.25} />
                 {wishlistCount > 0 && (
-                  <span className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-[var(--brand-green)]" />
+                  <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-[var(--signal)] ring-2 ring-[var(--paper)]" />
                 )}
               </Link>
 
@@ -436,7 +461,11 @@ export function Header({
                 className="hidden md:flex h-9 sm:h-10 px-1.5 sm:px-2 items-center justify-center gap-1.5 text-[var(--ink-2)] hover:text-[var(--ink)] transition-colors"
               >
                 <ShoppingBag className="h-5 w-5" strokeWidth={1.25} />
-                {cartCount > 0 && <span className="text-[0.75rem] tabular-nums font-medium">{cartCount}</span>}
+                {cartCount > 0 && (
+                  <span className="min-w-5 rounded-full bg-[var(--signal)] px-1 text-[0.6875rem] font-bold leading-5 tabular-nums text-white">
+                    {cartCount}
+                  </span>
+                )}
               </button>
 
               <div className="hidden md:block">
@@ -480,7 +509,7 @@ export function Header({
               ) : (
                 <Link
                   href="/auth/login"
-                  className="hidden sm:inline-flex items-center h-10 px-3 text-[0.875rem] font-medium text-[var(--ink-2)] hover:text-[var(--ink)] transition-colors"
+                  className="hidden sm:inline-flex items-center h-10 px-3 whitespace-nowrap text-[0.875rem] font-medium text-[var(--ink-2)] hover:text-[var(--ink)] transition-colors"
                 >
                   Sign in
                 </Link>
@@ -560,9 +589,9 @@ export function Header({
           <SheetTitle className="sr-only">Menu</SheetTitle>
           <div className="flex flex-col h-full">
             <div className="h-16 flex items-center px-6 border-b border-[var(--rule)]">
-              <Link href="/" className="flex items-center" onClick={() => setMenuOpen(false)} aria-label="Tech Accessories Nepal, home">
-                <img src="/logo-mark.png" alt="Tech Accessories Nepal" className="h-9 w-auto object-contain" />
-              </Link>
+              <span onClick={() => setMenuOpen(false)}>
+                <BrandLockup />
+              </span>
             </div>
 
             <nav className="flex-1 overflow-y-auto py-2" aria-label="Mobile">

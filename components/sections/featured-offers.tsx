@@ -1,5 +1,4 @@
 import { createClient } from "@/lib/supabase/server"
-import { IS_MOCK } from "@/lib/data-source"
 import {
   OffersSplitSection,
   type OfferSlide,
@@ -14,7 +13,7 @@ const MOCK_SLIDES: OfferSlide[] = [
     subtitle: "Charge a laptop + phone simultaneously",
     cta_text: "Shop Chargers",
     cta_url: "/products?sort=newest",
-    gradient: "linear-gradient(135deg, #4f2f8a 0%, #7b4bd6 100%)",
+    gradient: "linear-gradient(120deg, var(--brand-navy) 0%, var(--brand-plum) 100%)",
   },
   {
     id: "offer-2",
@@ -23,7 +22,7 @@ const MOCK_SLIDES: OfferSlide[] = [
     subtitle: "Studio sound, all-day battery, active noise cancellation",
     cta_text: "Shop Audio",
     cta_url: "/products?sort=popular",
-    gradient: "linear-gradient(135deg, #0e7490 0%, #22b8cf 100%)",
+    gradient: "linear-gradient(120deg, var(--brand-navy) 0%, var(--brand-blue) 100%)",
   },
   {
     id: "offer-3",
@@ -32,7 +31,7 @@ const MOCK_SLIDES: OfferSlide[] = [
     subtitle: "Braided cables + fast adapters for every device",
     cta_text: "Shop Kits",
     cta_url: "/products",
-    gradient: "linear-gradient(135deg, #374151 0%, #6b7280 100%)",
+    gradient: "linear-gradient(120deg, var(--brand-plum) 0%, var(--brand-blue) 100%)",
   },
 ]
 
@@ -40,7 +39,6 @@ export async function FeaturedOffers() {
   let slides: OfferSlide[] = MOCK_SLIDES
   let ads: AdSlide[] = []
 
-  if (!IS_MOCK) {
   try {
     const supabase = await createClient()
 
@@ -69,7 +67,7 @@ export async function FeaturedOffers() {
       if (linkedIds.length > 0) {
         const { data: products } = await supabase
           .from("products")
-          .select("id, name, price, original_price, image_url, badge, is_active, is_deleted")
+          .select("id, name, price, original_price, image_url, is_active, is_deleted")
           .in("id", linkedIds)
         if (products) {
           const byId = new Map(products.map((p) => [p.id, p]))
@@ -81,7 +79,7 @@ export async function FeaturedOffers() {
               ...s,
               title: s.title || p.name,
               subtitle: s.subtitle || "Genuine product with fast delivery across Nepal",
-              badge: s.badge || p.badge || "Product",
+              badge: s.badge || "Product",
               image_url: s.image_url || p.image_url || undefined,
               price: p.price ?? undefined,
               original_price: p.original_price ?? undefined,
@@ -107,7 +105,6 @@ export async function FeaturedOffers() {
     }
   } catch (error) {
     console.error("Error fetching offers/ads section:", error)
-  }
   }
 
   return <OffersSplitSection slides={slides} ads={ads} />

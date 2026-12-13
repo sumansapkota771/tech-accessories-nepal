@@ -58,7 +58,7 @@ export function AdminVendors() {
 
   async function fetchVendors() {
     try {
-      const { data, error } = await supabase.from("vendors").select("*").order("created_at", { ascending: false })
+      const { data, error } = await supabase.rpc("vendor_records").order("created_at", { ascending: false })
       if (error) throw error
       setVendors(data || [])
     } catch (error) {
@@ -177,7 +177,7 @@ export function AdminVendors() {
                   Create Vendor
                 </Button>
               </DialogTrigger>
-              <DialogContent className="max-w-lg">
+              <DialogContent className="sm:max-w-lg">
                 <DialogHeader>
                   <DialogTitle>Create Vendor for Existing User</DialogTitle>
                   <DialogDescription>
@@ -438,7 +438,7 @@ export function AdminVendors() {
           }
         }}
       >
-        <DialogContent className="max-w-md">
+        <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Reject Vendor</DialogTitle>
             <DialogDescription>

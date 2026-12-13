@@ -10,8 +10,6 @@ import type {
   BlogAuthor,
   BlogCategory,
 } from "@/lib/types"
-import { IS_MOCK } from "@/lib/data-source"
-import * as mock from "./catalog-mock"
 import * as db from "./catalog-db"
 
 // ---------------------------------------------------------------------------
@@ -119,7 +117,7 @@ export const FALLBACK_NAV: SiteNavNode[] = [
   { id: "journal", label: "Journal", type: "link", href: "/tech-articles", badge: null, opensInNewTab: false, children: [] },
 ]
 
-const impl = IS_MOCK ? mock : db
+const impl = db
 
 // ---------------------------------------------------------------------------
 // Catalogue

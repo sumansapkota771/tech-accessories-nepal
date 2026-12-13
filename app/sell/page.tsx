@@ -3,12 +3,14 @@ import { SiteHeader as Header } from "@/components/layout/site-header"
 import { Footer } from "@/components/layout/footer"
 import { Button } from "@/components/ui/button"
 import { Store, TrendingUp, ShieldCheck, BarChart3, Truck, CreditCard } from "lucide-react"
+import { getCanonicalUrl } from "@/lib/seo/canonical"
 import type { Metadata } from "next"
 
 export const metadata: Metadata = {
-  title: "Sell on Tech Accessories Nepal - Become a Vendor",
+  title: "Sell as a Vendor",
   description:
     "Join as a vendor and start selling tech accessories on Nepal's leading marketplace. Your own storefront, simple order management, and fair commission.",
+  alternates: { canonical: getCanonicalUrl("/sell") },
 }
 
 export default function SellPage() {
@@ -22,7 +24,7 @@ export default function SellPage() {
             <div className="max-w-3xl">
               <p className="text-xs font-semibold uppercase tracking-[0.15em] text-muted-foreground mb-3">Sell with us</p>
               <h1 className="text-4xl lg:text-5xl font-bold tracking-tight text-balance mb-6">
-                Sell tech accessories to thousands of Nepali customers
+                Sell tech accessories to customers across Nepal
               </h1>
               <p className="text-lg text-muted-foreground text-pretty leading-relaxed">
                 Join Tech Accessories Nepal as a verified seller. Get your own storefront, manage orders from a

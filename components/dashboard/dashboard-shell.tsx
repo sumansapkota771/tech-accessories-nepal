@@ -13,6 +13,8 @@ export interface DashboardNavItem {
   value: string
   label: string
   icon: IconDefinition
+  /** Optional count badge (e.g. pending QC items). Falsy/0 hides it. */
+  badge?: number
 }
 
 interface DashboardShellProps {
@@ -56,7 +58,19 @@ export function DashboardShell({
             )}
           >
             <FontAwesomeIcon icon={item.icon} className="h-3.5 w-3.5 shrink-0" fixedWidth />
-            {item.label}
+            <span className="flex-1 text-left">{item.label}</span>
+            {item.badge ? (
+              <span
+                className={cn(
+                  "ml-auto inline-flex h-5 min-w-[1.25rem] items-center justify-center rounded-full px-1.5 text-[0.6875rem] font-bold tabular-nums",
+                  activeTab === item.value
+                    ? "bg-[var(--paper)] text-[var(--ink)]"
+                    : "bg-[var(--signal)] text-white",
+                )}
+              >
+                {item.badge > 99 ? "99+" : item.badge}
+              </span>
+            ) : null}
           </button>
         </li>
       ))}

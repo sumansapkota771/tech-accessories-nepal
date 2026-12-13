@@ -1,17 +1,8 @@
 "use client"
 
-import { useState } from "react"
+import { useState, Suspense, lazy } from "react"
+import Image from "next/image"
 import { Badge } from "@/components/ui/badge"
-import { VendorProducts } from "./vendor-products"
-import { VendorOrders } from "./vendor-orders"
-import { VendorStats } from "./vendor-stats"
-import { VendorAnalytics } from "./vendor-analytics"
-import { VendorSettings } from "./vendor-settings"
-import { VendorDocuments } from "./vendor-documents"
-import { VendorDeliverySettings } from "./vendor-delivery-settings"
-import { VendorEarnings } from "./vendor-earnings"
-import { VendorNotifications } from "./vendor-notifications"
-import { VendorReviews } from "./vendor-reviews"
 import { DashboardShell } from "@/components/dashboard/dashboard-shell"
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
 import {
@@ -28,6 +19,29 @@ import {
   faStar,
 } from "@fortawesome/free-solid-svg-icons"
 import type { Vendor } from "@/lib/types"
+
+const VendorStats = lazy(() => import("./vendor-stats").then((m) => ({ default: m.VendorStats })))
+const VendorAnalytics = lazy(() => import("./vendor-analytics").then((m) => ({ default: m.VendorAnalytics })))
+const VendorProducts = lazy(() => import("./vendor-products").then((m) => ({ default: m.VendorProducts })))
+const VendorOrders = lazy(() => import("./vendor-orders").then((m) => ({ default: m.VendorOrders })))
+const VendorReviews = lazy(() => import("./vendor-reviews").then((m) => ({ default: m.VendorReviews })))
+const VendorDocuments = lazy(() => import("./vendor-documents").then((m) => ({ default: m.VendorDocuments })))
+const VendorDeliverySettings = lazy(() =>
+  import("./vendor-delivery-settings").then((m) => ({ default: m.VendorDeliverySettings })),
+)
+const VendorEarnings = lazy(() => import("./vendor-earnings").then((m) => ({ default: m.VendorEarnings })))
+const VendorNotifications = lazy(() => import("./vendor-notifications").then((m) => ({ default: m.VendorNotifications })))
+const VendorSettings = lazy(() => import("./vendor-settings").then((m) => ({ default: m.VendorSettings })))
+
+function TabLoader() {
+  return (
+    <div className="space-y-4 p-4">
+      {Array.from({ length: 3 }).map((_, i) => (
+        <div key={i} className="h-24 bg-muted animate-pulse rounded-lg" />
+      ))}
+    </div>
+  )
+}
 
 interface VendorDashboardProps {
   vendor: Vendor
@@ -70,9 +84,9 @@ export function VendorDashboard({ vendor, userId }: VendorDashboardProps) {
     <DashboardShell
       sidebarHeader={
         <div className="flex items-center gap-3 px-4 py-4">
-          <div className="h-9 w-9 rounded-md overflow-hidden bg-muted flex items-center justify-center shrink-0">
+          <div className="relative h-9 w-9 rounded-md overflow-hidden bg-muted flex items-center justify-center shrink-0">
             {vendor.logo_url ? (
-              <img src={vendor.logo_url} alt={vendor.store_name} className="h-full w-full object-cover" />
+              <Image src={vendor.logo_url} alt={vendor.store_name} fill sizes="36px" className="object-cover" />
             ) : (
               <FontAwesomeIcon icon={faStore} className="h-4 w-4 text-muted-foreground" />
             )}
@@ -92,16 +106,18 @@ export function VendorDashboard({ vendor, userId }: VendorDashboardProps) {
       topbarSubtitle={TAB_META[activeTab].subtitle}
       roleLabel="Vendor"
     >
-      {activeTab === "overview" && <VendorStats vendorId={vendor.id} />}
-      {activeTab === "analytics" && <VendorAnalytics vendorId={vendor.id} />}
-      {activeTab === "products" && <VendorProducts vendorId={vendor.id} />}
-      {activeTab === "orders" && <VendorOrders vendorId={vendor.id} />}
-      {activeTab === "reviews" && <VendorReviews vendorId={vendor.id} />}
-      {activeTab === "documents" && <VendorDocuments vendorId={vendor.id} />}
-      {activeTab === "delivery" && <VendorDeliverySettings vendor={vendor} />}
-      {activeTab === "earnings" && <VendorEarnings vendorId={vendor.id} />}
-      {activeTab === "notifications" && <VendorNotifications userId={userId} />}
-      {activeTab === "settings" && <VendorSettings vendor={vendor} />}
+      <Suspense fallback={<TabLoader />}>
+        {activeTab === "overview" && <VendorStats vendorId={vendor.id} />}
+        {activeTab === "analytics" && <VendorAnalytics vendorId={vendor.id} />}
+        {activeTab === "products" && <VendorProducts vendorId={vendor.id} />}
+        {activeTab === "orders" && <VendorOrders vendorId={vendor.id} />}
+        {activeTab === "reviews" && <VendorReviews vendorId={vendor.id} />}
+        {activeTab === "documents" && <VendorDocuments vendorId={vendor.id} />}
+        {activeTab === "delivery" && <VendorDeliverySettings vendor={vendor} />}
+        {activeTab === "earnings" && <VendorEarnings vendorId={vendor.id} />}
+        {activeTab === "notifications" && <VendorNotifications userId={userId} />}
+        {activeTab === "settings" && <VendorSettings vendor={vendor} />}
+      </Suspense>
     </DashboardShell>
   )
 }

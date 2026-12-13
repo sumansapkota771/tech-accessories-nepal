@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react"
 import Link from "next/link"
+import Image from "next/image"
 import { createClient } from "@/lib/supabase/client"
 import { Header } from "@/components/layout/header"
 import { FooterStatic } from "@/components/layout/footer-static"
@@ -19,7 +20,6 @@ interface ReviewProduct {
 interface ReviewWithProduct {
   id: string
   rating: number
-  title: string | null
   comment: string | null
   created_at: string
   products: ReviewProduct | ReviewProduct[] | null
@@ -62,12 +62,12 @@ export default function AccountReviewsPage() {
 
       const { data } = await supabase
         .from("reviews")
-        .select("id, rating, title, comment, created_at, products(id, name, image_url)")
+        .select("id, rating, comment, created_at, products(id, name, image_url)")
         .eq("user_id", user.id)
         .order("created_at", { ascending: false })
 
       setReviews(
-        (data || []).map((r: { id: string; rating: number; title: string | null; comment: string | null; created_at: string; products: ReviewProduct | ReviewProduct[] | null }) => ({
+        (data || []).map((r: { id: string; rating: number; comment: string | null; created_at: string; products: ReviewProduct | ReviewProduct[] | null }) => ({
           ...r,
           products: Array.isArray(r.products) ? r.products[0] : r.products,
         }))
@@ -82,7 +82,7 @@ export default function AccountReviewsPage() {
     <div className="min-h-screen flex flex-col bg-[var(--paper)] text-[var(--ink)]">
       <Header />
       <main className="flex-1">
-        <div className="shell py-10 lg:py-14">
+        <div className="shell py-10 lg:py-14 overflow-x-clip">
           <div className="mb-10 pb-8 border-b border-[var(--rule)]">
             <p className="t-label text-[var(--signal-ink)] mb-2">Member Portal</p>
             <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.03em] text-[var(--ink)]">
@@ -93,11 +93,11 @@ export default function AccountReviewsPage() {
             </p>
           </div>
 
-          <div className="grid lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+          <div className="grid lg:grid-cols-12 gap-8 lg:gap-10 items-start min-w-0">
             <div className="lg:col-span-3 lg:sticky lg:top-24">
               <AccountSidebar />
             </div>
-            <div className="lg:col-span-9">
+            <div className="lg:col-span-9 min-w-0">
               {loading ? (
                 <div className="space-y-4">
                   {Array.from({ length: 3 }).map((_, i) => (
@@ -130,11 +130,16 @@ export default function AccountReviewsPage() {
                       >
                         <div className="flex gap-4 items-start">
                           {product?.image_url && (
-                            <Link href={`/products/${product.id}`} className="shrink-0">
-                              <img
+                            <Link
+                              href={`/products/${product.id}`}
+                              className="relative shrink-0 w-16 h-16 block rounded-sm border border-[var(--rule)] bg-[var(--paper)] overflow-hidden"
+                            >
+                              <Image
                                 src={product.image_url}
                                 alt={product.name}
-                                className="w-16 h-16 object-cover rounded-sm border border-[var(--rule)] bg-[var(--paper)]"
+                                fill
+                                sizes="64px"
+                                className="object-cover"
                               />
                             </Link>
                           )}
@@ -160,9 +165,6 @@ export default function AccountReviewsPage() {
                                 })}
                               </span>
                             </div>
-                            {review.title && (
-                              <p className="font-semibold text-sm text-[var(--ink)] mt-2.5">{review.title}</p>
-                            )}
                             {review.comment && (
                               <p className="t-body text-sm text-[var(--ink-2)] mt-1 line-clamp-3 leading-relaxed">
                                 {review.comment}

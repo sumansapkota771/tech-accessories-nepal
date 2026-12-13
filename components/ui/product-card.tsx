@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/button"
 import { WishlistButton } from "@/components/ui/wishlist-button"
 import { ShoppingCart, Star, Check, Sparkles, Zap } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
+import { addItemsToCart } from "@/lib/cart"
+import { track } from "@/lib/analytics"
 import { useToast } from "@/hooks/use-toast"
 import { cn } from "@/lib/utils"
 import { notifyCartChanged } from "@/lib/cart-events"
@@ -40,29 +42,9 @@ export function ProductCard({ product, className }: ProductCardProps) {
       return false
     }
 
-    const { data: existingItem, error: fetchError } = await supabase
-      .from("cart_items")
-      .select("id, quantity")
-      .eq("user_id", user.id)
-      .eq("product_id", product.id)
-      .maybeSingle()
-
-    if (fetchError) throw fetchError
-
-    if (existingItem) {
-      const { error } = await supabase
-        .from("cart_items")
-        .update({ quantity: existingItem.quantity + 1 })
-        .eq("id", existingItem.id)
-      if (error) throw error
-    } else {
-      const { error } = await supabase.from("cart_items").insert({
-        user_id: user.id,
-        product_id: product.id,
-        quantity: 1,
-      })
-      if (error) throw error
-    }
+    const { error } = await addItemsToCart(supabase, user.id, [{ productId: product.id }])
+    if (error) throw new Error(error)
+    track("add_to_cart", { currency: "NPR", value: product.price, items: [{ item_id: product.id, item_name: product.name }] })
 
     return true
   }
@@ -137,7 +119,7 @@ export function ProductCard({ product, className }: ProductCardProps) {
   return (
     <article
       className={cn(
-        "group relative flex flex-col bg-transparent border border-[var(--rule)] rounded-sm overflow-hidden hover:border-[var(--signal)]/50 hover:shadow-md transition-all duration-300",
+        "group relative flex flex-col bg-[var(--paper-raised)] border border-[var(--rule)] rounded-xl overflow-hidden hover:border-[var(--brand-blue)] hover:shadow-[0_10px_28px_-12px_oklch(0.3_0.08_258/0.35)] transition-[border-color,box-shadow] duration-300",
         className
       )}
     >
@@ -162,12 +144,12 @@ export function ProductCard({ product, className }: ProductCardProps) {
         {/* Badges — top left */}
         <div className="absolute top-2.5 left-2.5 flex flex-col gap-1 z-10 pointer-events-none">
           {discountPercentage > 0 && (
-            <span className="inline-flex items-center px-2 py-0.5 text-[0.625rem] font-bold uppercase tracking-wider bg-[var(--signal)] text-white shadow-sm rounded-sm">
+            <span className="inline-flex items-center px-2 py-0.5 text-[0.625rem] font-bold uppercase tracking-wider bg-[var(--signal)] text-white shadow-sm rounded-md">
               -{discountPercentage}%
             </span>
           )}
           {!discountPercentage && isNew && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[0.625rem] font-bold uppercase tracking-wider bg-[var(--brand-green)] text-white shadow-sm rounded-sm">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[0.625rem] font-bold uppercase tracking-wider bg-[var(--brand-blue)] text-white shadow-sm rounded-md">
               <Sparkles className="h-2.5 w-2.5" />
               New
             </span>
@@ -196,7 +178,7 @@ export function ProductCard({ product, className }: ProductCardProps) {
       <div className="flex flex-col flex-1 justify-between gap-3 p-3 sm:p-3.5">
         <div className="space-y-1.5">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[0.6875rem] font-semibold text-[var(--signal-ink)] uppercase tracking-wider truncate">
+            <span className="text-[0.6875rem] font-bold text-[var(--brand-blue-ink)] uppercase tracking-wider truncate">
               {product.brand || (product.categories ? product.categories.name : null) || "Accessories"}
             </span>
 
@@ -214,7 +196,7 @@ export function ProductCard({ product, className }: ProductCardProps) {
           </div>
 
           <Link href={`/products/${product.id}`} className="block group/title">
-            <h3 className="font-display text-[0.9375rem] font-bold text-[var(--ink)] line-clamp-2 group-hover/title:text-[var(--signal-ink)] transition-colors duration-200 leading-snug">
+            <h3 className="font-display text-[0.9375rem] font-bold text-[var(--ink)] line-clamp-2 group-hover/title:text-[var(--brand-blue-ink)] transition-colors duration-200 leading-snug">
               {product.name}
             </h3>
           </Link>
@@ -236,7 +218,7 @@ export function ProductCard({ product, className }: ProductCardProps) {
 
             {product.review_count && product.review_count > 0 ? (
               <div
-                className="flex items-center gap-1 shrink-0 px-1.5 py-0.5 rounded-sm bg-[var(--signal-wash)]"
+                className="flex items-center gap-1 shrink-0 px-1.5 py-0.5 rounded-md bg-[var(--paper-sunk)]"
                 aria-label={`${product.avg_rating?.toFixed(1)} out of 5 stars, ${product.review_count} reviews`}
               >
                 <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
@@ -248,8 +230,8 @@ export function ProductCard({ product, className }: ProductCardProps) {
           </div>
 
           {!isOutOfStock && isLowStock && (
-            <p className="text-[0.625rem] font-semibold text-amber-600 dark:text-amber-400 mt-1.5 tracking-wide">
-              ⚡ Only {product.stock_quantity} left in stock
+            <p className="text-[0.6875rem] font-semibold text-[var(--caution)] mt-1.5">
+              Only {product.stock_quantity} left in stock
             </p>
           )}
 

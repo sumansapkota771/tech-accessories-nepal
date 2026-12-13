@@ -2,6 +2,7 @@ import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Mail, ArrowLeft } from "lucide-react"
+import { ResendVerification } from "@/components/auth/resend-verification"
 
 export default function VerifyEmailPage() {
   return (
@@ -16,7 +17,7 @@ export default function VerifyEmailPage() {
           </Button>
         </div>
 
-        <Card>
+        <Card className="py-8">
           <CardHeader className="text-center">
             <div className="mx-auto mb-4">
               <div className="h-16 w-16 rounded-full bg-primary/10 flex items-center justify-center mx-auto">
@@ -41,7 +42,8 @@ export default function VerifyEmailPage() {
               </ul>
             </div>
 
-            <div className="pt-4">
+            <div className="pt-4 space-y-3">
+              <ResendVerification />
               <Button variant="outline" asChild className="w-full bg-transparent">
                 <Link href="/auth/login">Back to Sign In</Link>
               </Button>

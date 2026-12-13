@@ -20,7 +20,7 @@ const buttonVariants = cva(
       variant: {
         default: 'bg-[var(--ink)] text-[var(--paper)] hover:bg-[var(--ink-2)]',
         signal:
-          'bg-[var(--signal)] text-white hover:brightness-110 dark:text-[var(--paper)]',
+          'bg-[var(--signal)] text-white hover:brightness-110',
         destructive:
           'bg-[var(--critical)] text-white hover:brightness-110',
         outline:

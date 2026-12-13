@@ -12,7 +12,9 @@ import { useToast } from "@/hooks/use-toast"
 import { formatNPR } from "@/lib/currency"
 import { ProductReviews } from "@/components/products/product-reviews"
 import { WishlistButton } from "@/components/ui/wishlist-button"
+import { track } from "@/lib/analytics"
 import { notifyCartChanged } from "@/lib/cart-events"
+import { ProductVariantSelector } from "@/components/products/product-variant-selector"
 import type { Product, Review } from "@/lib/types"
 
 interface ProductDetailsProps {
@@ -34,6 +36,8 @@ export function ProductDetails({ product, reviews, canReview, hasExistingReview,
   const [descriptionExpanded, setDescriptionExpanded] = useState(false)
   const [zoomPosition, setZoomPosition] = useState({ x: 0, y: 0 })
   const [isZooming, setIsZooming] = useState(false)
+  const [variantSelections, setVariantSelections] = useState<Record<string, string>>({})
+  const [variantImageUrl, setVariantImageUrl] = useState<string | null>(null)
   const imageContainerRef = useRef<HTMLDivElement>(null)
   const { toast } = useToast()
   const supabase = createClient()
@@ -42,6 +46,9 @@ export function ProductDetails({ product, reviews, canReview, hasExistingReview,
     product.images && product.images.length > 0
       ? product.images
       : [product.image_url || "/placeholder.svg?height=800&width=800"]
+
+  // Use variant image if available, otherwise use default images
+  const displayImageUrl = variantImageUrl || images[selectedImage]
 
   const discountPercentage = product.original_price
     ? Math.round(((product.original_price - product.price) / product.original_price) * 100)
@@ -83,18 +90,43 @@ export function ProductDetails({ product, reviews, canReview, hasExistingReview,
         return
       }
 
-      const { data: existingItem } = await supabase
+      // Check if product has variants and validate selections
+      if (product.variants && product.variants.length > 0) {
+        const hasAllSelections = product.variants.every(v =>
+          v.options.length === 0 || variantSelections[v.name]
+        )
+        if (!hasAllSelections) {
+          toast({
+            title: "Select all options",
+            description: "Please select all product variants before adding to cart.",
+            variant: "destructive",
+          })
+          setIsLoading(false)
+          return
+        }
+      }
+
+      const variantSelectionsToSave = product.variants && product.variants.length > 0
+        ? variantSelections
+        : null
+
+      // Check for existing item with same variants
+      const { data: existingItems } = await supabase
         .from("cart_items")
-        .select("id, quantity")
+        .select("id, quantity, variant_selections")
         .eq("user_id", user.id)
         .eq("product_id", product.id)
-        .single()
 
-      if (existingItem) {
+      const matchingItem = existingItems?.find(
+        (item: { id: string; quantity: number; variant_selections: Record<string, string> | null }) =>
+          JSON.stringify(item.variant_selections || {}) === JSON.stringify(variantSelectionsToSave || {}),
+      )
+
+      if (matchingItem) {
         const { error } = await supabase
           .from("cart_items")
-          .update({ quantity: existingItem.quantity + quantity })
-          .eq("id", existingItem.id)
+          .update({ quantity: matchingItem.quantity + quantity })
+          .eq("id", matchingItem.id)
         if (error) throw error
       } else {
         const { error } = await supabase
@@ -103,11 +135,13 @@ export function ProductDetails({ product, reviews, canReview, hasExistingReview,
             user_id: user.id,
             product_id: product.id,
             quantity: quantity,
+            variant_selections: variantSelectionsToSave,
           })
         if (error) throw error
       }
 
       notifyCartChanged()
+      track("add_to_cart", { currency: "NPR", value: product.price * quantity, items: [{ item_id: product.id, item_name: product.name, quantity }] })
       setAddedToCart(true)
       setTimeout(() => setAddedToCart(false), 1500)
 
@@ -135,7 +169,7 @@ export function ProductDetails({ product, reviews, canReview, hasExistingReview,
           <div className="lg:col-span-7 space-y-4">
             <div
               ref={imageContainerRef}
-              className="relative aspect-[4/5] sm:aspect-square w-full rounded-sm overflow-hidden bg-[var(--paper-sunk)] border border-[var(--rule)] cursor-zoom-in group"
+              className="relative aspect-[4/5] sm:aspect-square w-full rounded-xl overflow-hidden bg-[var(--paper-sunk)] border border-[var(--rule)] cursor-zoom-in group"
               onMouseMove={handleMouseMove}
               onMouseEnter={() => setIsZooming(true)}
               onMouseLeave={() => setIsZooming(false)}
@@ -203,7 +237,7 @@ export function ProductDetails({ product, reviews, canReview, hasExistingReview,
                 {product.categories && (
                   <Link
                     href={`/categories/${product.categories.id}`}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-[var(--paper-sunk)] border border-[var(--rule)] hover:border-[var(--signal)] text-[0.75rem] font-semibold text-[var(--signal-ink)] transition-colors"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[var(--brand-blue-wash)] border border-transparent hover:border-[var(--brand-blue)] text-[0.75rem] font-semibold text-[var(--brand-blue-ink)] transition-colors"
                   >
                     {product.categories.name}
                   </Link>
@@ -257,7 +291,7 @@ export function ProductDetails({ product, reviews, canReview, hasExistingReview,
             </div>
 
             {/* Price Area */}
-            <div className="p-5 sm:p-6 rounded-sm bg-[var(--paper-sunk)] border border-[var(--rule)] space-y-3">
+            <div className="p-5 sm:p-6 rounded-xl bg-[var(--paper-sunk)] border border-[var(--rule)] space-y-3">
               <div className="flex items-baseline gap-3">
                 <span className="font-display text-[clamp(2rem,5vw,3rem)] font-bold text-[var(--ink)] tracking-tight">
                   {formatNPR(product.price)}
@@ -292,6 +326,18 @@ export function ProductDetails({ product, reviews, canReview, hasExistingReview,
             )}
 
             <div className="h-px bg-[var(--rule)]" />
+
+            {/* Product Variants Selector */}
+            {product.variants && product.variants.length > 0 && (
+              <>
+                <ProductVariantSelector
+                  variants={product.variants}
+                  onSelectionChange={setVariantSelections}
+                  onImageChange={setVariantImageUrl}
+                />
+                <div className="h-px bg-[var(--rule)]" />
+              </>
+            )}
 
             {/* Quantity Selector & Stock Status */}
             <div className="flex items-center justify-between gap-4">
@@ -357,9 +403,9 @@ export function ProductDetails({ product, reviews, canReview, hasExistingReview,
 
             {/* Delivery & Trust Matrix */}
             <div className="grid grid-cols-2 gap-3 pt-3">
-              <div className="p-4 rounded-sm bg-[var(--paper-sunk)] border border-[var(--rule)] space-y-1.5 hover:border-[var(--rule-strong)] transition-colors">
+              <div className="p-4 rounded-xl bg-[var(--paper-sunk)] border border-[var(--rule)] space-y-1.5 hover:border-[var(--rule-strong)] transition-colors">
                 <div className="flex items-center gap-2 text-[0.6875rem] font-bold uppercase tracking-[0.08em] text-[var(--ink)]">
-                  <Truck className="h-4 w-4 text-[var(--signal)]" strokeWidth={2} />
+                  <Truck className="h-4 w-4 text-[var(--brand-blue-ink)]" strokeWidth={2} />
                   <span>Delivery</span>
                 </div>
                 <p className="text-[0.75rem] text-[var(--ink-2)] leading-snug">
@@ -367,7 +413,7 @@ export function ProductDetails({ product, reviews, canReview, hasExistingReview,
                 </p>
               </div>
 
-              <div className="p-4 rounded-sm bg-[var(--paper-sunk)] border border-[var(--rule)] space-y-1.5 hover:border-[var(--rule-strong)] transition-colors">
+              <div className="p-4 rounded-xl bg-[var(--paper-sunk)] border border-[var(--rule)] space-y-1.5 hover:border-[var(--rule-strong)] transition-colors">
                 <div className="flex items-center gap-2 text-[0.6875rem] font-bold uppercase tracking-[0.08em] text-[var(--ink)]">
                   <Shield className="h-4 w-4 text-[var(--brand-green)]" strokeWidth={2} />
                   <span>Warranty</span>
@@ -377,7 +423,7 @@ export function ProductDetails({ product, reviews, canReview, hasExistingReview,
                 </p>
               </div>
 
-              <div className="p-4 rounded-sm bg-[var(--paper-sunk)] border border-[var(--rule)] space-y-1.5 hover:border-[var(--rule-strong)] transition-colors">
+              <div className="p-4 rounded-xl bg-[var(--paper-sunk)] border border-[var(--rule)] space-y-1.5 hover:border-[var(--rule-strong)] transition-colors">
                 <div className="flex items-center gap-2 text-[0.6875rem] font-bold uppercase tracking-[0.08em] text-[var(--ink)]">
                   <RotateCcw className="h-4 w-4 text-[var(--ink)]" strokeWidth={2} />
                   <span>Returns</span>
@@ -387,7 +433,7 @@ export function ProductDetails({ product, reviews, canReview, hasExistingReview,
                 </p>
               </div>
 
-              <div className="p-4 rounded-sm bg-[var(--paper-sunk)] border border-[var(--rule)] space-y-1.5 hover:border-[var(--rule-strong)] transition-colors">
+              <div className="p-4 rounded-xl bg-[var(--paper-sunk)] border border-[var(--rule)] space-y-1.5 hover:border-[var(--rule-strong)] transition-colors">
                 <div className="flex items-center gap-2 text-[0.6875rem] font-bold uppercase tracking-[0.08em] text-[var(--ink)]">
                   <CheckCircle className="h-4 w-4 text-[var(--ink)]" strokeWidth={2} />
                   <span>Authentic</span>
@@ -425,7 +471,7 @@ export function ProductDetails({ product, reviews, canReview, hasExistingReview,
             </TabsList>
 
             <TabsContent value="specifications" className="mt-8">
-              <div className="p-8 rounded-sm bg-[var(--paper-sunk)] border border-[var(--rule)]">
+              <div className="p-8 rounded-xl bg-[var(--paper-sunk)] border border-[var(--rule)]">
                 {product.specifications && Object.keys(product.specifications).length > 0 ? (
                   <div className="divide-y divide-[var(--rule)]">
                     {Object.entries(product.specifications).map(([key, value]) => (
@@ -467,7 +513,7 @@ export function ProductDetails({ product, reviews, canReview, hasExistingReview,
             </TabsContent>
 
             <TabsContent value="shipping" className="mt-8">
-              <div className="p-8 rounded-sm bg-[var(--paper-sunk)] border border-[var(--rule)] space-y-8">
+              <div className="p-8 rounded-xl bg-[var(--paper-sunk)] border border-[var(--rule)] space-y-8">
                 <div>
                   <h3 className="font-display text-lg font-bold text-[var(--ink)] mb-3">Fulfillment Timeline</h3>
                   <p className="t-body text-sm text-[var(--ink-2)] leading-relaxed mb-3">

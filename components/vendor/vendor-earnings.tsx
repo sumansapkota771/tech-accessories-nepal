@@ -39,10 +39,11 @@ import {
 } from "@/components/ui/select"
 import { createBrowserClient } from "@/lib/supabase/client"
 import { requestPayout } from "@/lib/actions/payouts"
+import { downloadCsv } from "@/lib/csv"
 import { formatNPR } from "@/lib/currency"
 import { useToast } from "@/hooks/use-toast"
 import type { SellerWallet, Payout, FinancialLedgerEntry } from "@/lib/types"
-import { Wallet, ArrowUpRight, ArrowDownRight, Loader2, HandCoins, Search } from "lucide-react"
+import { Wallet, ArrowUpRight, ArrowDownRight, Loader2, HandCoins, Search, Download } from "lucide-react"
 import { format } from "date-fns"
 
 interface VendorEarningsProps {
@@ -148,6 +149,31 @@ export function VendorEarnings({ vendorId }: VendorEarningsProps) {
     } finally {
       setIsSubmitting(false)
     }
+  }
+
+  // The table shows recent entries; the export has the full history.
+  async function exportLedger() {
+    const { data, error } = await supabase
+      .from("financial_ledger")
+      .select("created_at, type, description, amount, balance_after, order_id")
+      .eq("vendor_id", vendorId)
+      .order("created_at", { ascending: false })
+      .limit(10000)
+    if (error) {
+      toast({ title: "Export failed", variant: "destructive" })
+      return
+    }
+    downloadCsv("earnings.csv", [
+      ["Date", "Type", "Description", "Amount (NPR)", "Balance after", "Order"],
+      ...((data ?? []) as FinancialLedgerEntry[]).map((e) => [
+        e.created_at,
+        e.type,
+        e.description,
+        Number(e.amount),
+        Number(e.balance_after),
+        e.order_id,
+      ]),
+    ])
   }
 
   if (loading) {
@@ -329,6 +355,11 @@ export function VendorEarnings({ vendorId }: VendorEarningsProps) {
         <div>
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-sm font-medium">Transaction Ledger</h3>
+            <div className="flex items-center gap-2">
+            <Button variant="outline" size="sm" className="h-8 text-xs" onClick={exportLedger} disabled={ledger.length === 0}>
+              <Download className="h-3.5 w-3.5 mr-1.5" />
+              CSV
+            </Button>
             <Select value={ledgerTypeFilter} onValueChange={setLedgerTypeFilter}>
               <SelectTrigger className="w-[120px] h-8 text-xs">
                 <SelectValue placeholder="Type" />
@@ -338,9 +369,11 @@ export function VendorEarnings({ vendorId }: VendorEarningsProps) {
                 <SelectItem value="sale">Sales</SelectItem>
                 <SelectItem value="commission">Commission</SelectItem>
                 <SelectItem value="payout">Payouts</SelectItem>
+                <SelectItem value="refund">Refunds</SelectItem>
                 <SelectItem value="reversal">Reversals</SelectItem>
               </SelectContent>
             </Select>
+            </div>
           </div>
           {ledger.length === 0 ? (
             <div className="rounded-lg border border-dashed p-6 text-center">
@@ -391,7 +424,7 @@ export function VendorEarnings({ vendorId }: VendorEarningsProps) {
                             entry.amount >= 0 ? "text-emerald-600" : "text-red-600"
                           }`}
                         >
-                          {entry.amount >= 0 ? "+" : ""}{formatRs(Math.abs(entry.amount))}
+                          {entry.amount >= 0 ? "+" : "-"}{formatRs(Math.abs(entry.amount))}
                         </TableCell>
                         <TableCell className="text-right text-xs">
                           {formatRs(entry.balance_after)}

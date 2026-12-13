@@ -1,62 +1,39 @@
 import { NextResponse } from "next/server"
-import { createServerClient } from "@/lib/supabase/server"
-import { verifyEsewaCallback, verifyEsewaTransactionServerSide } from "@/lib/payments/esewa"
-import { capturePayment } from "@/lib/payments/capture"
+import { createServiceClient } from "@/lib/supabase/service"
+import { decodeEsewaCallback, checkEsewaTransaction } from "@/lib/payments/esewa"
+import { canCapturePayments, capturePayment } from "@/lib/payments/capture"
 
 export const dynamic = "force-dynamic"
 
 /**
- * eSewa redirects the buyer's browser here after a payment attempt.
- * The `data` query param is a signed JSON blob which we verify. We then
- * cross-check the transaction server-to-server with eSewa before capturing.
- * Never trust the raw query string for order/amount decisions.
+ * eSewa redirects the buyer here with a signed `data` blob. Everything we act
+ * on comes from that blob or from eSewa's status API, never the query string.
  */
 export async function GET(req: Request) {
-  const url = new URL(req.url)
-  const data = url.searchParams.get("data")
-  const orderId = url.searchParams.get("order_id")
-  const transactionUuid = url.searchParams.get("uuid")
+  const redirect = (path: string) => NextResponse.redirect(new URL(path, req.url))
+  const data = new URL(req.url).searchParams.get("data")
+  const callback = data && canCapturePayments() ? decodeEsewaCallback(data) : null
+  if (!callback) return redirect("/account/orders?payment=failed")
 
-  const failUrl = orderId ? `/orders/${orderId}?payment=failed` : "/orders?payment=failed"
+  const orderId = callback.transactionUuid.slice(0, 36)
+  const supabase = await createServiceClient()
+  const { data: order } = await supabase.from("orders").select("id, total_amount").eq("id", orderId).single()
+  if (!order) return redirect("/account/orders?payment=failed")
 
-  if (!data || !orderId || !transactionUuid) {
-    return NextResponse.redirect(new URL(failUrl, req.url))
-  }
-
-  const verified = verifyEsewaCallback({ data })
-  if (!verified.valid || verified.transactionUuid !== transactionUuid) {
-    return NextResponse.redirect(new URL(failUrl, req.url))
-  }
-
-  const supabase = await createServerClient()
-  const { data: order } = await supabase
-    .from("orders")
-    .select("id, user_id, total_amount, payment_status")
-    .eq("id", orderId)
-    .single()
-
-  if (!order || order.payment_status === "paid") {
-    return NextResponse.redirect(new URL(orderId ? `/orders/${orderId}?payment=success` : "/orders?payment=success", req.url))
-  }
-
-  const serverSide = await verifyEsewaTransactionServerSide({
-    transactionUuid,
-    referenceId: verified.referenceId || "",
-    totalAmount: String(order.total_amount),
+  const lookup = await checkEsewaTransaction({
+    transactionUuid: callback.transactionUuid,
+    totalAmount: Number(order.total_amount),
   })
+  if (!lookup.verified) return redirect(`/orders/${orderId}?payment=failed`)
 
-  if (!serverSide.verified) {
-    return NextResponse.redirect(new URL(`/orders/${orderId}?payment=failed`, req.url))
-  }
-
-  await capturePayment({
+  const result = await capturePayment({
     orderId,
     provider: "esewa",
-    providerReference: verified.referenceId || transactionUuid,
-    amount: Number(order.total_amount),
-    idempotencyKey: `pay:esewa:${orderId}:${transactionUuid}`,
-    providerPayload: { transaction_uuid: transactionUuid },
+    providerReference: lookup.referenceId || callback.transactionCode || callback.transactionUuid,
+    amount: lookup.amount,
+    idempotencyKey: `pay:esewa:${callback.transactionUuid}`,
   })
+  if (!result.success) console.error("eSewa capture failed", orderId, result.error)
 
-  return NextResponse.redirect(new URL(`/orders/${orderId}?payment=success`, req.url))
+  return redirect(`/orders/${orderId}?payment=${result.success ? "success" : "review"}`)
 }

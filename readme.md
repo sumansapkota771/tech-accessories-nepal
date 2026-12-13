@@ -13,7 +13,7 @@ catalogue QC, vendor lifecycle, payouts and a full audit trail.
 | **Server actions** | 52 across 9 modules |
 | **Data entities** | 32 typed interfaces · 25 status unions |
 | **Validation** | 30 Zod schemas |
-| **Dashboards** | 14 admin tabs · 10 vendor tabs |
+| **Dashboards** | 18 admin tabs · 10 vendor tabs |
 
 ---
 
@@ -121,16 +121,16 @@ The most substantial piece of domain logic in the codebase.
 ### Cart & promotions
 
 - Line items with quantity update and remove, a running summary, an empty state and a loading skeleton
-- **Promo code validation** at `POST /api/promos/validate` — percentage or fixed-amount discounts, minimum order amount, max-uses ceiling, expiry date, optional vendor scoping
-- Discounts are hard-capped at **50%** regardless of type
+- **Promo codes** — percentage or fixed-amount, minimum order amount, max-uses ceiling, expiry date, optional seller scoping. The database prices the cart (`quote_order`) and charges the same figures (`place_order`); the browser never sends an amount
+- Discounts are capped at **50%**. A seller's code comes out of that seller's share; a platform code does not
 
 ### Checkout
 
-- Shipping address form: full name, phone, address, city, postal code, order notes
+- Shipping address form, with a picker for saved addresses
 - **Delivery method:** Standard · Express (Rs. 250) · Self-pickup from seller
-- **Payment method:** Cash on Delivery. Online payment renders but is *disabled*.
-- Terms acceptance covering multi-seller delivery timelines
-- Every submission is Zod-validated server-side before an order is written
+- **Payment method:** Cash on Delivery always. eSewa and Khalti appear only when their keys and `SUPABASE_SERVICE_ROLE_KEY` are set. **Neither gateway has been tested against its sandbox yet**
+- A confirmed email address is required (checked in the database, not only in the page)
+- Stock, prices, discounts and delivery charges are worked out inside one database transaction
 
 ### Per-vendor shipping resolution
 
@@ -154,21 +154,23 @@ Guarded transition maps mean a status can only ever move to a declared next step
 ```
 pending → confirmed → processing → partially_shipped → shipped
         → partially_delivered → delivered → completed
-                                          (cancelled)
+                                          (cancelled) · returned → refunded
 ```
 
 **Vendor suborder — 7 states**
 
 ```
 pending → accepted → processing → ready_for_delivery → out_for_delivery → delivered
-                                                                        (cancelled)
+                                                                        (cancelled) · returned → refunded
 ```
 
 ### Order tracking — `/orders/[id]`
 
 - **Status stepper** plus a full `order_events` timeline recording every transition, actor and note
 - Items grouped by suborder so a shopper sees which seller ships what, with per-suborder tracking numbers
-- **Cancel order** — permitted only while pending or confirmed
+- **Cancel order** — permitted only while pending or confirmed; stock is restored on every cancellation path
+- **Returns** — a buyer can request one within 7 days of delivery; an admin approves or rejects it and records the refund. Refunds are sent by hand; no gateway refund API is called
+- **Pay now** — retry an unpaid online order
 - **Reorder items** — one-click re-add to cart from a delivered or completed order
 - Payment status tracked separately: pending, paid, failed, refunded
 
@@ -198,7 +200,8 @@ pending → accepted → processing → ready_for_delivery → out_for_delivery 
 
 - **Overview** dashboard
 - **My orders** — full history with status
-- **Profile settings** — name, phone, address
+- **Profile settings** — name, phone, address, download my data, delete my account
+- **Address book** and **notifications inbox** (with a header bell)
 - **Wishlist** — toggleable from any product card, with a header counter
 - **My reviews** — everything you've written, editable in place
 
@@ -234,11 +237,11 @@ wallet, and a reputation score computed from real order and review data.
 | **Overview** | Headline stat cards |
 | **Analytics** | Sales and performance charts |
 | **Products** | Create/edit listings, save as draft, submit for QC, status badges, low-stock warnings against a per-product threshold, variants, multi-image upload |
-| **Orders** | Suborder queue with the guarded status advance actions |
+| **Orders** | Suborder queue with the guarded status advance actions, and a returns view |
 | **Reviews** | Read customer reviews and post seller replies |
 | **Documents** | Upload PAN / VAT / business registration; per-document approve or reject with reason; overall verification rollup (unverified → partial → verified) |
 | **Delivery** | Delivery areas, delivery charge, estimated delivery time, free-delivery threshold, self-delivery confirmation |
-| **Earnings** | Wallet balance, total earned, total withdrawn, total commission paid; financial ledger; payout requests with a payment method |
+| **Earnings** | Wallet balance, total earned, total withdrawn, total commission paid; financial ledger with CSV export; payout requests with a payment method |
 | **Notifications** | Six notification types (info, order, product, review, payment, system) with read state and deep links |
 | **Store settings** | Name, description, logo, banner, contact details |
 
@@ -253,7 +256,7 @@ wallet, and a reputation score computed from real order and review data.
 
 `Admin`
 
-### The 14 tabs
+### The 18 tabs
 
 | Tab | What it does |
 |---|---|
@@ -264,10 +267,13 @@ wallet, and a reputation score computed from real order and review data.
 | **Categories** | Create, edit, delete; review vendor category requests |
 | **Vendors** | Filter by all 7 statuses; approve, reject with reason, suspend, block; **edit commission rate per vendor**; create a vendor from an existing user account, skipping onboarding; drill into a vendor detail view |
 | **Orders** | Master-order administration and status advancement |
+| **Returns** | Approve or reject return requests and record refunds |
+| **Promo Codes** | Create and deactivate platform discount codes |
 | **Reviews** | Moderation queue — hide, flag, resolve reports, with report counts per review |
 | **Finance** | Payout approve/reject queue, commission rules, seller fees, seller promotions |
 | **Users** | Role changes and account suspension |
 | **Audit Logs** | Filter by action and entity type, free-text search, pagination, colour-coded action families |
+| **Content** / **Storefront** | Offers, policies and other site content |
 | **Blog** | Full CMS — see [section 7](#7-blog--content-cms) |
 | **SEO** | Standalone SEO scoring tool for arbitrary content |
 | **Settings** | Platform settings including commission defaults |
@@ -297,7 +303,7 @@ wallet, and a reputation score computed from real order and review data.
 
 ### Public reading surfaces
 
-- `/blog` index with cards, `/blog/[slug]` article, `/blog/category/[slug]` archive
+- `/tech-articles` index with cards, `/tech-articles/[slug]` article, `/tech-articles/category/[slug]` archive
 - Article renderer, sidebar, reading time and a view counter incremented per read
 - Blog teaser section on the home page
 - Posts are searchable from site-wide search alongside products
@@ -418,23 +424,12 @@ focus, stock.
 
 ### Server-side surface
 
-**52 server actions** across 9 modules:
-
-| Module | Count | Notable actions |
-|---|---:|---|
-| `lib/actions/blog.ts` | 14 | create, update, publish, schedule, autosave, categories, view counter |
-| `lib/actions/vendors.ts` | 7 | application, status, commission, delivery settings, documents, promotions |
-| `lib/actions/reviews.ts` | 7 | create, edit, delete, report, reply, moderate, resolve report |
-| `lib/actions/products.ts` | 6 | create, update, submit for QC, review QC, status, delete |
-| `lib/actions/orders.ts` | 5 | advance suborder, advance master, timeline, cancel, reorder |
-| `lib/actions/admin.ts` | 5 | role, suspend, create vendor for user, product admin, dashboard stats |
-| `lib/actions/categories.ts` | 5 | request, review request, create, update, delete |
-| `lib/actions/payouts.ts` | 2 | request, review |
-| `lib/actions/checkout.ts` | 1 | place order (the vendor-split logic) |
-
-- **30 Zod schemas** validating every mutation — auth, products, categories, vendor applications, shipping, orders, reviews, reports, replies, documents, QC, commission rules, promotions, payouts, blog posts and blocks, pagination
-- Centralised auth helpers: `requireAuth`, `requireRole`, `requireAdmin`, `requireVendor`
-- **32 typed data entities** and **25 status unions** in `lib/types.ts`
+- **Server actions** in `lib/actions/`: account, admin, blog, categories, checkout, messages, orders, payments, payouts, products, promos, returns, reviews, vendors
+- **Database functions own every money and stock write:** `quote_order`, `place_order`, `advance_suborder_status`, `cancel_order`, `admin_set_order_status`, `request_return`, `review_return`, `request_payout`, `process_payout`. Clients have no direct write access to orders, wallets or the ledger
+- **Row-level security** on every table, with column-level grants so seller KYC details are not public
+- Zod validation for mutations; centralised auth helpers: `requireAuth`, `requireRole`, `requireAdmin`, `requireVendor`
+- **Transactional email** through Resend (`lib/email`), for order confirmation, order status and return decisions. It does nothing unless configured
+- **Analytics:** GA4 loads only when `NEXT_PUBLIC_GA_ID` is set and the visitor accepts
 
 ### File uploads
 
@@ -442,27 +437,20 @@ focus, stock.
 - **5 MB cap**, restricted to JPG, PNG, WEBP, GIF
 - Paths namespaced per authenticated user; upload blocked when signed out
 - Vendor documents additionally accept PDF, and record original filename, byte size and MIME type
+- Vendor documents go to a **private** bucket and are opened through a one-minute signed link
 
 ---
 
 # Unfinished edges
 
-Four things visible in the UI but not fully backed.
+See [missing.md](missing.md) for the full list. The ones that matter before launch:
 
-1. **Online payment is disabled.** The radio option renders with a not-allowed cursor; Cash on
-   Delivery is the only working method. eSewa and Khalti are named in marketing copy but there is
-   no gateway integration.
-2. **"Most helpful" review sort is inert.** The option is in the dropdown, but there is no
-   helpfulness vote data — selecting it falls through to the unsorted list
-   (`components/products/product-reviews.tsx`).
-3. **Catalogue facets are narrower than the data model.** Products carry brand, condition and
-   rating, but the filter panel only exposes price, category, in-stock and featured.
-4. **Only the blog CMS migration is version-controlled.** `supabase/migrations/` holds one file.
-   The commerce schema — profiles, vendors, products, orders, suborders, wallets, ledger, audit
-   logs — exists in the live database but is not in the repo.
-
-Also worth fixing: the dev server logs `dangerouslyAllowSVG is disabled` for every
-`/placeholder.svg` request, so placeholder imagery does not render.
+1. **Payment gateways are untested** against the eSewa and Khalti sandboxes.
+2. **Cash on delivery can pay a seller twice:** the seller collects the cash on self-delivery, and the wallet is still credited with their earnings. This needs a business decision.
+3. **Refunds are manual.** The admin records a reference; no money moves through the app.
+4. **Unpaid online orders keep their stock reserved** until someone cancels them.
+5. **The contact phone number is a placeholder** unless overridden.
+6. **No signed-in browser tests.** Automated tests cover the database rules and check that queries match the schema.
 
 ---
 
@@ -474,8 +462,9 @@ Also worth fixing: the dev server logs `dangerouslyAllowSVG is disabled` for eve
 /                       /products               /products/[id]
 /categories             /categories/[id]        /featured
 /search                 /store/[slug]           /about
-/sell                   /blog                   /blog/[slug]
-/blog/category/[slug]   /cart
+/sell                   /tech-articles          /tech-articles/[slug]
+/cart                   /pc-builder             /student-maker
+/terms                  /privacy                /returns
 ```
 
 **Auth**
@@ -490,7 +479,7 @@ Also worth fixing: the dev server logs `dangerouslyAllowSVG is disabled` for eve
 ```
 /checkout               /orders/[id]            /account
 /account/orders         /account/profile        /account/wishlist
-/account/reviews
+/account/reviews        /account/addresses      /account/notifications
 ```
 
 **Vendor**
@@ -508,7 +497,7 @@ Also worth fixing: the dev server logs `dangerouslyAllowSVG is disabled` for eve
 **API & metadata**
 
 ```
-POST /api/promos/validate
+/api/account/export     /api/documents          /api/payments/*
 /sitemap.xml            /robots.txt             /manifest.webmanifest
 ```
 
@@ -518,19 +507,28 @@ POST /api/promos/validate
 
 ### Prerequisites
 
-- Node.js 18+
-- pnpm
+- Node.js 22+ (the test script uses a glob that older versions do not expand)
+- pnpm 10
 - A Supabase project
 
 ### Environment
 
-Copy `.env.example` to `.env.local` and fill in:
+Copy `.env.example` to `.env.local`. Required:
 
 ```
 NEXT_PUBLIC_SUPABASE_URL=
 NEXT_PUBLIC_SUPABASE_ANON_KEY=
 NEXT_PUBLIC_SITE_URL=http://localhost:3000
 ```
+
+Optional, each enabling a feature:
+
+| Variable | Enables |
+|---|---|
+| `SUPABASE_SERVICE_ROLE_KEY` | Online payments (with gateway keys), buyer emails |
+| eSewa / Khalti keys (see `.env.example`), `KHALTI_LIVE` | Those gateways |
+| `RESEND_API_KEY`, `EMAIL_FROM` | Transactional email |
+| `NEXT_PUBLIC_GA_ID` | GA4 behind the consent banner |
 
 ### Install and run
 
@@ -540,17 +538,28 @@ pnpm dev          # http://localhost:3000
 ```
 
 ```bash
+pnpm typecheck    # tsc --noEmit
+pnpm test         # database rules (in-memory Postgres) and query/schema contract
 pnpm build        # production build
 pnpm start        # serve the build
-pnpm lint         # next lint
 ```
+
+CI (`.github/workflows/ci.yml`) runs typecheck, test and build.
+
+### Database migrations
+
+Apply the files in `supabase/migrations/` in filename order. Each can be re-run, but
+**re-running `20260903` on its own restores the older, more permissive grants and policies**:
+run `20261213` again afterwards.
+
+`20261213_marketplace_hardening.sql` and this code must be deployed together. The code calls
+functions that the older schema does not have.
 
 ### First-run setup
 
-1. Apply `supabase/migrations/` to your Supabase project. **Note:** only the blog CMS migration is
-   in the repo — the commerce schema must be provisioned separately.
-2. Visit `/admin/setup` to create the first admin account. This route disables itself permanently
-   once any admin exists.
+1. Apply the migrations.
+2. Visit `/admin/setup` immediately to create the first admin. Until an admin exists, the first
+   signed-in user to use that page becomes one.
 3. Seed categories from the admin **Categories** tab, then approve a vendor so products can be
    listed.
 
@@ -559,36 +568,12 @@ pnpm lint         # next lint
 # Project structure
 
 ```
-app/
-  (storefront)      home, products, categories, featured, search, store, about, sell
-  account/          overview, orders, profile, wishlist, reviews
-  admin/            dashboard + one-time setup
-  vendor/           dashboard + onboarding
-  auth/             login, sign-up, verify, forgot password, callback
-  blog/             index, article, category archive
-  cart/ checkout/ orders/
-  api/promos/validate
-  sitemap.ts  robots.ts  manifest.ts  error.tsx  not-found.tsx
-
-components/
-  layout/     header, footer, newsletter, skip-to-content
-  sections/   the eight home-page sections
-  products/   detail, grid, filters, sort, pagination, reviews, related
-  cart/ checkout/ orders/ account/
-  vendor/     10 dashboard tabs
-  admin/      14 dashboard tabs + blog CMS + SEO tools
-  blog/       card, sidebar, article renderer
-  ui/         26 Radix-based primitives
-
-lib/
-  actions/    52 server actions across 9 modules
-  supabase/   browser, server and middleware clients
-  seo/        structured data, canonical URLs, score analyzer
-  types.ts    32 entities, 25 status unions
-  validation.ts   30 Zod schemas
-  auth.ts  audit.ts  order-transitions.ts  order-utils.ts
-
-supabase/migrations/    blog CMS schema with RLS
+app/          routes: storefront, account/, admin/, vendor/, auth/, api/
+components/   layout, sections, products, cart, checkout, orders, account, vendor, admin, ui
+hooks/        client hooks
+lib/          actions/, supabase/, payments/, email/, seo/, types, validation, auth
+supabase/     migrations/
+tests/        database.test.mjs, contract.test.mjs
 ```
 
 ---

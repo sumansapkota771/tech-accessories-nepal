@@ -4,11 +4,13 @@ import { SiteHeader as Header } from "@/components/layout/site-header"
 import { Footer } from "@/components/layout/footer"
 import { CategoriesGrid } from "@/components/categories/categories-grid"
 import { getCategorySummaries } from "@/lib/catalog"
+import { getCanonicalUrl } from "@/lib/seo/canonical"
 import type { Metadata } from "next"
 
 export const metadata: Metadata = {
-  title: "Taxonomy & Categories â€” Tech Accessories Nepal",
+  title: "Taxonomy & Categories",
   description: "Browse our complete range of certified tech accessories categorized by device ecosystem and hardware function.",
+  alternates: { canonical: getCanonicalUrl("/categories") },
 }
 
 export default async function CategoriesPage() {

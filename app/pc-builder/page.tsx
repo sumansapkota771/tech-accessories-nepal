@@ -5,13 +5,15 @@ import { Breadcrumbs } from "@/components/ui/breadcrumb"
 import { PcBuilder, type PcBuilderSlot } from "@/components/pc-builder/pc-builder"
 import { getActiveProducts, getCategorySummaries } from "@/lib/catalog"
 import { getBreadcrumbSchema, JsonLdScript } from "@/lib/seo/structured-data"
+import { getCanonicalUrl } from "@/lib/seo/canonical"
 import { formatNPR } from "@/lib/currency"
 import { Boxes, Check, Megaphone, SlidersHorizontal, Truck } from "lucide-react"
 
 export const metadata: Metadata = {
-  title: "PC Builder — Compose Your Build | Tech Accessories Nepal",
+  title: "PC Builder — Compose Your Build",
   description:
     "Pick a processor, graphics card, RAM, storage and power supply, add a monitor, keyboard and mouse — see the total instantly and add your whole build to the cart.",
+  alternates: { canonical: getCanonicalUrl("/pc-builder") },
 }
 
 export const revalidate = 300

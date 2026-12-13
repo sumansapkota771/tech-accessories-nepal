@@ -10,6 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Store, Phone, MapPin, Star, CheckCircle, Package } from "lucide-react"
 import { createClient } from "@/lib/supabase/server"
 import { getProductRatings, attachRatings } from "@/lib/get-product-ratings"
+import { getCanonicalUrl } from "@/lib/seo/canonical"
 import type { Metadata } from "next"
 import type { Product } from "@/lib/types"
 
@@ -30,8 +31,9 @@ export async function generateMetadata({ params }: StorePageProps): Promise<Meta
   if (!vendor) return { title: "Store Not Found" }
 
   return {
-    title: `${vendor.store_name} - Tech Accessories Nepal`,
+    title: `${vendor.store_name}`,
     description: vendor.description?.slice(0, 160) || `Browse products from ${vendor.store_name} on Tech Accessories Nepal.`,
+    alternates: { canonical: getCanonicalUrl(`/store/${slug}`) },
   }
 }
 
@@ -41,7 +43,7 @@ export default async function StorePage({ params }: StorePageProps) {
 
   const { data: vendor, error: vendorError } = await supabase
     .from("vendors")
-    .select("*")
+    .select("id, store_name, description, logo_url, banner_url, phone, address")
     .eq("slug", slug)
     .eq("status", "approved")
     .single()

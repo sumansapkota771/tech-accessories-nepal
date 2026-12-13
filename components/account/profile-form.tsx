@@ -13,6 +13,7 @@ import { createClient } from "@/lib/supabase/client"
 import { useToast } from "@/hooks/use-toast"
 import type { User } from "@supabase/supabase-js"
 import type { Profile } from "@/lib/types"
+import { DataAndDeletion } from "@/components/account/danger-zone"
 
 interface ProfileFormProps {
   user: User
@@ -159,6 +160,8 @@ export function ProfileForm({ user, profile }: ProfileFormProps) {
           </div>
         </div>
       </div>
+
+      <DataAndDeletion />
     </div>
   )
 }

@@ -2,7 +2,7 @@
 
 import { usePathname } from "next/navigation"
 import Link from "next/link"
-import { User, Package, Settings, Heart, LogOut, Star } from "lucide-react"
+import { User, Package, Settings, Heart, LogOut, Star, Bell, MapPin } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
 import { useRouter } from "next/navigation"
 
@@ -30,6 +30,18 @@ export function AccountSidebar() {
       active: pathname === "/account/orders",
     },
     {
+      href: "/account/notifications",
+      label: "Notifications",
+      icon: Bell,
+      active: pathname === "/account/notifications",
+    },
+    {
+      href: "/account/addresses",
+      label: "Addresses",
+      icon: MapPin,
+      active: pathname === "/account/addresses",
+    },
+    {
       href: "/account/profile",
       label: "Profile Settings",
       icon: Settings,
@@ -52,8 +64,11 @@ export function AccountSidebar() {
   return (
     <>
       {/* Mobile: Horizontal scrolling tab strip */}
-      <div className="lg:hidden mb-6 -mx-[var(--gutter)] px-[var(--gutter)]">
-        <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none" style={{ scrollbarWidth: "none" }}>
+      <div className="lg:hidden mb-6 w-full max-w-full overflow-hidden">
+        <div
+          className="flex gap-2 overflow-x-auto pb-1 -mb-1 scrollbar-none"
+          style={{ scrollbarWidth: "none", WebkitOverflowScrolling: "touch" }}
+        >
           {menuItems.map((item) => (
             <Link
               key={item.href}

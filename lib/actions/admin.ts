@@ -4,6 +4,7 @@ import { requireAdmin } from "@/lib/auth"
 import { createAuditLog } from "@/lib/audit"
 import { createServerClient } from "@/lib/supabase/server"
 import { revalidatePath } from "next/cache"
+import type { ProductVariant } from "@/lib/types"
 
 interface ActionResult {
   success: boolean
@@ -241,6 +242,7 @@ export async function updateProductAdmin(
     condition?: string
     warranty?: string | null
     low_stock_threshold?: number
+    variants?: ProductVariant[] | null
   },
 ): Promise<ActionResult> {
   try {

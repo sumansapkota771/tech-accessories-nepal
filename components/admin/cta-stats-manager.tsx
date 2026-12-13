@@ -10,14 +10,6 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { useToast } from "@/hooks/use-toast"
 import { Save, Plus, Trash2, Zap, BarChart3, Eye } from "lucide-react"
 
-interface StatItem {
-  icon: string
-  value: number
-  suffix: string
-  label: string
-  color: string
-}
-
 interface CtaContent {
   id?: string
   section_type: string
@@ -41,9 +33,6 @@ interface StatsContent {
   title: string
   subtitle: string
   description: string
-  metadata: {
-    statistics: StatItem[]
-  }
   is_active: boolean
 }
 
@@ -60,7 +49,7 @@ export function CtaStatsManager() {
     cta_secondary_url: "/categories",
     metadata: {
       trust_points: [
-        "Free Delivery over Rs. 2000",
+        "Free Delivery over Rs. 5,000",
         "Cash on Delivery Available",
         "Manufacturer Warranty",
       ],
@@ -70,17 +59,9 @@ export function CtaStatsManager() {
 
   const [stats, setStats] = useState<StatsContent>({
     section_type: "stats",
-    title: "Trusted by Thousands",
+    title: "The marketplace today",
     subtitle: "",
     description: "Building Nepal's most trusted tech accessories marketplace",
-    metadata: {
-      statistics: [
-        { icon: "package", value: 500, suffix: "+", label: "Products", color: "var(--signal)" },
-        { icon: "users", value: 10000, suffix: "+", label: "Happy Customers", color: "var(--brand-green)" },
-        { icon: "award", value: 98, suffix: "%", label: "Satisfaction Rate", color: "var(--signal)" },
-        { icon: "trending-up", value: 50, suffix: "+", label: "Verified Vendors", color: "var(--brand-green)" },
-      ],
-    },
     is_active: true,
   })
 
@@ -128,9 +109,6 @@ export function CtaStatsManager() {
               title: row.title || stats.title,
               subtitle: row.subtitle || "",
               description: row.description || stats.description,
-              metadata: {
-                statistics: row.metadata?.statistics || stats.metadata.statistics,
-              },
               is_active: row.is_active ?? true,
             })
           }
@@ -172,7 +150,7 @@ export function CtaStatsManager() {
         title: stats.title,
         subtitle: stats.subtitle,
         description: stats.description,
-        metadata: stats.metadata,
+        metadata: {},
         is_active: stats.is_active,
         updated_at: new Date().toISOString(),
       }
@@ -224,15 +202,6 @@ export function CtaStatsManager() {
     })
   }
 
-  const updateStat = (idx: number, field: keyof StatItem, val: any) => {
-    const next = [...stats.metadata.statistics]
-    next[idx] = { ...next[idx], [field]: val }
-    setStats({
-      ...stats,
-      metadata: { statistics: next },
-    })
-  }
-
   if (isLoading) {
     return <div className="p-8 text-center text-muted-foreground">Loading CTA & Stats...</div>
   }
@@ -243,10 +212,10 @@ export function CtaStatsManager() {
         <div>
           <h2 className="text-xl font-bold tracking-[-0.02em] flex items-center gap-2">
             <Zap className="h-5 w-5 text-[var(--signal)]" />
-            CTA Banner &amp; Animated Statistics
+            CTA Banner &amp; Marketplace Numbers
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Manage bottom promotional call-to-action banner and numerical platform counters.
+            Manage the bottom call-to-action banner and the heading above the marketplace numbers.
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -365,9 +334,9 @@ export function CtaStatsManager() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <BarChart3 className="h-4 w-4 text-[var(--signal)]" />
-              Animated Milestone Statistics
+              Marketplace Numbers
             </CardTitle>
-            <CardDescription>Counters celebrating orders, products, and customer satisfaction</CardDescription>
+            <CardDescription>Heading for the numbers on the home page</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div>
@@ -375,7 +344,7 @@ export function CtaStatsManager() {
               <Input
                 value={stats.title}
                 onChange={(e) => setStats({ ...stats, title: e.target.value })}
-                placeholder="Trusted by Thousands"
+                placeholder="The marketplace today"
               />
             </div>
             <div>
@@ -387,50 +356,11 @@ export function CtaStatsManager() {
               />
             </div>
 
-            <div className="space-y-3 pt-2">
-              <Label>Milestone Counters</Label>
-              <div className="grid sm:grid-cols-2 gap-3">
-                {stats.metadata.statistics.map((st, idx) => (
-                  <div key={idx} className="p-4 border border-[var(--rule)] rounded-sm bg-muted/40 space-y-3">
-                    <div>
-                      <Label className="text-xs">Counter Label</Label>
-                      <Input
-                        value={st.label}
-                        onChange={(e) => updateStat(idx, "label", e.target.value)}
-                        className="h-8 text-xs font-semibold"
-                      />
-                    </div>
-                    <div className="grid grid-cols-2 gap-2">
-                      <div>
-                        <Label className="text-xs">Number Value</Label>
-                        <Input
-                          type="number"
-                          value={st.value}
-                          onChange={(e) => updateStat(idx, "value", Number(e.target.value))}
-                          className="h-8 text-xs"
-                        />
-                      </div>
-                      <div>
-                        <Label className="text-xs">Suffix (+, %)</Label>
-                        <Input
-                          value={st.suffix}
-                          onChange={(e) => updateStat(idx, "suffix", e.target.value)}
-                          className="h-8 text-xs"
-                        />
-                      </div>
-                    </div>
-                    <div>
-                      <Label className="text-xs">Icon (package/users/award/trending-up)</Label>
-                      <Input
-                        value={st.icon}
-                        onChange={(e) => updateStat(idx, "icon", e.target.value)}
-                        className="h-8 text-xs"
-                      />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
+            <p className="rounded-md border border-[var(--rule)] bg-muted/40 p-3 text-sm text-muted-foreground">
+              The numbers are counted from your database: listed products, approved sellers, customers with a
+              delivered order, and, once there are five reviews, the share rated 4 stars or more. A number at
+              zero is left out.
+            </p>
           </CardContent>
         </Card>
       </div>

@@ -1,7 +1,9 @@
 "use client"
 
-import { useState, Suspense, lazy } from "react"
+import { useState, useEffect, Suspense, lazy } from "react"
+import Image from "next/image"
 import { DashboardShell } from "@/components/dashboard/dashboard-shell"
+import { createBrowserClient } from "@/lib/supabase/client"
 import {
   faGauge,
   faChartLine,
@@ -19,6 +21,8 @@ import {
   faNewspaper,
   faSearch,
   faFilePen,
+  faRotateLeft,
+  faTicket,
 } from "@fortawesome/free-solid-svg-icons"
 
 const AdminStats = lazy(() => import("./admin-stats").then((m) => ({ default: m.AdminStats })))
@@ -29,6 +33,8 @@ const AdminCategories = lazy(() => import("./admin-categories").then((m) => ({ d
 const AdminVendors = lazy(() => import("./admin-vendors").then((m) => ({ default: m.AdminVendors })))
 const AdminStorefrontTabs = lazy(() => import("./admin-storefront").then((m) => ({ default: m.AdminStorefront })))
 const AdminOrders = lazy(() => import("./admin-orders").then((m) => ({ default: m.AdminOrders })))
+const AdminReturns = lazy(() => import("./admin-returns").then((m) => ({ default: m.AdminReturns })))
+const AdminPromos = lazy(() => import("./admin-promos").then((m) => ({ default: m.AdminPromos })))
 const AdminReviews = lazy(() => import("./admin-reviews").then((m) => ({ default: m.AdminReviews })))
 const AdminFinance = lazy(() => import("./admin-finance").then((m) => ({ default: m.AdminFinance })))
 const AdminUsers = lazy(() => import("./admin-users").then((m) => ({ default: m.AdminUsers })))
@@ -58,6 +64,8 @@ const NAV_ITEMS = [
   { value: "storefront", label: "Storefront", icon: faShop },
   { value: "vendors", label: "Vendors", icon: faStore },
   { value: "orders", label: "Orders", icon: faCartShopping },
+  { value: "returns", label: "Returns", icon: faRotateLeft },
+  { value: "promos", label: "Promo Codes", icon: faTicket },
   { value: "reviews", label: "Reviews", icon: faStar },
   { value: "finance", label: "Finance", icon: faDollarSign },
   { value: "users", label: "Users", icon: faUsers },
@@ -79,6 +87,8 @@ const TAB_META: Record<AdminTab, { title: string; subtitle: string }> = {
   storefront: { title: "Storefront", subtitle: "Manage navigation, homepage sections, brands, and maker projects" },
   vendors: { title: "Vendors", subtitle: "Approve applications and manage sellers" },
   orders: { title: "Orders", subtitle: "Track every order across all vendors" },
+  returns: { title: "Returns & Refunds", subtitle: "Decide return requests and record refunds" },
+  promos: { title: "Promo Codes", subtitle: "Create and switch off discount codes" },
   reviews: { title: "Reviews", subtitle: "Moderate customer reviews and manage reports" },
   finance: { title: "Finance", subtitle: "Platform earnings, commissions, and payouts" },
   users: { title: "Users", subtitle: "Manage buyers, vendors, and administrators" },
@@ -90,20 +100,48 @@ const TAB_META: Record<AdminTab, { title: string; subtitle: string }> = {
 
 export function AdminDashboard() {
   const [activeTab, setActiveTab] = useState<AdminTab>("overview")
+  const [qcPending, setQcPending] = useState(0)
   const meta = TAB_META[activeTab]
+
+  useEffect(() => {
+    const supabase = createBrowserClient()
+    let active = true
+
+    const loadQcCount = async () => {
+      const { count } = await supabase
+        .from("products")
+        .select("id", { count: "exact", head: true })
+        .eq("is_deleted", false)
+        .in("product_status", ["pending", "qc_changes_requested"])
+      if (active) setQcPending(count ?? 0)
+    }
+
+    loadQcCount()
+    // Refresh when the admin returns from another tab or re-focuses the window.
+    const onFocus = () => loadQcCount()
+    window.addEventListener("focus", onFocus)
+    return () => {
+      active = false
+      window.removeEventListener("focus", onFocus)
+    }
+  }, [activeTab])
+
+  const navItems = NAV_ITEMS.map((item) =>
+    item.value === "qc" ? { ...item, badge: qcPending } : item,
+  )
 
   return (
     <DashboardShell
       sidebarHeader={
         <div className="flex items-center gap-2.5 px-4 py-4">
-          <img src="/logo-mark.png" alt="" className="h-8 w-8 object-contain shrink-0" />
+          <Image src="/logo-mark.png" alt="" width={32} height={32} className="h-8 w-8 object-contain shrink-0" />
           <div className="min-w-0">
             <p className="text-sm font-semibold leading-tight truncate">Tech Accessories</p>
             <p className="text-[11px] text-muted-foreground leading-tight">Admin Panel</p>
           </div>
         </div>
       }
-      navItems={NAV_ITEMS}
+      navItems={navItems}
       activeTab={activeTab}
       onTabChange={(value) => setActiveTab(value as AdminTab)}
       topbarTitle={meta.title}
@@ -120,6 +158,8 @@ export function AdminDashboard() {
         {activeTab === "storefront" && <AdminStorefrontTabs />}
         {activeTab === "vendors" && <AdminVendors />}
         {activeTab === "orders" && <AdminOrders />}
+        {activeTab === "returns" && <AdminReturns />}
+        {activeTab === "promos" && <AdminPromos />}
         {activeTab === "reviews" && <AdminReviews />}
         {activeTab === "finance" && <AdminFinance />}
         {activeTab === "users" && <AdminUsers />}

@@ -1,5 +1,7 @@
 import type React from "react"
+import { Suspense } from "react"
 import type { Metadata, Viewport } from "next"
+import { RememberLastPage } from "@/components/auth/remember-last-page"
 import { GeistSans } from "geist/font/sans"
 import { GeistMono } from "geist/font/mono"
 import { Outfit } from "next/font/google"
@@ -12,8 +14,8 @@ import { Toaster } from "@/components/ui/toaster"
 import { SkipToContent } from "@/components/layout/skip-to-content"
 import { RevealObserver } from "@/components/ui/reveal-observer"
 import { MobileBottomNav } from "@/components/layout/mobile-bottom-nav"
-import { Suspense } from "react"
 import { SITE_URL } from "@/lib/site-config"
+import { AnalyticsConsent } from "@/components/analytics/consent"
 
 // We import the CSS ourselves above, so stop the library from injecting its
 // own <style> tag at runtime (that both duplicates it and causes a flash of
@@ -29,6 +31,7 @@ const outfit = Outfit({
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
+  manifest: "/manifest.webmanifest",
   title: {
     default: "Tech Accessories Nepal - Premium Tech Accessories Store",
     template: "%s | Tech Accessories Nepal",
@@ -86,15 +89,17 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={`font-sans ${GeistSans.variable} ${GeistMono.variable} ${outfit.variable} pb-16 md:pb-0`}>
-        <Suspense fallback={null}>
-          <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
-            <SkipToContent />
-            {children}
-            <MobileBottomNav />
-            <RevealObserver />
-            <Toaster />
-          </ThemeProvider>
-        </Suspense>
+        <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
+          <SkipToContent />
+          {children}
+          <MobileBottomNav />
+          <RevealObserver />
+          <Toaster />
+          <AnalyticsConsent />
+          <Suspense fallback={null}>
+            <RememberLastPage />
+          </Suspense>
+        </ThemeProvider>
         <Analytics />
       </body>
     </html>

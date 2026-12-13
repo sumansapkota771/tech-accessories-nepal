@@ -26,15 +26,15 @@ const nextConfig = {
     return config
   },
   images: {
+    formats: ["image/avif", "image/webp"],
+    // SVGs are still allowed (some seed/placeholder art is SVG) but the optimizer
+    // wraps them in a CSP sandbox so an uploaded SVG cannot execute script.
     dangerouslyAllowSVG: true,
+    contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
     remotePatterns: [
       {
         protocol: "https",
         hostname: "images.unsplash.com",
-      },
-      {
-        protocol: "https",
-        hostname: "*.unsplash.com",
       },
       {
         protocol: "https",

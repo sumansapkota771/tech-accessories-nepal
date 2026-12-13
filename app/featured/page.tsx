@@ -1,11 +1,13 @@
 ﻿import { SiteHeader as Header } from "@/components/layout/site-header"
 import { Footer } from "@/components/layout/footer"
 import { FeaturedProductsGrid } from "@/components/featured/featured-products-grid"
+import { getCanonicalUrl } from "@/lib/seo/canonical"
 import type { Metadata } from "next"
 
 export const metadata: Metadata = {
-  title: "Featured Products - Tech Accessories Nepal",
+  title: "Featured Products",
   description: "Discover our handpicked selection of premium tech accessories. Featured products at competitive prices.",
+  alternates: { canonical: getCanonicalUrl("/featured") },
 }
 
 export default function FeaturedPage() {

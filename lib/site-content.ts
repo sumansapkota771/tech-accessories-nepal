@@ -1,5 +1,4 @@
 import { createClient } from "@/lib/supabase/server"
-import { IS_MOCK } from "@/lib/data-source"
 import type {
   FooterContent,
   FooterColumn,
@@ -116,7 +115,6 @@ const DEFAULT_FOOTER: FooterContent = {
 
 async function loadRows(types: readonly string[]): Promise<Map<string, SiteContentRow>> {
   const map = new Map<string, SiteContentRow>()
-  if (IS_MOCK) return map
 
   try {
     const supabase = await createClient()

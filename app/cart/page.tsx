@@ -3,11 +3,13 @@ import { SiteHeader as Header } from "@/components/layout/site-header"
 import { Footer } from "@/components/layout/footer"
 import { CartContent } from "@/components/cart/cart-content"
 import { CartSkeleton } from "@/components/cart/cart-skeleton"
+import { getCanonicalUrl } from "@/lib/seo/canonical"
 import type { Metadata } from "next"
 
 export const metadata: Metadata = {
-  title: "Shopping Cart - Tech Accessories Nepal",
+  title: "Shopping Cart",
   description: "Review your items and proceed to checkout at Tech Accessories Nepal.",
+  alternates: { canonical: getCanonicalUrl("/cart") },
 }
 
 export default function CartPage() {

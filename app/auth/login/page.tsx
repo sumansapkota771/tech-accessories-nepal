@@ -5,6 +5,7 @@ import type React from "react"
 import { useState } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import Link from "next/link"
+import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -12,6 +13,8 @@ import { Label } from "@/components/ui/label"
 import { Separator } from "@/components/ui/separator"
 import { Eye, EyeOff, ArrowLeft } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
+import { getPostLoginPath, lastPage } from "@/lib/auth-redirect"
+import { GoogleButton } from "@/components/auth/google-button"
 import { useToast } from "@/hooks/use-toast"
 
 export default function LoginPage() {
@@ -24,26 +27,29 @@ export default function LoginPage() {
   const { toast } = useToast()
   const supabase = createClient()
 
-  const redirectTo = searchParams.get("redirect") || "/"
-
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
     setIsLoading(true)
 
     try {
-      const { error } = await supabase.auth.signInWithPassword({
+      const { data, error } = await supabase.auth.signInWithPassword({
         email,
         password,
       })
 
       if (error) throw error
 
+      const { data: profile } = await supabase.from("profiles").select("role").eq("id", data.user.id).maybeSingle()
+
       toast({
         title: "Welcome back!",
         description: "You have been successfully signed in.",
       })
 
-      router.push(redirectTo)
+      // replace, so Back doesn't return to the form; refresh drops pages cached while signed out.
+      const candidates = [searchParams.get("redirect"), lastPage()]
+      router.replace(getPostLoginPath(profile?.role, candidates, window.location.origin))
+      router.refresh()
     } catch (error: unknown) {
       toast({
         title: "Sign in failed",
@@ -67,12 +73,10 @@ export default function LoginPage() {
           </Button>
         </div>
 
-        <Card>
+        <Card className="py-8">
           <CardHeader className="text-center">
             <div className="mx-auto mb-4">
-              <div className="h-12 w-12 rounded-lg bg-primary flex items-center justify-center mx-auto">
-                <span className="text-primary-foreground font-bold text-lg">TA</span>
-              </div>
+              <Image src="/logo-mark.png" alt="" width={56} height={56} priority className="mx-auto size-14 rounded-xl bg-white object-contain p-1 ring-1 ring-black/5" />
             </div>
             <CardTitle className="text-2xl">Welcome Back</CardTitle>
             <CardDescription>Sign in to your Tech Accessories Nepal account</CardDescription>
@@ -120,14 +124,16 @@ export default function LoginPage() {
                 </Link>
               </div>
 
-              <Button type="submit" className="w-full" disabled={isLoading}>
+              <Button type="submit" variant="signal" className="w-full" disabled={isLoading}>
                 {isLoading ? "Signing in..." : "Sign In"}
               </Button>
             </form>
 
             <Separator className="my-6" />
 
-            <div className="text-center text-sm">
+            <GoogleButton redirect={searchParams.get("redirect")} />
+
+            <div className="mt-6 text-center text-sm">
               Don't have an account?{" "}
               <Link href="/auth/sign-up" className="text-primary hover:underline font-medium">
                 Sign up

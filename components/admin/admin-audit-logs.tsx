@@ -310,7 +310,7 @@ export function AdminAuditLogs() {
 
       {/* Detail Dialog */}
       <Dialog open={!!detailLog} onOpenChange={() => setDetailLog(null)}>
-        <DialogContent className="max-w-lg">
+        <DialogContent className="sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>Audit Log Detail</DialogTitle>
             <DialogDescription>

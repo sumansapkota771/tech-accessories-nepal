@@ -1,17 +1,18 @@
 "use client"
 
 import Link from "next/link"
+import Image from "next/image"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Eye, RotateCcw, X } from "lucide-react"
-import { cancelOrder } from "@/lib/actions/orders"
+import { Eye, RotateCcw, X, Download } from "lucide-react"
+import { cancelOrder, reorderOrder } from "@/lib/actions/orders"
+import { notifyCartChanged } from "@/lib/cart-events"
 import { getStatusColor, formatStatus } from "@/lib/order-utils"
 import type { Order, OrderItem } from "@/lib/types"
 import { formatNPR } from "@/lib/currency"
 import { useToast } from "@/hooks/use-toast"
 import { useState } from "react"
 import { useRouter } from "next/navigation"
-import { createBrowserClient } from "@/lib/supabase/client"
 
 interface OrdersListProps {
   orders: (Order & {
@@ -34,7 +35,6 @@ interface OrdersListProps {
 
 export function OrdersList({ orders }: OrdersListProps) {
   const [isLoading, setIsLoading] = useState<string | null>(null)
-  const supabase = createBrowserClient()
   const { toast } = useToast()
   const router = useRouter()
 
@@ -45,23 +45,19 @@ export function OrdersList({ orders }: OrdersListProps) {
   }) => {
     setIsLoading(order.id)
     try {
-      const cartItems = order.order_items.map((item) => ({
-        user_id: order.user_id,
-        product_id: item.product_id,
-        quantity: item.quantity,
-      }))
+      const result = await reorderOrder(order.id)
+      if (!result.success) throw new Error(result.error)
 
-      const { error } = await supabase
-        .from("cart_items")
-        .upsert(cartItems, { onConflict: "user_id,product_id" })
-
-      if (error) throw error
-
-      toast({ title: "Items added to cart", description: "All items from this order have been added to your cart." })
+      notifyCartChanged()
+      toast({ title: "Items added to cart", description: "Items from this order are in your cart." })
       router.push("/cart")
     } catch (error) {
       console.error("Error reordering:", error)
-      toast({ title: "Error", description: "Failed to add items to cart.", variant: "destructive" })
+      toast({
+        title: "Error",
+        description: error instanceof Error ? error.message : "Failed to add items to cart.",
+        variant: "destructive",
+      })
     } finally {
       setIsLoading(null)
     }
@@ -155,12 +151,14 @@ export function OrdersList({ orders }: OrdersListProps) {
                 {order.order_items.slice(0, 4).map((item) => (
                   <div
                     key={item.id}
-                    className="flex-shrink-0 w-16 h-16 rounded-sm overflow-hidden bg-[var(--paper)] border border-[var(--rule)]"
+                    className="relative flex-shrink-0 w-16 h-16 rounded-sm overflow-hidden bg-[var(--paper)] border border-[var(--rule)]"
                   >
-                    <img
-                      src={item.products?.image_url || "/placeholder.svg?height=64&width=64"}
+                    <Image
+                      src={item.products?.image_url || "/placeholder.png"}
                       alt={item.products?.name || "Product"}
-                      className="w-full h-full object-cover"
+                      fill
+                      sizes="64px"
+                      className="object-cover"
                     />
                   </div>
                 ))}
@@ -178,6 +176,13 @@ export function OrdersList({ orders }: OrdersListProps) {
                     <Eye className="h-3.5 w-3.5 mr-1.5" />
                     View Details & Tracking
                   </Link>
+                </Button>
+
+                <Button variant="outline" size="sm" className="h-8 text-xs" asChild>
+                  <a href={`/orders/${order.id}/receipt`} target="_blank" rel="noopener noreferrer">
+                    <Download className="h-3.5 w-3.5 mr-1.5" />
+                    Receipt
+                  </a>
                 </Button>
 
                 {(order.status === "pending" || order.status === "confirmed") && (

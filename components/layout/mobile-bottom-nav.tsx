@@ -163,7 +163,7 @@ export function MobileBottomNav({ className }: BottomNavProps) {
             strokeWidth={isCart ? 2.5 : 1.75}
           />
           {cartCount > 0 && (
-            <span className="absolute top-0.5 right-[calc(50%-1.1rem)] min-w-[18px] h-[18px] px-1 rounded-full bg-[var(--brand-green)] text-white text-[10px] font-bold flex items-center justify-center tabular-nums shadow-md animate-in fade-in zoom-in duration-300">
+            <span className="absolute top-0.5 right-[calc(50%-1.1rem)] min-w-[18px] h-[18px] px-1 rounded-full bg-[var(--signal)] text-white text-[10px] font-bold flex items-center justify-center tabular-nums shadow-md animate-in fade-in zoom-in duration-300">
               {cartCount > 99 ? "99+" : cartCount}
             </span>
           )}

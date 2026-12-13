@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: TechArticleCategoryProps): Pr
   if (!category) return { title: "Category Not Found" }
 
   return {
-    title: category.meta_title || `${category.name} — Tech Articles | Tech Accessories Nepal`,
+    title: category.meta_title || `${category.name} — Tech Articles`,
     description: category.meta_description || category.description || undefined,
     alternates: { canonical: getCanonicalUrl(`/tech-articles/category/${slug}`) },
   }

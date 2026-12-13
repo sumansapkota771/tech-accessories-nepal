@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useState, useMemo } from "react"
+import Image from "next/image"
 import {
   Card,
   CardContent,
@@ -388,9 +389,8 @@ export function AdminReviews() {
                   {review.images && review.images.length > 0 && (
                     <div className="flex gap-2">
                       {review.images.map((img, idx) => (
-                        <div key={idx} className="w-12 h-12 rounded border overflow-hidden bg-muted">
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img src={img} alt="" className="w-full h-full object-cover" />
+                        <div key={idx} className="relative w-12 h-12 rounded border overflow-hidden bg-muted">
+                          <Image src={img} alt="" fill sizes="48px" className="object-cover" />
                         </div>
                       ))}
                     </div>

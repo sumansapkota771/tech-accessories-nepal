@@ -30,3 +30,9 @@ export function getStatusColor(status: string) {
 export function formatStatus(status: string) {
   return status.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())
 }
+
+/** "Cable (color: Black, length: 1m)" */
+export function withVariants(name: string, variants: Record<string, string> | null | undefined): string {
+  const chosen = Object.entries(variants ?? {})
+  return chosen.length ? `${name} (${chosen.map(([k, v]) => `${k}: ${v}`).join(", ")})` : name
+}

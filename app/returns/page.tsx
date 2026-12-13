@@ -1,6 +1,7 @@
 ﻿import { SiteHeader as Header } from "@/components/layout/site-header"
 import { Footer } from "@/components/layout/footer"
 import { createClient } from "@/lib/supabase/server"
+import { getCanonicalUrl } from "@/lib/seo/canonical"
 import type { Metadata } from "next"
 import { RotateCcw, ShieldCheck, ArrowLeft, Clock } from "lucide-react"
 import Link from "next/link"
@@ -8,8 +9,9 @@ import Link from "next/link"
 export const revalidate = 300 // 5 minutes cache
 
 export const metadata: Metadata = {
-  title: "Returns & Refund Policy â€” Tech Accessories Nepal",
+  title: "Returns & Refund Policy",
   description: "Comprehensive 7-day inspection and return guidelines for authentic tech accessories.",
+  alternates: { canonical: getCanonicalUrl("/returns") },
 }
 
 const DEFAULT_RETURNS = {
@@ -37,7 +39,7 @@ const DEFAULT_RETURNS = {
     {
       heading: "4. Refund Processing Timeline",
       content:
-        "Once the returned product is inspected and verified at our Kathmandu facility, refunds are processed within 24â€“48 hours directly to your eSewa, Khalti wallet, or bank account.",
+        "Once the returned product is inspected and verified at our Kathmandu facility, refunds are processed within 24–48 hours directly to your eSewa, Khalti wallet, or bank account.",
     },
     {
       heading: "5. How to Initiate a Return",

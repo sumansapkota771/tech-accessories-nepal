@@ -23,7 +23,7 @@ export default async function ProfilePage() {
     <div className="min-h-screen flex flex-col bg-[var(--paper)] text-[var(--ink)]">
       <Header />
       <main className="flex-1">
-        <div className="shell py-10 lg:py-14">
+        <div className="shell py-10 lg:py-14 overflow-x-clip">
           <div className="mb-10 pb-8 border-b border-[var(--rule)]">
             <p className="t-label text-[var(--signal-ink)] mb-2">Member Portal</p>
             <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.03em] text-[var(--ink)]">
@@ -34,11 +34,11 @@ export default async function ProfilePage() {
             </p>
           </div>
 
-          <div className="grid lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+          <div className="grid lg:grid-cols-12 gap-8 lg:gap-10 items-start min-w-0">
             <div className="lg:col-span-3 lg:sticky lg:top-24">
               <AccountSidebar />
             </div>
-            <div className="lg:col-span-9">
+            <div className="lg:col-span-9 min-w-0">
               <ProfileForm user={user} profile={profile} />
             </div>
           </div>

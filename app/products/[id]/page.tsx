@@ -7,8 +7,8 @@ import { ProductDetails } from "@/components/products/product-details"
 import { RelatedProducts } from "@/components/products/related-products"
 import { getCanonicalUrl } from "@/lib/seo/canonical"
 import { getGuidesForProduct, getProductById, getProductReviews } from "@/lib/catalog"
+import { createClient } from "@/lib/supabase/server"
 import { getProductSchema, getBreadcrumbSchema, JsonLdScript } from "@/lib/seo/structured-data"
-import { IS_MOCK } from "@/lib/data-source"
 import type { Metadata } from "next"
 
 interface ProductPageProps {
@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
   if (!product) return { title: "Product Not Found" }
 
   return {
-    title: `${product.name} - Tech Accessories Nepal`,
+    title: product.name,
     description: product.description?.slice(0, 160) || `Buy ${product.name} at Tech Accessories Nepal. Price: Rs. ${product.price.toLocaleString()}`,
     openGraph: {
       title: product.name,
@@ -42,24 +42,17 @@ export default async function ProductPage({ params }: ProductPageProps) {
     notFound()
   }
 
-  let user: { id: string } | null = null
-  if (!IS_MOCK) {
-    const { createClient } = await import("@/lib/supabase/server")
-    const supabase = await createClient()
-    const {
-      data: { user: authUser },
-    } = await supabase.auth.getUser()
-    user = authUser
-  }
+  const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
 
   const reviews = await getProductReviews(id)
 
   const existingReview = user ? reviews.find((r) => r.user_id === user.id) || null : null
 
   let canReview = false
-  if (user && !existingReview && !IS_MOCK) {
-    const { createClient } = await import("@/lib/supabase/server")
-    const supabase = await createClient()
+  if (user && !existingReview) {
     const { data: purchasedItems } = await supabase
       .from("order_items")
       .select("id, orders!inner ( user_id, status ), suborders ( status )")

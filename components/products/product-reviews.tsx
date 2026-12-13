@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useMemo } from "react"
+import Image from "next/image"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -386,8 +387,7 @@ export function ProductReviews({
                               onClick={() => setExpandedImages(expandedImages === img ? null : img)}
                               className="relative w-16 h-16 rounded-lg overflow-hidden border bg-muted hover:opacity-80 transition-opacity"
                             >
-                              {/* eslint-disable-next-line @next/next/no-img-element */}
-                              <img src={img} alt={`Review photo ${idx + 1}`} className="w-full h-full object-cover" />
+                              <Image src={img} alt={`Review photo ${idx + 1}`} fill sizes="64px" className="object-cover" />
                             </button>
                           ))}
                         </div>

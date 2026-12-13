@@ -4,6 +4,7 @@ import { Footer } from "@/components/layout/footer"
 import { VendorOnboardingForm } from "@/components/vendor/vendor-onboarding-form"
 import { VendorApplicationStatus } from "@/components/vendor/vendor-application-status"
 import { createClient } from "@/lib/supabase/server"
+import type { Vendor } from "@/lib/types"
 
 export default async function VendorOnboardingPage() {
   const supabase = await createClient()
@@ -16,7 +17,7 @@ export default async function VendorOnboardingPage() {
     redirect("/auth/login?redirect=/vendor/onboarding")
   }
 
-  const { data: vendor } = await supabase.from("vendors").select("*").eq("user_id", user.id).maybeSingle()
+  const { data: vendor } = await supabase.rpc("vendor_records", { p_user_id: user.id }).maybeSingle<Vendor>()
 
   if (vendor?.status === "approved") {
     redirect("/vendor")

@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server"
-import { createServerClient } from "@/lib/supabase/server"
 import { verifyStripeWebhook, getStripeConfig } from "@/lib/payments/stripe"
-import { capturePayment } from "@/lib/payments/capture"
+import { canCapturePayments, capturePayment } from "@/lib/payments/capture"
 
 export const dynamic = "force-dynamic"
 
@@ -20,7 +19,7 @@ interface StripePaymentIntentSucceeded {
  */
 export async function POST(req: Request) {
   const { enabled } = getStripeConfig()
-  if (!enabled) return new NextResponse("Stripe not configured", { status: 404 })
+  if (!enabled || !canCapturePayments()) return new NextResponse("Stripe not configured", { status: 404 })
 
   const rawBody = await req.text()
   const signature = req.headers.get("stripe-signature")
@@ -38,15 +37,7 @@ export async function POST(req: Request) {
     const orderId = intent.metadata?.order_id
     if (!orderId) return new NextResponse("No order_id in metadata", { status: 400 })
 
-    const supabase = await createServerClient()
-    const { data: order } = await supabase
-      .from("orders")
-      .select("id, user_id, total_amount, payment_status")
-      .eq("id", orderId)
-      .single()
-
-    if (!order) return new NextResponse("Order not found", { status: 404 })
-    if (order.payment_status === "paid") return new NextResponse("OK", { status: 200 })
+    if (intent.currency?.toLowerCase() !== "npr") return new NextResponse("Unexpected currency", { status: 400 })
 
     const result = await capturePayment({
       orderId,
@@ -54,10 +45,9 @@ export async function POST(req: Request) {
       providerReference: intent.id,
       amount: (intent.amount_received ?? 0) / 100,
       idempotencyKey: `pay:stripe:${orderId}:${intent.id}`,
-      providerPayload: { id: intent.id, currency: intent.currency },
     })
 
-    if (!result.success && !result.alreadyCaptured) {
+    if (!result.success) {
       return new NextResponse(result.error || "Capture failed", { status: 500 })
     }
   }

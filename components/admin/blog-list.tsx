@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useMemo, useCallback } from "react"
+import Image from "next/image"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -164,11 +165,9 @@ export function BlogList({ initialPosts, onEditPost, onNewPost }: BlogListProps)
                   aria-label={`Edit ${post.title}`}
                 >
                   {post.cover_image && (
-                    <img
-                      src={post.cover_image}
-                      alt=""
-                      className="hidden size-10 shrink-0 rounded-md object-cover sm:block"
-                    />
+                    <span className="relative hidden size-10 shrink-0 overflow-hidden rounded-md bg-muted sm:block">
+                      <Image src={post.cover_image} alt="" fill sizes="40px" className="object-cover" />
+                    </span>
                   )}
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium">{post.title}</p>

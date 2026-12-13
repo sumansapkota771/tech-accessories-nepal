@@ -1,11 +1,14 @@
-﻿import type { Metadata } from "next"
+﻿import { Search } from "lucide-react"
+import type { Metadata } from "next"
 import { SiteHeader as Header } from "@/components/layout/site-header"
 import { Footer } from "@/components/layout/footer"
 import { ProductCard } from "@/components/ui/product-card"
 import { searchProducts, getPosts } from "@/lib/catalog"
+import { getCanonicalUrl } from "@/lib/seo/canonical"
 import { SearchInput } from "@/components/search/search-input"
 import type { Product } from "@/lib/types"
 import Link from "next/link"
+import Image from "next/image"
 import { formatDistanceToNow } from "date-fns"
 
 export const revalidate = 0
@@ -18,8 +21,9 @@ export async function generateMetadata({
   const params = await searchParams
   const q = params.q || ""
   return {
-    title: q ? `Search: ${q} â€” Tech Accessories Nepal` : "Search â€” Tech Accessories Nepal",
+    title: q ? `Search: ${q}` : "Search",
     description: q ? `Search results for "${q}"` : "Search products and blog posts on Tech Accessories Nepal",
+    alternates: { canonical: getCanonicalUrl("/search") },
   }
 }
 
@@ -63,7 +67,7 @@ export default async function SearchPage({
       <Header />
       <main className="flex-1" id="main-content">
         <section className="py-12 bg-background border-b border-border/50">
-          <div className="container mx-auto px-4 max-w-5xl">
+          <div className="mx-auto w-full px-4 max-w-5xl">
             <h1 className="text-3xl font-bold mb-2">
               {query ? `Results for "${query}"` : "Search"}
             </h1>
@@ -76,10 +80,10 @@ export default async function SearchPage({
         </section>
 
         <section className="py-12">
-          <div className="container mx-auto px-4 max-w-5xl">
+          <div className="mx-auto w-full px-4 max-w-5xl">
             {!query ? (
               <div className="max-w-md mx-auto text-center py-16">
-                <div className="text-4xl mb-4">ðŸ”</div>
+                <Search className="h-10 w-10 mx-auto mb-4 text-muted-foreground" aria-hidden="true" />
                 <p className="text-lg font-medium mb-2">What are you looking for?</p>
                 <p className="text-sm text-muted-foreground mb-6">
                   Search for products, brands, or blog posts
@@ -117,11 +121,13 @@ export default async function SearchPage({
                           className="flex gap-4 p-4 border border-border/50 rounded-xl hover:border-border transition-colors bg-card"
                         >
                           {post.cover_image && (
-                            <div className="w-20 h-20 rounded-lg overflow-hidden shrink-0 bg-muted">
-                              <img
+                            <div className="relative w-20 h-20 rounded-lg overflow-hidden shrink-0 bg-muted">
+                              <Image
                                 src={post.cover_image}
                                 alt={post.title}
-                                className="w-full h-full object-cover"
+                                fill
+                                sizes="80px"
+                                className="object-cover"
                               />
                             </div>
                           )}

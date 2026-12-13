@@ -3,12 +3,14 @@
 import { SiteHeader as Header } from "@/components/layout/site-header"
 import { Footer } from "@/components/layout/footer"
 import { Shield, Truck, Headphones, CreditCard, RotateCcw, MapPin, Phone, Mail } from "lucide-react"
+import { getCanonicalUrl } from "@/lib/seo/canonical"
 import type { Metadata } from "next"
 
 export const metadata: Metadata = {
-  title: "About Us - Tech Accessories Nepal",
+  title: "About Us",
   description:
     "Learn about Tech Accessories Nepal. Your trusted source for premium tech accessories with quality guaranteed, fast delivery, and competitive prices.",
+  alternates: { canonical: getCanonicalUrl("/about") },
 }
 
 export default function AboutPage() {

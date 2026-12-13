@@ -6,40 +6,52 @@
 /* ============================================================================
    CATALOGUE — the design system for Tech Accessories Nepal
    ----------------------------------------------------------------------------
-   Ink on paper. Structure comes from hairline rules and the grid, never from
-   boxes. Colour is signal: the brand purple appears only where it carries
-   meaning (primary action, active state, focus, stock). Photography sits on a
-   neutral field with no chrome around it.
+   Colours come from the logo (see Design.md):
+     purple  --signal      commitment: buy, add to cart, discounts, active state
+     blue    --brand-blue  wayfinding: links, labels, announcements
+   Text is a navy-charcoal and surfaces are a cool light grey, so both logo
+   colours read clearly against them. .surface-deep turns any block into a
+   navy brand field without restyling its children.
 
    The shadcn token names are kept and re-pointed so every surface outside the
-   storefront (admin, vendor) inherits the new neutrals without restructuring.
+   storefront (admin, vendor) inherits the neutrals without restructuring.
    ========================================================================== */
 
 :root {
   /* --- Ground and ink ---------------------------------------------------- */
-  --paper: oklch(0.99 0 0); /* pristine neutral paper */
-  --paper-sunk: oklch(0.97 0.01 330); /* subtle purple-tinted image field, inset wells */
+  --paper: oklch(0.994 0.001 255);
+  --paper-sunk: oklch(0.968 0.006 255); /* image field, inset wells */
   --paper-raised: oklch(1 0 0); /* sheets that sit above the page */
 
-  --ink: oklch(0.15 0 0); /* headlines, prices, primary text */
-  --ink-2: oklch(0.40 0.06 330); /* body, descriptors */
-  --ink-3: oklch(0.55 0.06 330); /* metadata, captions */
+  --ink: oklch(0.21 0.035 262); /* headlines, prices, primary text */
+  --ink-2: oklch(0.42 0.035 262); /* body, descriptors */
+  --ink-3: oklch(0.52 0.03 262); /* metadata, captions */
 
-  --rule: oklch(0.90 0.005 330); /* hairline, slightly cool/purple separator */
-  --rule-strong: oklch(0.80 0.01 330); /* emphasis rule, active underline */
+  --rule: oklch(0.912 0.01 255); /* hairline */
+  --rule-strong: oklch(0.825 0.018 255); /* emphasis rule */
 
-  /* --- Signal ------------------------------------------------------------ */
-  --signal: oklch(0.483 0.184 329.6); /* brand purple #93278F */
-  --signal-ink: oklch(0.395 0.168 329.6); /* purple readable as text on paper */
+  /* --- Brand: logo purple ------------------------------------------------- */
+  --signal: oklch(0.483 0.184 329.6); /* #93278F */
+  --signal-ink: oklch(0.42 0.17 329.6);
   --signal-wash: oklch(0.483 0.184 329.6 / 0.08);
 
-  /* --- Secondary Brand Tone (Green) --------------------------------------- */
-  --brand-green: oklch(0.55 0.12 160); /* Strategic green emphasis */
+  /* --- Brand: logo blue --------------------------------------------------- */
+  --brand-blue: oklch(0.54 0.125 247); /* #1D74B4 */
+  --brand-blue-ink: oklch(0.47 0.12 250); /* readable as text on paper */
+  --brand-blue-wash: oklch(0.54 0.125 247 / 0.1);
+
+  /* --- Deep brand fields -------------------------------------------------- */
+  --brand-navy: oklch(0.235 0.065 258);
+  --brand-plum: oklch(0.4 0.16 329.6);
+
+  /* --- Stock and success -------------------------------------------------- */
+  --brand-green: oklch(0.53 0.12 160);
 
   /* --- States ------------------------------------------------------------ */
-  --positive: oklch(0.55 0.12 160);
-  --caution: oklch(0.6 0.14 68);
+  --positive: oklch(0.53 0.12 160);
+  --caution: oklch(0.54 0.13 58);
   --critical: oklch(0.53 0.2 22);
+  --brand-orange: var(--caution);
 
   /* --- Type -------------------------------------------------------------- */
   --step-display: clamp(3rem, 9vw, 6.5rem);
@@ -89,13 +101,13 @@
   --ring: var(--signal);
 
   --chart-1: oklch(0.483 0.184 329.6);
-  --chart-2: oklch(0.45 0.02 265);
+  --chart-2: oklch(0.54 0.125 247);
   --chart-3: oklch(0.62 0.14 320);
   --chart-4: oklch(0.68 0.012 265);
   --chart-5: oklch(0.53 0.2 22);
 
-  /* Squared-off. Radius is a control-scale detail, never a page-scale one. */
-  --radius: 0.25rem;
+  /* Softened to match the logo's rounded strokes (Design.md: 8px controls). */
+  --radius: 0.5rem;
 
   --sidebar: var(--paper-raised);
   --sidebar-foreground: var(--ink);
@@ -107,27 +119,34 @@
   --sidebar-ring: var(--signal);
 }
 
-/* Dark: the same catalogue printed on black stock. Ink and paper swap roles;
-   the signal purple lifts so it stays legible against the deep ground. */
+/* Dark: ink and paper swap roles; both brand hues lift so they stay legible
+   against the deep navy ground. */
 .dark {
-  --paper: oklch(0.14 0 0);
-  --paper-sunk: oklch(0.16 0.01 330);
-  --paper-raised: oklch(0.18 0.01 330);
+  --paper: oklch(0.17 0.022 262);
+  --paper-sunk: oklch(0.205 0.028 262);
+  --paper-raised: oklch(0.23 0.03 262);
 
-  --ink: oklch(0.98 0 0);
-  --ink-2: oklch(0.75 0.06 330);
-  --ink-3: oklch(0.60 0.06 330);
+  --ink: oklch(0.97 0.005 255);
+  --ink-2: oklch(0.82 0.022 255);
+  --ink-3: oklch(0.7 0.03 255);
 
-  --rule: oklch(0.25 0.01 330);
-  --rule-strong: oklch(0.35 0.01 330);
+  --rule: oklch(0.3 0.03 262);
+  --rule-strong: oklch(0.42 0.04 262);
 
-  --signal: oklch(0.66 0.165 329.6);
-  --signal-ink: oklch(0.74 0.15 329.6);
-  --signal-wash: oklch(0.66 0.165 329.6 / 0.14);
+  --signal: oklch(0.58 0.19 329.6);
+  --signal-ink: oklch(0.78 0.13 329.6);
+  --signal-wash: oklch(0.58 0.19 329.6 / 0.2);
 
-  --brand-green: oklch(0.65 0.12 160);
+  --brand-blue: oklch(0.62 0.125 245);
+  --brand-blue-ink: oklch(0.78 0.1 242);
+  --brand-blue-wash: oklch(0.62 0.125 245 / 0.18);
 
-  --positive: oklch(0.65 0.12 160);
+  --brand-navy: oklch(0.22 0.055 258);
+  --brand-plum: oklch(0.36 0.14 329.6);
+
+  --brand-green: oklch(0.68 0.12 160);
+
+  --positive: oklch(0.68 0.12 160);
   --caution: oklch(0.78 0.14 68);
   --critical: oklch(0.66 0.19 22);
 
@@ -138,7 +157,7 @@
   --warning-foreground: oklch(0.145 0.008 265);
 
   --chart-1: oklch(0.66 0.165 329.6);
-  --chart-2: oklch(0.75 0.015 265);
+  --chart-2: oklch(0.72 0.11 242);
   --chart-3: oklch(0.74 0.14 320);
   --chart-4: oklch(0.5 0.012 265);
   --chart-5: oklch(0.66 0.19 22);
@@ -160,6 +179,8 @@
   --color-signal: var(--signal);
   --color-signal-ink: var(--signal-ink);
   --color-positive: var(--positive);
+  --color-brand-blue: var(--brand-blue);
+  --color-brand-navy: var(--brand-navy);
   --color-caution: var(--caution);
   --color-critical: var(--critical);
 
@@ -216,6 +237,17 @@
     @apply bg-background text-foreground antialiased;
     font-feature-settings: "cv11", "ss01";
     text-rendering: optimizeLegibility;
+    /* Never allow a stray wide child to scroll the whole page sideways on
+       mobile. `clip` (not `hidden`) so it doesn't break position: sticky. */
+    overflow-x: clip;
+  }
+
+  /* Media and embeds stay within their container by default. */
+  img,
+  video,
+  iframe,
+  canvas {
+    max-width: 100%;
   }
 
   /* Headlines belong to the display face and are set tight and flush left. */
@@ -256,15 +288,14 @@
   color: oklch(1 0 0);
 }
 
-.dark ::selection {
-  color: oklch(0.145 0.008 265);
-}
-
 html {
   caret-color: var(--signal);
   scroll-behavior: smooth;
   /* The sticky header must not cover the target of an in-page anchor. */
   scroll-padding-top: 6rem;
+  /* Belt-and-braces with body: never scroll the page sideways on mobile.
+     `clip` keeps position: sticky working (unlike `hidden`). */
+  overflow-x: clip;
 }
 
 :focus-visible {
@@ -336,6 +367,61 @@ a {
 }
 .rule-bottom {
   border-bottom: 1px solid var(--rule);
+}
+
+/* ============================================================================
+   Brand fields — re-points the tokens, so children need no dark variants.
+   ========================================================================== */
+
+.surface-deep,
+.surface-plum {
+  --paper: var(--brand-navy);
+  --paper-sunk: oklch(1 0 0 / 0.07);
+  --paper-raised: oklch(1 0 0 / 0.1);
+  --ink: oklch(0.98 0.004 255);
+  --ink-2: oklch(0.87 0.025 255);
+  --ink-3: oklch(0.77 0.035 255);
+  --rule: oklch(1 0 0 / 0.14);
+  --rule-strong: oklch(1 0 0 / 0.32);
+  --signal-ink: oklch(0.82 0.12 329.6);
+  --brand-blue-ink: oklch(0.82 0.09 240);
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --muted-foreground: var(--ink-2);
+  --border: var(--rule);
+  --input: var(--rule);
+  background-color: var(--paper);
+  color: var(--ink);
+}
+.surface-plum {
+  --paper: var(--brand-plum);
+  --ink-2: oklch(0.93 0.035 329.6);
+  --ink-3: oklch(0.87 0.055 329.6);
+  --brand-blue-ink: oklch(0.9 0.05 240);
+}
+.surface-deep :focus-visible,
+.surface-plum :focus-visible {
+  outline-color: oklch(0.98 0.004 255);
+}
+
+/* Section-level "see more" link: blue is the way to somewhere else. */
+.link-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  flex-shrink: 0;
+  font-size: var(--step-label);
+  font-weight: 600;
+  color: var(--brand-blue-ink);
+}
+.link-more:hover {
+  text-decoration: underline;
+}
+.link-more svg {
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.link-more:hover svg {
+  transform: translateX(2px);
 }
 
 /* ============================================================================
@@ -449,7 +535,7 @@ a {
   transition: text-decoration-color var(--dur-fast) var(--ease-out);
 }
 .prose-catalogue a:hover {
-  text-decoration-color: var(--signal);
+  text-decoration-color: var(--brand-blue);
 }
 
 /* ============================================================================
@@ -519,8 +605,8 @@ a {
   left: 0;
   right: 0;
   bottom: -0.1rem;
-  height: 1.5px;
-  background: currentColor;
+  height: 2px;
+  background: var(--brand-blue);
   transform: scaleX(0);
   transform-origin: left;
   transition: transform var(--dur) var(--ease-out);

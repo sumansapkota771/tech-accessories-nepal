@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import Image from "next/image"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -165,11 +166,15 @@ export function AdminQualityControl() {
                 key={product.id}
                 className="flex items-center gap-4 p-4 rounded-lg border hover:bg-muted/30 transition-colors"
               >
-                <img
-                  src={product.image_url || "/placeholder.svg?height=60&width=60"}
-                  alt={product.name}
-                  className="h-14 w-14 rounded object-cover shrink-0"
-                />
+                <div className="relative h-14 w-14 shrink-0 rounded overflow-hidden bg-muted">
+                  <Image
+                    src={product.image_url || "/placeholder.png"}
+                    alt={product.name}
+                    fill
+                    sizes="56px"
+                    className="object-cover"
+                  />
+                </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
                     <h3 className="font-medium truncate">{product.name}</h3>
@@ -220,7 +225,7 @@ export function AdminQualityControl() {
         {/* Review Dialog */}
         {reviewDialogProduct && (
           <Dialog open={!!reviewDialogProduct} onOpenChange={() => setReviewDialogProduct(null)}>
-            <DialogContent className="max-w-lg">
+            <DialogContent className="sm:max-w-lg">
               <DialogHeader>
                 <DialogTitle>Quality Check Review</DialogTitle>
                 <DialogDescription>{reviewDialogProduct.name}</DialogDescription>
@@ -228,11 +233,15 @@ export function AdminQualityControl() {
 
               <div className="space-y-4">
                 <div className="flex gap-3 p-3 rounded-lg bg-muted">
-                  <img
-                    src={reviewDialogProduct.image_url || "/placeholder.svg?height=80&width=80"}
-                    alt={reviewDialogProduct.name}
-                    className="h-16 w-16 rounded object-cover"
-                  />
+                  <div className="relative h-16 w-16 shrink-0 rounded overflow-hidden bg-background">
+                    <Image
+                      src={reviewDialogProduct.image_url || "/placeholder.png"}
+                      alt={reviewDialogProduct.name}
+                      fill
+                      sizes="64px"
+                      className="object-cover"
+                    />
+                  </div>
                   <div className="text-sm">
                     <div className="font-medium">{reviewDialogProduct.name}</div>
                     <div>{formatNPR(reviewDialogProduct.price)}</div>

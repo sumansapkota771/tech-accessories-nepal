@@ -70,21 +70,12 @@ export async function requestCategory(
     return { success: false, error: "Failed to submit category request" }
   }
 
-  const { data: admins } = await supabase
-    .from("profiles")
-    .select("id")
-    .eq("role", "admin")
-
-  if (admins && admins.length > 0) {
-    const notifications = admins.map((admin) => ({
-      user_id: admin.id,
-      title: "New category request",
-      message: `A vendor has requested a new category: "${requestedName}"`,
-      type: "system" as const,
-      link: "/admin",
-    }))
-    await supabase.from("notifications").insert(notifications)
-  }
+  await supabase.rpc("notify_admins", {
+    p_title: "New category request",
+    p_message: `A vendor has requested a new category: "${requestedName}"`,
+    p_type: "system",
+    p_link: "/admin",
+  })
 
   return { success: true, requestId: data.id }
 }
@@ -138,7 +129,7 @@ export async function reviewCategoryRequest(
         name: request.requested_name,
         description: request.description,
         slug,
-        parent_category_id: request.parent_category_id || null,
+        parent_id: request.parent_category_id || null,
       })
       .select("id")
       .single()
