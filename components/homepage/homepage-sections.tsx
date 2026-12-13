@@ -9,7 +9,7 @@ import { MarqueeTestimonials } from "@/components/sections/marquee-testimonials"
 import { ModernCTA } from "@/components/sections/modern-cta"
 import { ArticlesBand } from "@/components/sections/articles-band"
 import { StudentMakerBand } from "@/components/sections/student-maker-band"
-import { AnimatedStats } from "@/components/sections/animated-stats"
+import { MarketplaceStats } from "@/components/sections/marketplace-stats"
 
 function SectionProducts({ entry }: { entry: ResolvedHomepageSection }) {
   const { section } = entry
@@ -139,7 +139,7 @@ export function HomepageSections({ sections }: { sections: ResolvedHomepageSecti
           case "stats":
             return (
               <div key={section.id}>
-                <AnimatedStats />
+                <MarketplaceStats />
               </div>
             )
           default:

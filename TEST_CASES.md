@@ -15,7 +15,7 @@ since been removed.
 | Check | How | Result |
 |---|---|---|
 | Migrations | All four applied to an empty in-memory Postgres (PGlite, with a Supabase stub), then re-run | Pass |
-| Database rules | `tests/database.test.mjs`, 20 cases: pricing, promos, orders, stock, cancellation, returns, payouts, permissions, deletion | 20/20 pass |
+| Database rules | `tests/database.test.mjs`, 22 cases: pricing, promos, orders, stock, cancellation, returns, payouts, permissions, deletion, home page numbers | 22/22 pass |
 | Queries match the schema | `tests/contract.test.mjs`: every `.from()` and `.rpc()` call with a literal name checked for tables, columns, joins, parameters and execute rights | Pass, after fixing 5 bugs it found |
 | Types | `tsc --noEmit` | Pass |
 | Production build | `next build` with placeholder settings | Pass |

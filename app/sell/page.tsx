@@ -24,7 +24,7 @@ export default function SellPage() {
             <div className="max-w-3xl">
               <p className="text-xs font-semibold uppercase tracking-[0.15em] text-muted-foreground mb-3">Sell with us</p>
               <h1 className="text-4xl lg:text-5xl font-bold tracking-tight text-balance mb-6">
-                Sell tech accessories to thousands of Nepali customers
+                Sell tech accessories to customers across Nepal
               </h1>
               <p className="text-lg text-muted-foreground text-pretty leading-relaxed">
                 Join Tech Accessories Nepal as a verified seller. Get your own storefront, manage orders from a

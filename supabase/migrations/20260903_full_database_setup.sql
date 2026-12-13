@@ -992,10 +992,10 @@ INSERT INTO homepage_content (
 ) VALUES (
   'hero',
   'Premium Tech. Zero Hassle.',
-  'Trusted by 10,000+ customers across Nepal',
+  NULL,
   'From fast chargers to studio-quality audio — all verified, all authentic, delivered to your door across Nepal.',
   'https://images.unsplash.com/photo-1625948515291-69613efd103f?w=800&h=800&fit=crop',
-  'Trusted by 10,000+ customers across Nepal',
+  NULL,
   'Shop All Products',
   '/products',
   'Browse Categories',
@@ -1009,8 +1009,7 @@ INSERT INTO homepage_content (
     'floating_badges', jsonb_build_array(
       jsonb_build_object('emoji', '⚡', 'title', 'Fast Charging', 'subtitle', '65W GaN'),
       jsonb_build_object('emoji', '🎧', 'title', 'Premium Audio', 'subtitle', 'ANC Earbuds')
-    ),
-    'stats', jsonb_build_object('value', '500+', 'label', 'Products Available')
+    )
   ),
   true
 ) ON CONFLICT (section_type) DO NOTHING;
@@ -1018,21 +1017,15 @@ INSERT INTO homepage_content (
 -- ------------------------------------------------------------
 -- 9.7 Seed: default stats section
 -- ------------------------------------------------------------
+-- Heading only: the numbers are counted by marketplace_stats().
 INSERT INTO homepage_content (
   section_type, title, subtitle, description, metadata, is_active
 ) VALUES (
   'stats',
-  'Trusted by Thousands',
+  'The marketplace today',
   null,
   'Building Nepal''s most trusted tech accessories marketplace',
-  jsonb_build_object(
-    'statistics', jsonb_build_array(
-      jsonb_build_object('icon', 'package', 'value', 500, 'suffix', '+', 'label', 'Products', 'color', 'var(--signal)'),
-      jsonb_build_object('icon', 'users', 'value', 10000, 'suffix', '+', 'label', 'Happy Customers', 'color', 'var(--brand-green)'),
-      jsonb_build_object('icon', 'award', 'value', 98, 'suffix', '%', 'label', 'Satisfaction Rate', 'color', 'var(--signal)'),
-      jsonb_build_object('icon', 'trending-up', 'value', 50, 'suffix', '+', 'label', 'Verified Vendors', 'color', 'var(--brand-green)')
-    )
-  ),
+  '{}'::jsonb,
   true
 ) ON CONFLICT (section_type) DO NOTHING;
 
@@ -1124,7 +1117,7 @@ INSERT INTO homepage_content (
   '/categories',
   jsonb_build_object(
     'trust_points', jsonb_build_array(
-      'Free Delivery over Rs. 2000',
+      'Free Delivery over Rs. 5,000',
       'Cash on Delivery Available',
       'Manufacturer Warranty'
     )

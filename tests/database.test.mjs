@@ -383,3 +383,30 @@ test("the admin setup check sees an existing admin, and no one else can become o
   )
   assert.equal((await one(db, `SELECT role FROM profiles WHERE id = $1`, [user])).role, "user")
 })
+
+test("home page numbers are counted from the data, and visitors get totals only", async () => {
+  const stats = () => as(db, null, async () => (await one(db, `SELECT marketplace_stats() AS s`)).s)
+  const before = await stats()
+
+  const order = await newOrder()
+  assert.equal((await stats()).customers, before.customers, "an undelivered order is not a customer served")
+  await deliver(order)
+  await createProduct(null)
+  const hidden = await createProduct(null)
+  await db.query(`UPDATE products SET is_active = false WHERE id = $1`, [hidden])
+
+  const after = await stats()
+  assert.equal(after.customers, before.customers + 1)
+  assert.equal(after.vendors, before.vendors + 1)
+  assert.equal(after.products, before.products + 2)
+
+  await db.query(`UPDATE homepage_content SET is_active = false WHERE section_type = 'stats'`)
+  assert.equal((await stats()).visible, false)
+  await db.query(`UPDATE homepage_content SET is_active = true WHERE section_type = 'stats'`)
+})
+
+test("no invented figures are left in the seeded content", async () => {
+  const content = JSON.stringify(await rows(db, `SELECT * FROM homepage_content`))
+  assert.doesNotMatch(content, /10,000|10000|500\+|Trusted by Thousands|Rs\. 2000/)
+})
+

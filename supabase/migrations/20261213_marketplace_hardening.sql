@@ -1522,6 +1522,44 @@ $$;
 REVOKE ALL ON FUNCTION public.admin_exists() FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.admin_exists() TO authenticated;
 
+-- 5.11 Home page numbers ------------------------------------------------------
+-- Counted live, never typed in. Orders and profiles are private, so visitors
+-- get totals only. The heading and visibility come from the admin's content row.
+CREATE OR REPLACE FUNCTION public.marketplace_stats()
+RETURNS JSONB LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
+  SELECT jsonb_build_object(
+    'visible', COALESCE((SELECT is_active FROM public.homepage_content WHERE section_type = 'stats'), TRUE),
+    'title', (SELECT title FROM public.homepage_content WHERE section_type = 'stats'),
+    'description', (SELECT description FROM public.homepage_content WHERE section_type = 'stats'),
+    'products', (
+      SELECT count(*) FROM public.products p LEFT JOIN public.vendors v ON v.id = p.vendor_id
+      WHERE p.is_active AND NOT p.is_deleted AND p.approval_status = 'approved'
+        AND p.product_status = 'published' AND (p.vendor_id IS NULL OR v.status = 'approved')),
+    'vendors', (SELECT count(*) FROM public.vendors WHERE status = 'approved' AND NOT is_deleted),
+    'customers', (SELECT count(DISTINCT user_id) FROM public.orders WHERE status IN ('delivered', 'completed')),
+    'reviews', (SELECT count(*) FROM public.reviews WHERE NOT is_hidden),
+    'positive_reviews', (SELECT count(*) FROM public.reviews WHERE NOT is_hidden AND rating >= 4)
+  )
+$$;
+REVOKE ALL ON FUNCTION public.marketplace_stats() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.marketplace_stats() TO anon, authenticated;
+
+-- 5.12 Remove invented figures the setup script seeded -------------------------
+-- Only text that is still exactly as seeded is changed; admin edits are kept.
+UPDATE public.homepage_content SET metadata = metadata - 'statistics'
+WHERE section_type = 'stats' AND metadata ? 'statistics';
+UPDATE public.homepage_content SET title = 'The marketplace today'
+WHERE section_type = 'stats' AND title = 'Trusted by Thousands';
+UPDATE public.homepage_content SET subtitle = NULL
+WHERE section_type = 'hero' AND subtitle = 'Trusted by 10,000+ customers across Nepal';
+UPDATE public.homepage_content SET badge_text = NULL
+WHERE section_type = 'hero' AND badge_text = 'Trusted by 10,000+ customers across Nepal';
+UPDATE public.homepage_content SET metadata = metadata - 'stats'
+WHERE section_type = 'hero' AND metadata #>> '{stats,value}' = '500+';
+UPDATE public.homepage_content
+SET metadata = replace(metadata::text, '"Free Delivery over Rs. 2000"', '"Free Delivery over Rs. 5,000"')::jsonb
+WHERE section_type = 'cta';
+
 -- Internal building blocks: never callable from the API.
 REVOKE ALL ON FUNCTION public.settle_suborder(UUID) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.reverse_suborder(UUID) FROM PUBLIC, anon, authenticated;
