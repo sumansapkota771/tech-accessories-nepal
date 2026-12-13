@@ -14,6 +14,7 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Eye, EyeOff, ArrowLeft } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
 import { useToast } from "@/hooks/use-toast"
+import { GoogleButton } from "@/components/auth/google-button"
 
 export default function SignUpPage() {
   const [formData, setFormData] = useState({
@@ -200,7 +201,12 @@ export default function SignUpPage() {
 
             <Separator className="my-6" />
 
-            <div className="text-center text-sm">
+            <GoogleButton />
+            <p className="mt-2 text-center text-xs text-muted-foreground">
+              By continuing with Google you agree to the Terms of Service and Privacy Policy.
+            </p>
+
+            <div className="mt-6 text-center text-sm">
               Already have an account?{" "}
               <Link href="/auth/login" className="text-primary hover:underline font-medium">
                 Sign in

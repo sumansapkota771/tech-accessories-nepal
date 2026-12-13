@@ -12,6 +12,8 @@ import { Label } from "@/components/ui/label"
 import { Separator } from "@/components/ui/separator"
 import { Eye, EyeOff, ArrowLeft } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
+import { getPostLoginPath, lastPage } from "@/lib/auth-redirect"
+import { GoogleButton } from "@/components/auth/google-button"
 import { useToast } from "@/hooks/use-toast"
 
 export default function LoginPage() {
@@ -24,27 +26,29 @@ export default function LoginPage() {
   const { toast } = useToast()
   const supabase = createClient()
 
-  const redirectParam = searchParams.get("redirect")
-  const redirectTo = redirectParam?.startsWith("/") && !redirectParam.startsWith("//") ? redirectParam : "/"
-
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
     setIsLoading(true)
 
     try {
-      const { error } = await supabase.auth.signInWithPassword({
+      const { data, error } = await supabase.auth.signInWithPassword({
         email,
         password,
       })
 
       if (error) throw error
 
+      const { data: profile } = await supabase.from("profiles").select("role").eq("id", data.user.id).maybeSingle()
+
       toast({
         title: "Welcome back!",
         description: "You have been successfully signed in.",
       })
 
-      router.push(redirectTo)
+      // replace, so Back doesn't return to the form; refresh drops pages cached while signed out.
+      const candidates = [searchParams.get("redirect"), lastPage()]
+      router.replace(getPostLoginPath(profile?.role, candidates, window.location.origin))
+      router.refresh()
     } catch (error: unknown) {
       toast({
         title: "Sign in failed",
@@ -128,7 +132,9 @@ export default function LoginPage() {
 
             <Separator className="my-6" />
 
-            <div className="text-center text-sm">
+            <GoogleButton redirect={searchParams.get("redirect")} />
+
+            <div className="mt-6 text-center text-sm">
               Don't have an account?{" "}
               <Link href="/auth/sign-up" className="text-primary hover:underline font-medium">
                 Sign up

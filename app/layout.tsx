@@ -1,5 +1,7 @@
 import type React from "react"
+import { Suspense } from "react"
 import type { Metadata, Viewport } from "next"
+import { RememberLastPage } from "@/components/auth/remember-last-page"
 import { GeistSans } from "geist/font/sans"
 import { GeistMono } from "geist/font/mono"
 import { Outfit } from "next/font/google"
@@ -94,6 +96,9 @@ export default function RootLayout({
           <RevealObserver />
           <Toaster />
           <AnalyticsConsent />
+          <Suspense fallback={null}>
+            <RememberLastPage />
+          </Suspense>
         </ThemeProvider>
         <Analytics />
       </body>
