@@ -24,16 +24,10 @@ export function ParallaxProductShowcase({
       <div className="shell band">
         {/* Section header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
-          <div>
-            <p className="t-label text-[var(--ink-3)] uppercase tracking-widest mb-2">Just landed</p>
-            <h2 className="t-heading text-[var(--ink)]">{title}</h2>
-          </div>
-          <Link
-            href="/products?sort=newest"
-            className="group inline-flex items-center gap-1.5 t-label text-[var(--ink-2)] hover:text-[var(--ink)] transition-colors shrink-0"
-          >
+          <h2 className="t-heading text-[var(--ink)]">{title}</h2>
+          <Link href="/products?sort=newest" className="link-more">
             View all new arrivals
-            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" strokeWidth={1.5} />
+            <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
           </Link>
         </div>
 

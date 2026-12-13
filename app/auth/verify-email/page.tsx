@@ -17,7 +17,7 @@ export default function VerifyEmailPage() {
           </Button>
         </div>
 
-        <Card>
+        <Card className="py-8">
           <CardHeader className="text-center">
             <div className="mx-auto mb-4">
               <div className="h-16 w-16 rounded-full bg-primary/10 flex items-center justify-center mx-auto">

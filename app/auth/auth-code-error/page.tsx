@@ -16,7 +16,7 @@ export default function AuthCodeErrorPage() {
           </Button>
         </div>
 
-        <Card>
+        <Card className="py-8">
           <CardHeader className="text-center">
             <div className="mx-auto mb-4">
               <div className="h-16 w-16 rounded-full bg-destructive/10 flex items-center justify-center mx-auto">

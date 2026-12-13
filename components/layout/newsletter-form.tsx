@@ -28,16 +28,17 @@ export function NewsletterForm() {
     }
   }
   return (
-    <form onSubmit={handleSubmit} className="flex gap-2">
+    <form onSubmit={handleSubmit} className="flex gap-2 lg:flex-col">
       <Input
         type="email"
         placeholder="your@email.com"
         value={email}
         onChange={(e) => setEmail(e.target.value)}
         required
-        className="flex-1 h-8 text-sm bg-background/10 border-background/10 text-background placeholder:text-background/30 focus:border-background/30"
+        aria-label="Email address"
+        className="flex-1 min-w-0 h-9 lg:flex-none text-sm bg-[var(--paper-sunk)] border-[var(--rule-strong)] text-[var(--ink)] placeholder:text-[var(--ink-3)]"
       />
-      <Button type="submit" size="sm" disabled={isLoading} className="h-8 px-3 text-xs bg-primary text-primary-foreground hover:bg-primary/90">
+      <Button type="submit" variant="signal" size="sm" disabled={isLoading} className="h-9 px-4">
         {isLoading ? "..." : "Join"}
       </Button>
     </form>

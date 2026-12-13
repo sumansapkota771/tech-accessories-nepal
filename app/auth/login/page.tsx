@@ -5,6 +5,7 @@ import type React from "react"
 import { useState } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import Link from "next/link"
+import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -72,12 +73,10 @@ export default function LoginPage() {
           </Button>
         </div>
 
-        <Card>
+        <Card className="py-8">
           <CardHeader className="text-center">
             <div className="mx-auto mb-4">
-              <div className="h-12 w-12 rounded-lg bg-primary flex items-center justify-center mx-auto">
-                <span className="text-primary-foreground font-bold text-lg">TA</span>
-              </div>
+              <Image src="/logo-mark.png" alt="" width={56} height={56} priority className="mx-auto size-14 rounded-xl bg-white object-contain p-1 ring-1 ring-black/5" />
             </div>
             <CardTitle className="text-2xl">Welcome Back</CardTitle>
             <CardDescription>Sign in to your Tech Accessories Nepal account</CardDescription>
@@ -125,7 +124,7 @@ export default function LoginPage() {
                 </Link>
               </div>
 
-              <Button type="submit" className="w-full" disabled={isLoading}>
+              <Button type="submit" variant="signal" className="w-full" disabled={isLoading}>
                 {isLoading ? "Signing in..." : "Sign In"}
               </Button>
             </form>

@@ -25,7 +25,7 @@ function SectionProducts({ entry }: { entry: ResolvedHomepageSection }) {
         <MagneticProductGrid
           products={entry.products}
           title={section.title || entry.category?.name || "Popular category"}
-          label={section.eyebrow || entry.category?.name || "Collection"}
+          label={section.eyebrow || undefined}
           viewAllHref={entry.category ? `/categories/${entry.category.id}` : "/categories"}
           viewAllLabel="Browse category"
         />
@@ -37,7 +37,7 @@ function SectionProducts({ entry }: { entry: ResolvedHomepageSection }) {
         <MagneticProductGrid
           products={entry.products}
           title={section.title || entry.brand?.name || "Popular brand"}
-          label="Brands"
+          label={section.eyebrow || undefined}
           viewAllHref={entry.brand ? `/brands/${entry.brand.slug}` : "/brands"}
           viewAllLabel="Shop the brand"
         />

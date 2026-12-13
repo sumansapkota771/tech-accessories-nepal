@@ -3,6 +3,7 @@
 import type React from "react"
 import { useState } from "react"
 import Link from "next/link"
+import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -53,12 +54,10 @@ export default function ForgotPasswordPage() {
           </Button>
         </div>
 
-        <Card>
+        <Card className="py-8">
           <CardHeader className="text-center">
             <div className="mx-auto mb-4">
-              <div className="h-12 w-12 rounded-lg bg-primary flex items-center justify-center mx-auto">
-                <Mail className="h-6 w-6 text-primary-foreground" />
-              </div>
+              <Image src="/logo-mark.png" alt="" width={56} height={56} className="mx-auto size-14 rounded-xl bg-white object-contain p-1 ring-1 ring-black/5" />
             </div>
             <CardTitle className="text-2xl">Reset Password</CardTitle>
             <CardDescription>
@@ -92,7 +91,7 @@ export default function ForgotPasswordPage() {
                   />
                 </div>
 
-                <Button type="submit" className="w-full" disabled={isLoading}>
+                <Button type="submit" variant="signal" className="w-full" disabled={isLoading}>
                   {isLoading ? "Sending..." : "Send Reset Link"}
                 </Button>
               </form>

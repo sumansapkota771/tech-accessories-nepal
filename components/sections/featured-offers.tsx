@@ -13,7 +13,7 @@ const MOCK_SLIDES: OfferSlide[] = [
     subtitle: "Charge a laptop + phone simultaneously",
     cta_text: "Shop Chargers",
     cta_url: "/products?sort=newest",
-    gradient: "linear-gradient(135deg, #4f2f8a 0%, #7b4bd6 100%)",
+    gradient: "linear-gradient(120deg, var(--brand-navy) 0%, var(--brand-plum) 100%)",
   },
   {
     id: "offer-2",
@@ -22,7 +22,7 @@ const MOCK_SLIDES: OfferSlide[] = [
     subtitle: "Studio sound, all-day battery, active noise cancellation",
     cta_text: "Shop Audio",
     cta_url: "/products?sort=popular",
-    gradient: "linear-gradient(135deg, #0e7490 0%, #22b8cf 100%)",
+    gradient: "linear-gradient(120deg, var(--brand-navy) 0%, var(--brand-blue) 100%)",
   },
   {
     id: "offer-3",
@@ -31,7 +31,7 @@ const MOCK_SLIDES: OfferSlide[] = [
     subtitle: "Braided cables + fast adapters for every device",
     cta_text: "Shop Kits",
     cta_url: "/products",
-    gradient: "linear-gradient(135deg, #374151 0%, #6b7280 100%)",
+    gradient: "linear-gradient(120deg, var(--brand-plum) 0%, var(--brand-blue) 100%)",
   },
 ]
 

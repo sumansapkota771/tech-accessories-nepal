@@ -40,7 +40,7 @@ export function OfferSlider({
   return (
     <div
       className={cn(
-        "relative aspect-video w-full overflow-hidden rounded-md border border-[var(--rule)] bg-[var(--paper-sunk)] shadow-[0_1px_2px_rgba(0,0,0,0.04)]",
+        "relative aspect-video w-full overflow-hidden rounded-xl border border-[var(--rule)] bg-[var(--paper-sunk)] shadow-[0_1px_2px_rgba(0,0,0,0.04)]",
         className,
       )}
       onMouseEnter={() => setPaused(true)}
@@ -75,15 +75,24 @@ export function OfferSlider({
                 <div
                   className="absolute inset-0"
                   style={{ background: slide.gradient || "var(--signal)" }}
-                />
+                >
+                  {/* The logo's cart, large and white, where there is no photograph. */}
+                  <Image
+                    src="/logo-mark.png"
+                    alt=""
+                    width={256}
+                    height={256}
+                    className="absolute -right-[4%] top-1/2 h-[115%] w-auto -translate-y-1/2 opacity-15 brightness-0 invert"
+                  />
+                </div>
               )}
 
               {showText && (
                 <>
-                  <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/30 to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/25 to-transparent" />
                   <div className="relative z-10 flex h-full flex-col justify-end gap-2 p-5 sm:p-7 max-w-[85%] sm:max-w-[80%]">
                     {slide.badge && (
-                      <span className="inline-flex items-center self-start px-2 py-0.5 rounded-sm bg-[var(--signal)] text-white text-[0.625rem] font-bold uppercase tracking-widest">
+                      <span className="inline-flex items-center self-start px-2 py-0.5 rounded-md bg-[var(--signal)] text-white text-[0.625rem] font-bold uppercase tracking-widest">
                         {slide.badge}
                       </span>
                     )}
@@ -108,7 +117,7 @@ export function OfferSlider({
                       </div>
                     )}
                     {slide.cta_text && (
-                      <span className="group/cta inline-flex items-center gap-1.5 mt-1 px-4 py-2 rounded-sm bg-white text-[var(--ink)] text-xs font-bold hover:brightness-95 transition-[filter] w-fit">
+                      <span className="group/cta inline-flex items-center gap-1.5 mt-1 px-4 py-2 rounded-lg bg-white text-neutral-900 text-xs font-bold hover:brightness-95 transition-[filter] w-fit">
                         {slide.cta_text}
                         <Icon
                           icon="ph:arrow-right"

@@ -37,22 +37,16 @@ export function ModernCTA({
   const points = trustPoints && trustPoints.length > 0 ? trustPoints : DEFAULT_TRUST_POINTS
 
   return (
-    <section className="relative bg-[var(--ink)] border-t border-[var(--ink)] overflow-hidden">
-      {/* Subtle background pattern for depth */}
-      <div className="absolute inset-0 opacity-[0.03]" style={{
-        backgroundImage: 'radial-gradient(circle at 1px 1px, rgb(255 255 255 / 1) 1px, transparent 0)',
-        backgroundSize: '32px 32px'
-      }} />
-
-      <div className="shell py-24 lg:py-32 relative z-10">
+    <section className="surface-plum">
+      <div className="shell py-20 lg:py-24">
         <div className="grid lg:grid-cols-12 gap-12 lg:gap-20 items-center">
 
           {/* Left — headline with enhanced typography */}
           <div className="lg:col-span-7 space-y-6">
-            <h2 className="font-display text-[var(--paper)] text-[clamp(2rem,5vw,3.5rem)] font-bold tracking-[-0.035em] leading-[1.02]">
+            <h2 className="font-display text-[var(--ink)] text-[clamp(2rem,5vw,3.5rem)] font-bold tracking-[-0.035em] leading-[1.02]">
               {resolvedTitle}
             </h2>
-            <p className="text-[var(--paper)]/70 text-[clamp(1rem,1.5vw,1.1875rem)] leading-relaxed max-w-xl">
+            <p className="text-[var(--ink-2)] text-[clamp(1rem,1.5vw,1.1875rem)] leading-relaxed max-w-xl">
               {resolvedDesc}
             </p>
           </div>
@@ -63,7 +57,7 @@ export function ModernCTA({
               <Button
                 asChild
                 size="lg"
-                className="group relative bg-[var(--paper)] text-[var(--ink)] hover:bg-[var(--signal)] hover:text-white transition-all duration-300 font-semibold shadow-lg hover:shadow-xl hover:scale-[1.02] active:scale-100"
+                className="group bg-white text-neutral-900 hover:bg-neutral-100 font-semibold"
               >
                 <Link href={resolvedPrimaryUrl} className="inline-flex items-center gap-2.5 justify-center">
                   {resolvedPrimaryText}
@@ -76,7 +70,7 @@ export function ModernCTA({
                   asChild
                   size="lg"
                   variant="ghost"
-                  className="text-[var(--paper)]/70 hover:text-[var(--paper)] hover:bg-[var(--paper)]/10 transition-all duration-300 border border-[var(--paper)]/20 hover:border-[var(--paper)]/40"
+                  className="border border-[var(--rule-strong)] text-[var(--ink)] hover:bg-[var(--paper-sunk)] hover:text-[var(--ink)]"
                 >
                   <Link href={resolvedSecondaryUrl}>{resolvedSecondaryText}</Link>
                 </Button>
@@ -84,10 +78,10 @@ export function ModernCTA({
             </div>
 
             {/* Trust facts with visual hierarchy */}
-            <ul className="flex flex-col gap-3 border-t border-[var(--paper)]/15 pt-8">
+            <ul className="flex flex-col gap-3 border-t border-[var(--rule)] pt-8">
               {points.map((pt) => (
-                <li key={pt} className="flex items-start gap-3 text-[var(--paper)]/65 text-sm leading-relaxed">
-                  <svg className="shrink-0 mt-0.5 h-4 w-4 text-[var(--brand-green)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                <li key={pt} className="flex items-start gap-3 text-[var(--ink-2)] text-sm leading-relaxed">
+                  <svg className="shrink-0 mt-0.5 h-4 w-4 text-[var(--ink)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                   </svg>
                   <span>{pt}</span>

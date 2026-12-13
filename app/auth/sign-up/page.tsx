@@ -5,6 +5,7 @@ import type React from "react"
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
+import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -94,12 +95,10 @@ export default function SignUpPage() {
           </Button>
         </div>
 
-        <Card>
+        <Card className="py-8">
           <CardHeader className="text-center">
             <div className="mx-auto mb-4">
-              <div className="h-12 w-12 rounded-lg bg-primary flex items-center justify-center mx-auto">
-                <span className="text-primary-foreground font-bold text-lg">TA</span>
-              </div>
+              <Image src="/logo-mark.png" alt="" width={56} height={56} priority className="mx-auto size-14 rounded-xl bg-white object-contain p-1 ring-1 ring-black/5" />
             </div>
             <CardTitle className="text-2xl">Create Account</CardTitle>
             <CardDescription>Join Tech Accessories Nepal today</CardDescription>
@@ -194,7 +193,7 @@ export default function SignUpPage() {
                 </Label>
               </div>
 
-              <Button type="submit" className="w-full" disabled={isLoading || !acceptTerms}>
+              <Button type="submit" variant="signal" className="w-full" disabled={isLoading || !acceptTerms}>
                 {isLoading ? "Creating account..." : "Create Account"}
               </Button>
             </form>

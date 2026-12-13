@@ -35,7 +35,7 @@ export async function MarqueeTestimonials() {
       <div className="shell band-tight">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
           <div>
-            <span className="inline-block px-2.5 py-1 text-[0.6875rem] font-bold text-[var(--signal-ink)] uppercase tracking-[0.15em] bg-[var(--signal-wash)] rounded-sm border border-[var(--signal)]/20 mb-3">
+            <span className="block text-sm font-semibold text-[var(--brand-blue-ink)] mb-2">
               {band.eyebrow}
             </span>
             <h2 className="t-heading text-[var(--ink)]">{band.heading}</h2>
@@ -46,7 +46,7 @@ export async function MarqueeTestimonials() {
           {showLink && (
             <Link
               href={band.link_url || "/products"}
-              className="t-label text-[var(--signal-ink)] hover:text-[var(--signal)] transition-colors shrink-0 font-semibold"
+              className="link-more"
             >
               {band.link_label}
             </Link>

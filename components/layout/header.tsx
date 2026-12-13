@@ -3,7 +3,7 @@
 import type React from "react"
 import { useState, useEffect, useCallback, useRef } from "react"
 import Link from "next/link"
-import Image from "next/image"
+import { BrandLockup } from "@/components/layout/brand-lockup"
 import { usePathname, useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import {
@@ -364,12 +364,12 @@ export function Header({
         announcement.url ? (
           <Link
             href={announcement.url}
-            className="block bg-[var(--ink)] text-[var(--paper)] text-center py-1.5 text-[0.6875rem] tracking-[0.02em] hover:opacity-90 transition-opacity"
+            className="block bg-[var(--brand-navy)] text-white text-center px-4 py-2 text-[0.75rem] font-medium hover:underline"
           >
             {announcement.text}
           </Link>
         ) : (
-          <div className="bg-[var(--ink)] text-[var(--paper)] text-center py-1.5 text-[0.6875rem] tracking-[0.02em]">
+          <div className="bg-[var(--brand-navy)] text-white text-center px-4 py-2 text-[0.75rem] font-medium">
             {announcement.text}
           </div>
         )
@@ -381,25 +381,16 @@ export function Header({
         className="sticky top-0 z-50 w-full bg-[var(--paper)]/85 backdrop-blur-xl supports-[backdrop-filter]:bg-[var(--paper)]/75 border-b border-transparent data-[scrolled=true]:border-[var(--rule)] transition-[border-color] duration-[var(--dur)] ease-[var(--ease-out)]"
       >
         <div className="shell">
-          <div className="flex h-14 items-center justify-between gap-2">
+          <div className="flex h-16 items-center justify-between gap-2">
             <div className="flex items-center flex-1 md:w-1/4 md:flex-none">
-              <Link href="/" className="flex items-center shrink-0" aria-label="Tech Accessories Nepal, home">
-                <Image
-                  src="/logo-mark.png"
-                  alt="Tech Accessories Nepal"
-                  width={40}
-                  height={40}
-                  priority
-                  className="h-9 sm:h-10 w-auto object-contain"
-                />
-              </Link>
+              <BrandLockup priority />
             </div>
 
             <nav className="hidden lg:flex items-center justify-center gap-9 xl:gap-11 w-1/2" aria-label="Main">
               {nav.map((item) => (
                 <div
                   key={item.id}
-                  className="relative h-14 flex items-center"
+                  className="relative h-16 flex items-center"
                   onMouseEnter={() => openMenu(item.id)}
                   onMouseLeave={scheduleClose}
                 >
@@ -447,7 +438,7 @@ export function Header({
                 >
                   <Bell className="h-5 w-5" strokeWidth={1.25} />
                   {unreadCount > 0 && (
-                    <span className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-[var(--brand-green)]" />
+                    <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-[var(--signal)] ring-2 ring-[var(--paper)]" />
                   )}
                 </Link>
               )}
@@ -459,7 +450,7 @@ export function Header({
               >
                 <Heart className="h-5 w-5" strokeWidth={1.25} />
                 {wishlistCount > 0 && (
-                  <span className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-[var(--brand-green)]" />
+                  <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-[var(--signal)] ring-2 ring-[var(--paper)]" />
                 )}
               </Link>
 
@@ -470,7 +461,11 @@ export function Header({
                 className="hidden md:flex h-9 sm:h-10 px-1.5 sm:px-2 items-center justify-center gap-1.5 text-[var(--ink-2)] hover:text-[var(--ink)] transition-colors"
               >
                 <ShoppingBag className="h-5 w-5" strokeWidth={1.25} />
-                {cartCount > 0 && <span className="text-[0.75rem] tabular-nums font-medium">{cartCount}</span>}
+                {cartCount > 0 && (
+                  <span className="min-w-5 rounded-full bg-[var(--signal)] px-1 text-[0.6875rem] font-bold leading-5 tabular-nums text-white">
+                    {cartCount}
+                  </span>
+                )}
               </button>
 
               <div className="hidden md:block">
@@ -514,7 +509,7 @@ export function Header({
               ) : (
                 <Link
                   href="/auth/login"
-                  className="hidden sm:inline-flex items-center h-10 px-3 text-[0.875rem] font-medium text-[var(--ink-2)] hover:text-[var(--ink)] transition-colors"
+                  className="hidden sm:inline-flex items-center h-10 px-3 whitespace-nowrap text-[0.875rem] font-medium text-[var(--ink-2)] hover:text-[var(--ink)] transition-colors"
                 >
                   Sign in
                 </Link>
@@ -594,15 +589,9 @@ export function Header({
           <SheetTitle className="sr-only">Menu</SheetTitle>
           <div className="flex flex-col h-full">
             <div className="h-16 flex items-center px-6 border-b border-[var(--rule)]">
-              <Link href="/" className="flex items-center" onClick={() => setMenuOpen(false)} aria-label="Tech Accessories Nepal, home">
-                <Image
-                  src="/logo-mark.png"
-                  alt="Tech Accessories Nepal"
-                  width={36}
-                  height={36}
-                  className="h-9 w-auto object-contain"
-                />
-              </Link>
+              <span onClick={() => setMenuOpen(false)}>
+                <BrandLockup />
+              </span>
             </div>
 
             <nav className="flex-1 overflow-y-auto py-2" aria-label="Mobile">

@@ -22,18 +22,10 @@ export function BentoGridCategories({ categories }: { categories: BentoCategory[
       <div className="shell band-tight">
         {/* Section header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 lg:mb-10">
-          <div>
-            <p className="t-label text-[var(--ink-3)] uppercase tracking-widest mb-2">
-              Collections
-            </p>
-            <h2 className="t-heading text-[var(--ink)]">Shop by category</h2>
-          </div>
-          <Link
-            href="/categories"
-            className="group inline-flex items-center gap-1.5 t-label text-[var(--ink-2)] hover:text-[var(--ink)] transition-colors shrink-0"
-          >
+          <h2 className="t-heading text-[var(--ink)]">Shop by category</h2>
+          <Link href="/categories" className="link-more">
             All categories
-            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" strokeWidth={1.5} />
+            <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
           </Link>
         </div>
 
@@ -99,7 +91,7 @@ function CategoryCard({
   return (
     <Link
       href={`/categories/${category.id}`}
-      className={`group relative block w-full overflow-hidden bg-[var(--paper-sunk)] border border-[var(--rule)] rounded-sm hover:border-[var(--rule-strong)] transition-colors duration-300 ${aspectClass}`}
+      className={`group relative block w-full overflow-hidden bg-[var(--paper-sunk)] border border-[var(--rule)] rounded-xl hover:border-[var(--brand-blue)] transition-colors duration-300 ${aspectClass}`}
     >
       {/* Image */}
       {category.image_url ? (
@@ -115,14 +107,14 @@ function CategoryCard({
       )}
 
       {/* Gradient scrim */}
-      <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+      <div className="absolute inset-0 bg-gradient-to-t from-[oklch(0.2_0.06_258/0.9)] via-[oklch(0.2_0.06_258/0.25)] via-35% to-transparent to-60%" />
 
       {/* Content */}
       <div className="absolute inset-0 flex flex-col justify-between p-4 sm:p-5">
         {/* Top badges */}
         <div>
           {category.is_trending && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-[var(--signal)] text-white text-[0.625rem] font-bold uppercase tracking-wider">
+            <span className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 bg-[var(--signal)] text-white text-[0.625rem] font-bold uppercase tracking-wider">
               <TrendingUp className="h-3 w-3" />
               Trending
             </span>
@@ -138,16 +130,16 @@ function CategoryCard({
               {category.name}
             </h3>
             {category.product_count != null && category.product_count > 0 && (
-              <p className="text-white/65 text-xs mt-0.5">
-                {category.product_count}+ products
+              <p className="text-white/80 text-xs mt-0.5">
+                {category.product_count} {category.product_count === 1 ? "product" : "products"}
               </p>
             )}
           </div>
 
           {/* Arrow — circular, white, fills solid on hover */}
-          <div className="shrink-0 h-8 w-8 rounded-full bg-white/20 border border-white/30 flex items-center justify-center group-hover:bg-white transition-colors duration-300">
+          <div className="shrink-0 h-8 w-8 hidden sm:flex rounded-full bg-white/20 border border-white/30 items-center justify-center group-hover:bg-white transition-colors duration-300">
             <ArrowRight
-              className="h-3.5 w-3.5 text-white group-hover:text-[var(--ink)] transition-colors duration-300"
+              className="h-3.5 w-3.5 text-white group-hover:text-neutral-900 transition-colors duration-300"
               strokeWidth={2}
             />
           </div>
